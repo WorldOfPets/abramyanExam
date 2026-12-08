@@ -9,7 +9,7 @@
     finished: false,
     navigating: false,
     banSent: false,
-    fullscreenArmed: false,
+    fullscreenArmed: Boolean(cfg.desktopMode),
     fullscreenPending: false,
     everFocused: document.hasFocus(),
     focusReadyAt: document.hasFocus() ? Date.now() + 1500 : 0,
@@ -20,6 +20,7 @@
     totals: {},
     saveTimers: new Map(),
     saveChains: new Map(),
+    announced: new Set(),
   };
 
   const editors = new Map();
@@ -46,6 +47,7 @@
 
   const timerEl = $("#timer");
   const timerStat = $("#timer-stat");
+  const timeStatus = $("#time-status");
   const solvedCounter = $("#solved-counter");
   const finishModal = $("#finish-modal");
   const fullscreenGate = $("#fullscreen-gate");
@@ -67,12 +69,31 @@
     return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
   }
 
+  function announceTime(text) {
+    if (timeStatus) timeStatus.textContent = text;
+  }
+
   function tick() {
     if (state.finished || state.navigating) return;
     const remaining = (state.deadline - Date.now()) / 1000;
+    const seconds = Math.ceil(remaining);
     timerEl.textContent = formatTime(remaining);
     timerStat.classList.toggle("warning", remaining <= 300);
-    if (remaining <= 0) expire();
+    for (const mark of [60, 300, 600]) {
+      if (seconds <= mark && !state.announced.has(mark)) {
+        state.announced.add(mark);
+        const minutes = mark / 60;
+        announceTime(minutes === 1 ? "Осталась одна минута" : `Осталось ${minutes} минут`);
+        break;
+      }
+    }
+    if (remaining <= 0) {
+      if (!state.announced.has(0)) {
+        state.announced.add(0);
+        announceTime("Время вышло");
+      }
+      expire();
+    }
   }
 
   function updateAttempts(taskId) {
@@ -105,6 +126,8 @@
     if (panel) panel.dataset.solved = solved ? "1" : "0";
     const dot = document.querySelector(`[data-task-state="${taskId}"]`);
     if (dot) dot.classList.toggle("solved", solved);
+    const stateText = document.querySelector(`[data-task-state-text="${taskId}"]`);
+    if (stateText) stateText.textContent = solved ? "решена" : "не решена";
     const count = Object.values(state.solved).filter(Boolean).length;
     solvedCounter.textContent = `${count} / ${cfg.totalTasks}`;
     updateRunButton(taskId);
@@ -116,7 +139,7 @@
     if (!currentPanel) return;
     const line = document.createElement("div");
     line.className = "result-line ok all-solved";
-    line.textContent = "Все пять задач решены. Можно завершать экзамен.";
+    line.textContent = "Все задачи решены. Можно завершать экзамен.";
     currentPanel.appendChild(line);
   }
 
@@ -200,6 +223,7 @@
       empty.textContent = "Попытки запуска закончились.";
       box.appendChild(empty);
     }
+    box.scrollIntoView({ block: "nearest" });
   }
 
   function activateTask(taskId) {
@@ -207,8 +231,12 @@
       queueSave(state.current, true);
     }
     state.current = taskId;
+    document.querySelector(".workspace")?.scrollTo({ top: 0 });
     $$("[data-task-tab]").forEach((tab) => {
-      tab.classList.toggle("active", tab.dataset.taskTab === taskId);
+      const active = tab.dataset.taskTab === taskId;
+      tab.classList.toggle("active", active);
+      if (active) tab.setAttribute("aria-current", "true");
+      else tab.removeAttribute("aria-current");
     });
     $$("[data-task-panel]").forEach((panel) => {
       panel.classList.toggle("active", panel.dataset.taskPanel === taskId);
@@ -624,7 +652,7 @@
     if (key === "Meta" || key === "ContextMenu" || lower === "printscreen") return true;
 
     if (event.altKey && !event.ctrlKey && !event.metaKey) {
-      return ["tab", "f4", "space", "enter", "arrowleft", "arrowright"].includes(lower);
+      return ["tab", "escape", "f4", "space", "enter", "arrowleft", "arrowright"].includes(lower);
     }
 
     if (event.ctrlKey || event.metaKey) {
@@ -645,6 +673,10 @@
   }
 
   async function enterFullscreen() {
+    if (cfg.desktopMode) {
+      armFullscreen();
+      return;
+    }
     const request = fullscreenRequest();
     if (!request || document.fullscreenEnabled === false) {
       if (fullscreenError) {
@@ -677,6 +709,9 @@
   }
 
   function handleFullscreenChange() {
+    // In the desktop shell the browser is already a borderless kiosk owned by
+    // the native guard, so document.fullscreenElement is not the source of truth.
+    if (cfg.desktopMode) return;
     if (currentFullscreenElement()) {
       armFullscreen();
       return;
@@ -717,16 +752,53 @@
   });
 
   const finishButton = $("#finish-button");
-  if (finishButton) {
-    finishButton.addEventListener("click", () => {
-      finishModal.hidden = false;
-      $("#confirm-finish").focus();
-    });
+  const cancelFinish = $("#cancel-finish");
+  const confirmFinish = $("#confirm-finish");
+  let finishTrigger = null;
+
+  function setFinishBackgroundInert(inert) {
+    for (const selector of [".exam-topbar", ".exam-layout"]) {
+      const element = document.querySelector(selector);
+      if (!element) continue;
+      if (inert) element.setAttribute("inert", "");
+      else element.removeAttribute("inert");
+    }
   }
-  $("#cancel-finish").addEventListener("click", () => {
+
+  function openFinishModal() {
+    if (!finishModal) return;
+    finishTrigger = document.activeElement;
+    finishModal.hidden = false;
+    setFinishBackgroundInert(true);
+    confirmFinish?.focus();
+  }
+
+  function closeFinishModal() {
+    if (!finishModal) return;
     finishModal.hidden = true;
+    setFinishBackgroundInert(false);
+    finishTrigger?.focus?.();
+  }
+
+  if (finishButton) finishButton.addEventListener("click", openFinishModal);
+  cancelFinish?.addEventListener("click", closeFinishModal);
+  confirmFinish?.addEventListener("click", finishExam);
+  finishModal?.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || finishModal.hidden) return;
+    const focusable = [cancelFinish, confirmFinish].filter(Boolean);
+    if (!focusable.length) return;
+    const index = focusable.indexOf(document.activeElement);
+    if (index === -1) {
+      event.preventDefault();
+      (event.shiftKey ? focusable[focusable.length - 1] : focusable[0]).focus();
+    } else if (event.shiftKey && index <= 0) {
+      event.preventDefault();
+      focusable[focusable.length - 1].focus();
+    } else if (!event.shiftKey && index === focusable.length - 1) {
+      event.preventDefault();
+      focusable[0].focus();
+    }
   });
-  $("#confirm-finish").addEventListener("click", finishExam);
 
   document.addEventListener("visibilitychange", handleVisibility);
   document.addEventListener("fullscreenchange", handleFullscreenChange);
@@ -740,17 +812,31 @@
   if (fullscreenButton) fullscreenButton.addEventListener("click", enterFullscreen);
   setInterval(checkWindowFocus, 500);
 
-  document.querySelector(".exam-topbar")?.setAttribute("inert", "");
-  document.querySelector(".exam-layout")?.setAttribute("inert", "");
   setupEditors();
   state.current = cfg.tasks[0] ? cfg.tasks[0].id : null;
   if (state.current) activateTask(state.current);
-  if (currentFullscreenElement()) {
+
+  if (cfg.desktopMode) {
+    if (fullscreenGate) fullscreenGate.hidden = true;
     armFullscreen();
-  } else if (!fullscreenRequest() || document.fullscreenEnabled === false) {
-    if (fullscreenError) {
-      fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chrome, Edge или Firefox.";
+  } else {
+    document.querySelector(".exam-topbar")?.setAttribute("inert", "");
+    document.querySelector(".exam-layout")?.setAttribute("inert", "");
+    if (currentFullscreenElement()) {
+      armFullscreen();
+    } else if (!fullscreenRequest() || document.fullscreenEnabled === false) {
+      if (fullscreenError) {
+        fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chrome, Edge или Firefox.";
+      }
     }
+  }
+  if (
+    !cfg.desktopMode
+    && fullscreenGate
+    && !fullscreenGate.hidden
+    && !currentFullscreenElement()
+  ) {
+    fullscreenButton?.focus();
   }
   tick();
   setInterval(tick, 250);

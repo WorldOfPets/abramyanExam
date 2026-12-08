@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block body_class %}exam-body{% endblock %}
+{% block body_class %}exam-body{% if desktop_mode %} desktop-mode{% endif %}{% endblock %}
 {% block head %}
   <link rel="stylesheet" href="/static/vendor/codemirror/codemirror.css">
   <link rel="stylesheet" href="/static/vendor/codemirror/addon/hint/show-hint.css">
@@ -8,24 +8,30 @@
 {% block content %}
 <header class="exam-topbar">
   <div class="exam-brand">
-    <span class="brand-mark">А</span>
+    <span class="brand-mark">{{ view.exam.brand_mark }}</span>
     <div>
-      <strong>Экзамен</strong>
+      <strong>{{ view.exam.short }}: экзамен</strong>
       <span>{{ student_name }}</span>
     </div>
   </div>
   <div class="exam-stats">
+    {% if desktop_mode %}
+      <span class="kiosk-badge" title="Экзамен идёт в защищённом окне">kiosk</span>
+    {% endif %}
     <div class="stat">
       <span>Решено</span>
       <b id="solved-counter">{{ view.solved_count }} / {{ view.tasks|length }}</b>
     </div>
     <div class="stat timer-stat" id="timer-stat">
       <span>Осталось</span>
-      <b id="timer" aria-live="polite">{{ "%02d:%02d"|format(view.remaining_seconds // 60, view.remaining_seconds % 60) }}</b>
+      <b id="timer" role="timer">{{ "%02d:%02d"|format(view.remaining_seconds // 60, view.remaining_seconds % 60) }}</b>
+      <span id="time-status" class="sr-only" role="status" aria-live="polite"></span>
     </div>
     <button class="btn btn-ghost" id="finish-button" type="button">Завершить</button>
   </div>
 </header>
+
+<h1 class="sr-only">Экзамен: {{ view.exam.short }}</h1>
 
 <div class="exam-layout">
   <aside class="task-sidebar" aria-label="Задачи">
@@ -33,15 +39,17 @@
     <nav class="task-nav">
       {% for task in view.tasks %}
         <button class="task-tab {% if loop.first %}active{% endif %}" type="button"
-                data-task-tab="{{ task.id }}" aria-controls="panel-{{ task.id }}">
+                data-task-tab="{{ task.id }}" aria-controls="panel-{{ task.id }}"
+                {% if loop.first %}aria-current="true"{% endif %}>
           <span class="task-icon">{{ task.icon }}</span>
           <span class="task-tab-copy">
             <b>{{ task.code }}</b>
             <small>{{ task.block_title }}</small>
           </span>
           <span class="task-state {% if task.solved %}solved{% endif %}"
-                data-task-state="{{ task.id }}"
+                data-task-state="{{ task.id }}" aria-hidden="true"
                 title="{% if task.solved %}Решена{% else %}Не решена{% endif %}"></span>
+          <span class="sr-only" data-task-state-text="{{ task.id }}">{% if task.solved %}решена{% else %}не решена{% endif %}</span>
         </button>
       {% endfor %}
     </nav>
@@ -60,22 +68,19 @@
             <p class="eyebrow">{{ task.code }} · {{ task.block_title }}</p>
             <h2>{{ task.title }}</h2>
           </div>
-          <div class="attempt-badge" data-attempts="{{ task.id }}">
-            Попыток: <b>{{ task.attempts_left }}</b>
-          </div>
         </header>
 
         <div class="task-content">
           <section class="statement-block">
-            <div class="statement">{{ task.statement }}</div>
+            <div class="statement">{{ task.statement|inline_code }}</div>
             <div class="io-grid">
               <div class="io-card">
                 <span>Формат ввода</span>
-                <p>{{ task.input_format }}</p>
+                <p>{{ task.input_format|inline_code }}</p>
               </div>
               <div class="io-card">
                 <span>Формат вывода</span>
-                <p>{{ task.output_format }}</p>
+                <p>{{ task.output_format|inline_code }}</p>
               </div>
             </div>
             <div class="sample-grid">
@@ -101,7 +106,10 @@
             <textarea class="code-editor" data-code="{{ task.id }}" spellcheck="false"
                       autocomplete="off" autocapitalize="off" wrap="off"
                       maxlength="{{ config.maxCodeChars }}"
-                      aria-label="Код решения {{ task.code }}">{% if task.saved_code %}{{ task.saved_code }}{% else %}# {{ task.code }}
+                      aria-label="Код решения {{ task.code }}">{% if task.saved_code %}{{ task.saved_code }}{% elif view.exam.id == "kaggle" %}# dataset: входной CSV уже открыт как файловый объект
+# import pandas as pd
+# df = pd.read_csv(dataset)
+# Выведите ответ через print(){% else %}# {{ task.code }}
 # Читайте данные через input(), выводите ответ через print(){% endif %}</textarea>
             <div class="editor-actions">
               <div class="editor-buttons">
@@ -109,9 +117,12 @@
                         {% if task.solved %}disabled{% endif %}>
                   {% if task.solved %}Задача решена{% else %}Запустить код{% endif %}
                 </button>
-                <button class="editor-tool" type="button" data-hint="{{ task.id }}">Подсказки</button>
+                <button class="editor-tool" type="button" data-hint="{{ task.id }}">Автодополнение</button>
               </div>
-              <span class="hint" title="Tab — отступ, Ctrl+Space — подсказки, Ctrl+Enter — запуск">Tab · Ctrl+Space · Ctrl+Enter</span>
+              <span class="attempt-badge attempt-inline" data-attempts="{{ task.id }}">
+                Попыток: <b>{{ task.attempts_left }}</b>
+              </span>
+              <span class="hint" title="Tab — отступ, Ctrl+Space — автодополнение, Ctrl+Enter — запуск">Tab · Ctrl+Space · Ctrl+Enter</span>
             </div>
             <div class="run-result" data-result="{{ task.id }}" role="status" aria-live="polite">
               {% if task.solved %}
@@ -126,7 +137,7 @@
 </div>
 
 <div class="fullscreen-gate" id="fullscreen-gate" role="dialog" aria-modal="true"
-     aria-labelledby="fullscreen-title">
+     aria-labelledby="fullscreen-title" {% if desktop_mode %}hidden{% endif %}>
   <div class="fullscreen-card">
     <p class="eyebrow">Обязательный режим</p>
     <h2 id="fullscreen-title">Экзамен только на весь экран</h2>
@@ -135,6 +146,7 @@
       Выход из него, <kbd>Alt</kbd>+<kbd>Tab</kbd>, нажатие <kbd>Esc</kbd>,
       переключение вкладки или потеря фокуса окна означают мгновенную
       дисквалификацию. Системные и браузерные горячие клавиши блокируются.
+      В настольной версии окно уже работает в защищённом киоске.
     </p>
     <button class="btn btn-wide" id="enter-fullscreen" type="button">
       Войти в полноэкранный режим

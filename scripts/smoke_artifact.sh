@@ -14,7 +14,7 @@ if [[ ! -x "$BIN" ]]; then
   exit 1
 fi
 
-EXAM_PORT="$PORT" EXAM_DATA_DIR="$DATA_DIR" EXAM_OPEN_BROWSER=0 "$BIN" >"$LOG" 2>&1 &
+EXAM_PORT="$PORT" EXAM_DATA_DIR="$DATA_DIR" "$BIN" --web --no-browser >"$LOG" 2>&1 &
 PID=$!
 cleanup() {
   kill "$PID" 2>/dev/null || true
@@ -30,3 +30,5 @@ for _ in $(seq 1 60); do
 done
 
 EXAM_URL="http://127.0.0.1:$PORT" uv run python "$ROOT/scripts/smoke_api.py"
+EXAM_URL="http://127.0.0.1:$PORT" EXAM_DATA_DIR="$DATA_DIR" \
+  uv run python "$ROOT/scripts/smoke_desktop_api.py"

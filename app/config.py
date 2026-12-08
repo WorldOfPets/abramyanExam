@@ -59,18 +59,27 @@ class Settings:
     port: int = 8000
     exam_minutes: float = 30.0
     attempts_per_task: int = 10
-    run_timeout_seconds: float = 2.0
-    run_budget_seconds: float = 8.0
+    run_timeout_seconds: float = 4.0
+    run_budget_seconds: float = 20.0
     heartbeat_grace_seconds: float = 35.0
     max_code_chars: int = 20_000
     max_output_chars: int = 65_536
     teacher_token: str = ""
     open_browser: bool = field(default_factory=lambda: _bool_env("EXAM_OPEN_BROWSER", getattr(sys, "frozen", False)))
     log_level: str = "info"
+    duration_override_minutes: float | None = None
+    desktop_mode: bool = False
+    desktop_token: str = ""
+    guard_enabled: bool = True
+    guard_level: str = "hard"
+    browser: str = ""
+    kiosk: bool = True
 
     def __post_init__(self) -> None:
         if not self.teacher_token:
             object.__setattr__(self, "teacher_token", _load_teacher_token(self.data_dir))
+        if self.desktop_mode and not self.desktop_token:
+            object.__setattr__(self, "desktop_token", secrets.token_urlsafe(24))
 
     @property
     def db_path(self) -> Path:
@@ -90,12 +99,22 @@ class Settings:
             port=int(os.environ.get("EXAM_PORT", "8000")),
             exam_minutes=float(os.environ.get("EXAM_MINUTES", "30")),
             attempts_per_task=int(os.environ.get("EXAM_ATTEMPTS", "10")),
-            run_timeout_seconds=float(os.environ.get("EXAM_RUN_TIMEOUT", "2")),
-            run_budget_seconds=float(os.environ.get("EXAM_RUN_BUDGET", "8")),
+            run_timeout_seconds=float(os.environ.get("EXAM_RUN_TIMEOUT", "4")),
+            run_budget_seconds=float(os.environ.get("EXAM_RUN_BUDGET", "20")),
             heartbeat_grace_seconds=float(os.environ.get("EXAM_HEARTBEAT_GRACE", "35")),
             max_code_chars=int(os.environ.get("EXAM_MAX_CODE_CHARS", "20000")),
             max_output_chars=int(os.environ.get("EXAM_MAX_OUTPUT_CHARS", "65536")),
             teacher_token=_load_teacher_token(data_dir),
             open_browser=_bool_env("EXAM_OPEN_BROWSER", getattr(sys, "frozen", False)),
             log_level=os.environ.get("EXAM_LOG_LEVEL", "info"),
+            duration_override_minutes=(
+                float(os.environ["EXAM_MINUTES"])
+                if os.environ.get("EXAM_MINUTES")
+                else None
+            ),
+            desktop_mode=_bool_env("EXAM_DESKTOP", False),
+            desktop_token=os.environ.get("EXAM_DESKTOP_TOKEN", ""),
+            guard_enabled=_bool_env("EXAM_GUARD", True),
+            browser=os.environ.get("EXAM_BROWSER", ""),
+            kiosk=_bool_env("EXAM_KIOSK", True),
         )

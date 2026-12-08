@@ -1,0 +1,742 @@
+[
+  {
+    "id": "kg-python-01",
+    "block": "kg-python",
+    "block_title": "Python",
+    "number": 1,
+    "code": "KG1",
+    "title": "Сумма квадратов",
+    "statement": "В строке записаны целые числа через пробел. Найдите сумму квадратов этих чисел. Числа могут быть отрицательными, но квадрат всегда неотрицателен.",
+    "input_format": "Одна строка с целыми числами через пробел. Строка доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно целое число — сумма квадратов.",
+    "sample_input": "1 2 3",
+    "sample_output": "14",
+    "tests": [
+      {
+        "input": "4 5 6",
+        "output": "77"
+      },
+      {
+        "input": "0 0 0 0 0",
+        "output": "0"
+      },
+      {
+        "input": "-2 3 -4",
+        "output": "29"
+      },
+      {
+        "input": "10 1 2 3 4",
+        "output": "130"
+      },
+      {
+        "input": "6 6 6 6 6 6",
+        "output": "216"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-python-02",
+    "block": "kg-python",
+    "block_title": "Python",
+    "number": 2,
+    "code": "KG2",
+    "title": "Гласные буквы",
+    "statement": "Дана строка из латинских слов. Посчитайте, сколько в ней гласных букв a, e, i, o, u. Регистр не важен; согласные, пробелы и знаки препинания не считаются.",
+    "input_format": "Одна строка текста. Строка доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно целое число — количество гласных.",
+    "sample_input": "Pandas makes data analysis simple",
+    "sample_output": "11",
+    "tests": [
+      {
+        "input": "Data science is fun",
+        "output": "7"
+      },
+      {
+        "input": "PYTHON",
+        "output": "1"
+      },
+      {
+        "input": "Hello World",
+        "output": "3"
+      },
+      {
+        "input": "The quick brown fox",
+        "output": "5"
+      },
+      {
+        "input": "Aeiou",
+        "output": "5"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-python-03",
+    "block": "kg-python",
+    "block_title": "Python",
+    "number": 3,
+    "code": "KG3",
+    "title": "Уникальные имена",
+    "statement": "Дана строка с именами, разделёнными запятыми. Оставьте только уникальные имена, удалите лишние пробелы и выведите их в алфавитном порядке — каждое имя на новой строке.",
+    "input_format": "Одна строка с именами через запятую. Строка доступна программе как файловый объект `dataset`.",
+    "output_format": "Уникальные имена в алфавитном порядке, по одному на строке.",
+    "sample_input": "ivan, anna, ivan, maria, anna",
+    "sample_output": "anna\nivan\nmaria",
+    "tests": [
+      {
+        "input": "olga, petr, olga, sveta, petr, olga",
+        "output": "olga\npetr\nsveta"
+      },
+      {
+        "input": "max, alex, max",
+        "output": "alex\nmax"
+      },
+      {
+        "input": "nina, nina, nina",
+        "output": "nina"
+      },
+      {
+        "input": "tom, jerry, tom, jerry, anna, anna",
+        "output": "anna\njerry\ntom"
+      },
+      {
+        "input": "zed, bob, carl, bob, carl, zed, anna",
+        "output": "anna\nbob\ncarl\nzed"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-python-04",
+    "block": "kg-python",
+    "block_title": "Python",
+    "number": 4,
+    "code": "KG4",
+    "title": "Лучший студент",
+    "statement": "В CSV-таблице хранятся имена студентов и их баллы. Найдите студента с максимальным баллом и выведите только его имя. Известно, что максимальный балл встречается ровно один раз.",
+    "input_format": "CSV-таблица с заголовком `name,score`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно имя — студент с наибольшим баллом.",
+    "sample_input": "name,score\nanna,78\nivan,91\nmaria,85\npetr,67\nolga,88\ntimur,74",
+    "sample_output": "ivan",
+    "tests": [
+      {
+        "input": "name,score\nalex,70\ndina,92\noleg,81\nvera,65\npavel,88",
+        "output": "dina"
+      },
+      {
+        "input": "name,score\nmarina,61\nigor,77\nsveta,83\ntimur,95\nolga,72\nnikita,68",
+        "output": "timur"
+      },
+      {
+        "input": "name,score\nanna,55\nboris,64\nvera,73\ngleb,82\ndina,91\negor,60\nzoya,77",
+        "output": "dina"
+      },
+      {
+        "input": "name,score\noleg,100\npavel,90\nmarina,80\nigor,70\nsveta,60",
+        "output": "oleg"
+      },
+      {
+        "input": "name,score\ntimur,66\nanna,74\nboris,82\nvera,90\ngleb,98\ndina,71",
+        "output": "gleb"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-pandas-01",
+    "block": "kg-pandas",
+    "block_title": "Pandas",
+    "number": 1,
+    "code": "KG5",
+    "title": "Размер таблицы",
+    "statement": "Загрузите таблицу и выведите два числа: количество строк и количество столбцов, разделённые одним пробелом. Используйте форму таблицы, а не подсчёт заголовков вручную.",
+    "input_format": "CSV-таблица с заголовком; доступна программе как файловый объект `dataset`.",
+    "output_format": "Два целых числа через пробел — сначала число строк, затем число столбцов.",
+    "sample_input": "city,population,area\nMoscow,13,2511\nKazan,1,425\nOmsk,1,573\nSamara,1,541\nPerm,1,799\nUfa,1,707",
+    "sample_output": "6 3",
+    "tests": [
+      {
+        "input": "product,price\npen,120\npencil,30\nnotebook,75\neraser,25\nruler,60",
+        "output": "5 2"
+      },
+      {
+        "input": "id,name,score,grade\n1,anna,78,A\n2,boris,65,B\n3,vera,91,A\n4,gleb,54,C\n5,dina,88,B\n6,egor,72,C\n7,zoya,83,B",
+        "output": "7 4"
+      },
+      {
+        "input": "city,area,population\nMoscow,2511,13\nKazan,425,1\nOmsk,573,1\nSamara,541,1\nPerm,799,1\nUfa,707,1",
+        "output": "6 3"
+      },
+      {
+        "input": "name,score\nalex,70\ndina,92\noleg,81\nvera,65\npavel,88\nmarina,76\nigor,59\nsveta,84",
+        "output": "8 2"
+      },
+      {
+        "input": "id,city,amount,status,rating\n1,Moscow,120,new,4\n2,Kazan,80,active,5\n3,Omsk,55,done,3\n4,Samara,90,new,4\n5,Perm,60,active,5\n6,Ufa,75,new,4\n7,Tula,45,done,2\n8,Sochi,110,active,5\n9,Orel,65,new,3",
+        "output": "9 5"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-pandas-02",
+    "block": "kg-pandas",
+    "block_title": "Pandas",
+    "number": 2,
+    "code": "KG6",
+    "title": "Среднее значение",
+    "statement": "В таблице есть числовой столбец `score`. Найдите среднее арифметическое его значений и выведите результат с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `name,score`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после запятой — среднее значение столбца `score`.",
+    "sample_input": "name,score\nanna,70\nivan,80\nmaria,90\npetr,60\nolga,70\ntimur,90",
+    "sample_output": "76.67",
+    "tests": [
+      {
+        "input": "name,score\nalex,10\ndina,20\noleg,30\nvera,40\npavel,50",
+        "output": "30.00"
+      },
+      {
+        "input": "name,score\nmarina,18\nigor,21\nsveta,24\ntimur,27\nolga,30\nnikita,33",
+        "output": "25.50"
+      },
+      {
+        "input": "name,score\nanna,4\nboris,5\nvera,3\ngleb,5\ndina,4\negor,5\nzoya,3",
+        "output": "4.14"
+      },
+      {
+        "input": "name,score\noleg,100\npavel,90\nmarina,80\nigor,70\nsveta,60\ntimur,50\nanna,40\nboris,30",
+        "output": "65.00"
+      },
+      {
+        "input": "name,score\nvera,12\ngleb,15\ndina,18\negor,21\nzoya,24\nanna,27\nboris,30\nmarina,33\nigor,36",
+        "output": "24.00"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-pandas-03",
+    "block": "kg-pandas",
+    "block_title": "Pandas",
+    "number": 3,
+    "code": "KG7",
+    "title": "Уникальные значения",
+    "statement": "В таблице есть столбец `city`. Посчитайте, сколько в нём различных значений, и выведите это число.",
+    "input_format": "CSV-таблица с заголовком `order_id,city`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно целое число — количество уникальных названий городов.",
+    "sample_input": "order_id,city\n1,Moscow\n2,Kazan\n3,Moscow\n4,Omsk\n5,Kazan\n6,Moscow\n7,Omsk\n8,Ufa",
+    "sample_output": "4",
+    "tests": [
+      {
+        "input": "order_id,city\n1,Moscow\n2,Kazan\n3,Moscow\n4,Omsk\n5,Kazan\n6,Moscow",
+        "output": "3"
+      },
+      {
+        "input": "order_id,city\n1,Moscow\n2,Kazan\n3,Moscow\n4,Omsk\n5,Moscow",
+        "output": "3"
+      },
+      {
+        "input": "order_id,city\n1,Moscow\n2,Kazan\n3,Omsk\n4,Moscow\n5,Kazan\n6,Omsk\n7,Ufa\n8,Perm\n9,Ufa",
+        "output": "5"
+      },
+      {
+        "input": "order_id,city\n1,Moscow\n2,Kazan\n3,Moscow\n4,Omsk\n5,Kazan\n6,Moscow\n7,Omsk",
+        "output": "3"
+      },
+      {
+        "input": "order_id,city\n1,Moscow\n2,Kazan\n3,Omsk\n4,Moscow\n5,Ufa\n6,Perm\n7,Kazan\n8,Omsk\n9,Moscow\n10,Ufa",
+        "output": "5"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-pandas-04",
+    "block": "kg-pandas",
+    "block_title": "Pandas",
+    "number": 4,
+    "code": "KG8",
+    "title": "Максимум в столбце",
+    "statement": "В таблице записаны товары и их цены. Найдите строку с наибольшим значением в столбце `price` и выведите название товара из этой строки. Известно, что максимальная цена встречается ровно один раз.",
+    "input_format": "CSV-таблица с заголовком `product,price`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно название товара с максимальной ценой.",
+    "sample_input": "product,price\npen,120\nnotebook,250\npencil,30\nruler,90\neraser,45\nmarker,150",
+    "sample_output": "notebook",
+    "tests": [
+      {
+        "input": "product,price\npen,80\npencil,25\nnotebook,140\neraser,35\nruler,60",
+        "output": "notebook"
+      },
+      {
+        "input": "product,price\ntable,300\nchair,180\nlamp,90\nshelf,220\ndesk,260\nmirror,150",
+        "output": "table"
+      },
+      {
+        "input": "product,price\nphone,500\nlaptop,900\ntablet,400\nwatch,250\ncamera,700\nprinter,300\nspeaker,350",
+        "output": "laptop"
+      },
+      {
+        "input": "product,price\nmug,15\nplate,20\nbowl,25\ncup,18\nglass,12",
+        "output": "bowl"
+      },
+      {
+        "input": "product,price\ncoat,200\njacket,250\nshirt,80\njeans,120\nshoes,180\nhat,60",
+        "output": "jacket"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-cleaning-01",
+    "block": "kg-cleaning",
+    "block_title": "Data Cleaning",
+    "number": 1,
+    "code": "KG9",
+    "title": "Пропущенные ячейки",
+    "statement": "В таблице часть ячеек пуста; при чтении pandas считает их пропусками (NaN). Посчитайте общее количество пропущенных ячеек во всех столбцах и выведите одно число.",
+    "input_format": "CSV-таблица с заголовком `name,age,city`. Пустая ячейка записана как отсутствие текста между запятыми; таблица доступна как файловый объект `dataset`.",
+    "output_format": "Одно целое число — суммарное количество пропусков в таблице.",
+    "sample_input": "name,age,city\nAnna,23,Moscow\nBoris,,Kazan\nVera,31,\nPetr,45,Samara\nOlga,,Omsk\nIgor,29,",
+    "sample_output": "4",
+    "tests": [
+      {
+        "input": "name,age,city\nAnna,23,Moscow\nBoris,,Kazan\nVera,31,Samara\nPetr,45,Omsk\nOlga,29,Ufa\nIgor,35,Perm",
+        "output": "1"
+      },
+      {
+        "input": "name,age,city\nDina,22,Moscow\nEgor,,Kazan\nZoya,27,\nGleb,31,Samara\nInna,24,Omsk\nKirill,,Ufa\nLena,29,Perm",
+        "output": "3"
+      },
+      {
+        "input": "name,age,city\nMax,19,Moscow\nNina,21,Kazan\nOleg,,Omsk\nPolina,26,\nRita,23,Samara\nSemyon,30,Ufa\nTanya,,Perm\nUlyana,28,Tula",
+        "output": "3"
+      },
+      {
+        "input": "name,age,city\nVera,33,Moscow\nIvan,,Kazan\nMaria,25,\nPetr,41,Samara\nOlga,37,Omsk\nIgor,29,Ufa",
+        "output": "2"
+      },
+      {
+        "input": "name,age,city\nAnna,23,Moscow\nBoris,,Kazan\nVera,31,\nPetr,45,Samara\nOlga,,Omsk\nIgor,29,\nDina,26,Ufa\nEgor,34,Perm\nZoya,,Tula",
+        "output": "5"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-cleaning-02",
+    "block": "kg-cleaning",
+    "block_title": "Data Cleaning",
+    "number": 2,
+    "code": "KG10",
+    "title": "Заполнение нулями",
+    "statement": "В столбце `price` есть пропуски. Замените их нулями и выведите сумму всех значений столбца после замены. Ответ — целое число.",
+    "input_format": "CSV-таблица с заголовком `product,price`. Пустая цена записана как отсутствие текста после запятой; таблица доступна как файловый объект `dataset`.",
+    "output_format": "Одно целое число — сумма цен после заполнения пропусков нулями.",
+    "sample_input": "product,price\npen,120\nnotebook,\npencil,30\neraser,\nruler,75\nmarker,55",
+    "sample_output": "280",
+    "tests": [
+      {
+        "input": "product,price\npen,50\npencil,\nnotebook,25\neraser,40\nruler,\nmarker,35",
+        "output": "150"
+      },
+      {
+        "input": "product,price\nmug,10\nplate,\nbowl,30\ncup,\nglass,50",
+        "output": "90"
+      },
+      {
+        "input": "product,price\ntable,100\nchair,200\nlamp,\nshelf,50\ndesk,\nmirror,150\nvase,25",
+        "output": "525"
+      },
+      {
+        "input": "product,price\ncoat,60\nhat,\nscarf,45\ngloves,\nboots,80\nbelt,20",
+        "output": "205"
+      },
+      {
+        "input": "product,price\nphone,15\ncable,25\ncase,35\ncharger,\nstand,45\nholder,55\npad,\npen,65",
+        "output": "240"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-cleaning-03",
+    "block": "kg-cleaning",
+    "block_title": "Data Cleaning",
+    "number": 3,
+    "code": "KG11",
+    "title": "Удаление неполных строк",
+    "statement": "Удалите из таблицы все строки, в которых есть хотя бы одна пустая ячейка, и выведите количество оставшихся строк.",
+    "input_format": "CSV-таблица с заголовком `name,age,city`. Пустая ячейка записана как отсутствие текста между запятыми; таблица доступна как файловый объект `dataset`.",
+    "output_format": "Одно целое число — количество строк после удаления неполных.",
+    "sample_input": "name,age,city\nAnna,23,Moscow\nBoris,,Kazan\nVera,31,Samara\nPetr,45,Omsk\nOlga,29,\nIgor,35,Perm\nDina,27,Ufa",
+    "sample_output": "5",
+    "tests": [
+      {
+        "input": "name,age,city\nAnna,23,Moscow\nBoris,28,Kazan\nVera,31,Samara\nPetr,,Omsk\nOlga,29,Ufa\nIgor,35,Perm",
+        "output": "5"
+      },
+      {
+        "input": "name,age,city\nDina,22,Moscow\nEgor,,Kazan\nZoya,27,\nGleb,31,Samara\nInna,24,Omsk\nKirill,,Ufa\nLena,29,Perm",
+        "output": "4"
+      },
+      {
+        "input": "name,age,city\nMax,19,Moscow\nNina,21,Kazan\nOleg,,Omsk\nPolina,26,Samara\nRita,23,\nSemyon,30,Ufa\nTanya,32,Perm\nUlyana,28,Tula",
+        "output": "6"
+      },
+      {
+        "input": "name,age,city\nVera,33,Moscow\nIvan,,Kazan\nMaria,25,\nPetr,41,Samara\nOlga,37,Omsk\nIgor,29,Ufa",
+        "output": "4"
+      },
+      {
+        "input": "name,age,city\nAnna,23,Moscow\nBoris,,Kazan\nVera,31,\nPetr,45,Samara\nOlga,,Omsk\nIgor,29,Ufa\nDina,26,\nEgor,34,Perm\nZoya,27,Tula",
+        "output": "5"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-cleaning-04",
+    "block": "kg-cleaning",
+    "block_title": "Data Cleaning",
+    "number": 4,
+    "code": "KG12",
+    "title": "Замена категории",
+    "statement": "В столбце `status` замените все значения `new` на `active`. После замены посчитайте, сколько раз встречается значение `active`, и выведите это число.",
+    "input_format": "CSV-таблица с заголовком `id,status`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно целое число — количество строк со значением `active` после замены.",
+    "sample_input": "id,status\n1,new\n2,active\n3,done\n4,new\n5,active\n6,new",
+    "sample_output": "5",
+    "tests": [
+      {
+        "input": "id,status\n1,new\n2,new\n3,done\n4,active\n5,new\n6,paused",
+        "output": "4"
+      },
+      {
+        "input": "id,status\n1,active\n2,new\n3,new\n4,active\n5,done\n6,new\n7,paused",
+        "output": "5"
+      },
+      {
+        "input": "id,status\n1,new\n2,active\n3,done\n4,new\n5,paused\n6,new\n7,active\n8,done\n9,new",
+        "output": "6"
+      },
+      {
+        "input": "id,status\n1,done\n2,new\n3,new\n4,done\n5,new",
+        "output": "3"
+      },
+      {
+        "input": "id,status\n1,active\n2,active\n3,new\n4,done\n5,new\n6,paused\n7,active\n8,new",
+        "output": "6"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-grouping-01",
+    "block": "kg-grouping",
+    "block_title": "Grouping",
+    "number": 1,
+    "code": "KG13",
+    "title": "Среднее по группам",
+    "statement": "Сгруппируйте строки по столбцу `department` и найдите среднее значение `salary` в каждой группе. Выведите группы в алфавитном порядке, по одной на строку, в формате `department:mean`, где среднее округлено до двух знаков после запятой.",
+    "input_format": "CSV-таблица с заголовком `department,salary`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Строки вида `department:mean` в алфавитном порядке отделов.",
+    "sample_input": "department,salary\nit,100\nhr,80\nit,120\nsales,90\nhr,100\nsales,110\nit,110",
+    "sample_output": "hr:90.00\nit:110.00\nsales:100.00",
+    "tests": [
+      {
+        "input": "department,salary\nit,100\nhr,80\nit,120\nhr,90\nsales,70\nsales,110",
+        "output": "hr:85.00\nit:110.00\nsales:90.00"
+      },
+      {
+        "input": "department,salary\nit,90\nhr,70\nit,110\nsales,80\nhr,90\nsales,100\nit,101",
+        "output": "hr:80.00\nit:100.33\nsales:90.00"
+      },
+      {
+        "input": "department,salary\nsales,60\nit,80\nhr,50\nsales,71\nit,90\nhr,70\nsales,80\nit,101",
+        "output": "hr:60.00\nit:90.33\nsales:70.33"
+      },
+      {
+        "input": "department,salary\nhr,40\nsales,50\nit,60\nhr,61\nsales,70\nit,80\nhr,81\nsales,91\nit,100",
+        "output": "hr:60.67\nit:80.00\nsales:70.33"
+      },
+      {
+        "input": "department,salary\nit,10\nhr,25\nsales,30\nit,45\nhr,55\nsales,60\nit,70\nhr,85\nsales,90\nit,100",
+        "output": "hr:55.00\nit:56.25\nsales:60.00"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-grouping-02",
+    "block": "kg-grouping",
+    "block_title": "Grouping",
+    "number": 2,
+    "code": "KG14",
+    "title": "Частоты значений",
+    "statement": "Посчитайте, сколько раз встречается каждое значение в столбце `city`. Выведите строки в формате `city:count`, сначала с большим количеством, а при равенстве — в алфавитном порядке названий.",
+    "input_format": "CSV-таблица с заголовком `order_id,city`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Строки вида `city:count`, отсортированные по убыванию count, затем по названию города.",
+    "sample_input": "order_id,city\n1,Moscow\n2,Kazan\n3,Moscow\n4,Omsk\n5,Moscow\n6,Kazan\n7,Omsk\n8,Omsk",
+    "sample_output": "Moscow:3\nOmsk:3\nKazan:2",
+    "tests": [
+      {
+        "input": "order_id,city\n1,Moscow\n2,Kazan\n3,Moscow\n4,Omsk\n5,Kazan\n6,Moscow",
+        "output": "Moscow:3\nKazan:2\nOmsk:1"
+      },
+      {
+        "input": "order_id,city\n1,Kazan\n2,Omsk\n3,Kazan\n4,Ufa\n5,Omsk\n6,Kazan\n7,Ufa",
+        "output": "Kazan:3\nOmsk:2\nUfa:2"
+      },
+      {
+        "input": "order_id,city\n1,Sochi\n2,Perm\n3,Sochi\n4,Tula\n5,Perm\n6,Sochi\n7,Tula\n8,Perm",
+        "output": "Perm:3\nSochi:3\nTula:2"
+      },
+      {
+        "input": "order_id,city\n1,Moscow\n2,Kazan\n3,Omsk\n4,Moscow\n5,Ufa\n6,Kazan\n7,Omsk\n8,Moscow\n9,Ufa",
+        "output": "Moscow:3\nKazan:2\nOmsk:2\nUfa:2"
+      },
+      {
+        "input": "order_id,city\n1,Omsk\n2,Ufa\n3,Omsk\n4,Kazan\n5,Ufa\n6,Perm\n7,Omsk\n8,Ufa\n9,Perm\n10,Kazan",
+        "output": "Omsk:3\nUfa:3\nKazan:2\nPerm:2"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-grouping-03",
+    "block": "kg-grouping",
+    "block_title": "Grouping",
+    "number": 3,
+    "code": "KG15",
+    "title": "Количество по группам",
+    "statement": "Сгруппируйте строки по столбцу `customer` и посчитайте количество строк в каждой группе. Выведите группы в алфавитном порядке в формате `customer:count`.",
+    "input_format": "CSV-таблица с заголовком `customer,amount`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Строки вида `customer:count` в алфавитном порядке клиентов.",
+    "sample_input": "customer,amount\nanna,100\nboris,200\nanna,150\nvera,90\nboris,120\nanna,80\nboris,70",
+    "sample_output": "anna:3\nboris:3\nvera:1",
+    "tests": [
+      {
+        "input": "customer,amount\nanna,100\nboris,200\nanna,150\nvera,90\nboris,120\nanna,80",
+        "output": "anna:3\nboris:2\nvera:1"
+      },
+      {
+        "input": "customer,amount\ndina,50\nalex,70\ndina,90\nolga,60\nalex,80\ndina,40\nolga,30",
+        "output": "alex:2\ndina:3\nolga:2"
+      },
+      {
+        "input": "customer,amount\npavel,10\nmarina,20\npavel,30\nigor,40\nmarina,50\npavel,60\nigor,70\nmarina,80",
+        "output": "igor:2\nmarina:3\npavel:3"
+      },
+      {
+        "input": "customer,amount\nvera,11\ntimur,22\nvera,33\nolga,44\ntimur,55\nvera,66\nolga,77\ntimur,88\nolga,99",
+        "output": "olga:3\ntimur:3\nvera:3"
+      },
+      {
+        "input": "customer,amount\nanna,5\nboris,15\nvera,25\nanna,35\nboris,45\nvera,55\nanna,65\nboris,75\nvera,85\nanna,95",
+        "output": "anna:4\nboris:3\nvera:3"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-grouping-04",
+    "block": "kg-grouping",
+    "block_title": "Grouping",
+    "number": 4,
+    "code": "KG16",
+    "title": "Максимум по группам",
+    "statement": "Для каждого значения в столбце `store` найдите максимальное значение в столбце `price`. Выведите результаты в алфавитном порядке магазинов в формате `store:price`.",
+    "input_format": "CSV-таблица с заголовком `store,price`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Строки вида `store:price` в алфавитном порядке магазинов.",
+    "sample_input": "store,price\ncenter,120\nnorth,90\ncenter,150\nsouth,110\nnorth,130\nsouth,95\ncenter,140",
+    "sample_output": "center:150\nnorth:130\nsouth:110",
+    "tests": [
+      {
+        "input": "store,price\nnorth,90\nsouth,110\nnorth,95\nsouth,120\nnorth,100\nsouth,105",
+        "output": "north:100\nsouth:120"
+      },
+      {
+        "input": "store,price\neast,200\nwest,150\neast,180\nwest,170\neast,210\nwest,160\neast,190",
+        "output": "east:210\nwest:170"
+      },
+      {
+        "input": "store,price\ncenter,50\nnorth,60\ncenter,70\nsouth,80\nnorth,90\nsouth,100\ncenter,110\nsouth,120",
+        "output": "center:110\nnorth:90\nsouth:120"
+      },
+      {
+        "input": "store,price\nnorth,10\nsouth,20\neast,30\nnorth,40\nsouth,50\neast,60\nnorth,70\nsouth,80\neast,90",
+        "output": "east:90\nnorth:70\nsouth:80"
+      },
+      {
+        "input": "store,price\ncenter,5\nnorth,15\nsouth,25\ncenter,35\nnorth,45\nsouth,55\ncenter,65\nnorth,75\nsouth,85\ncenter,95",
+        "output": "center:95\nnorth:75\nsouth:85"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-ml-01",
+    "block": "kg-ml",
+    "block_title": "ML Basics",
+    "number": 1,
+    "code": "KG17",
+    "title": "Мажоритарный класс",
+    "statement": "Последние 20% строк таблицы используются как тест, а первые 80% — как обучающая часть. Определите мажоритарный (самый частый) класс в обучающей части и примените его ко всем тестовым строкам. Выведите класс и accuracy через пробел; accuracy округлите до двух знаков после запятой. Классы записаны числами 0 и 1, число строк кратно 5.",
+    "input_format": "CSV-таблица с заголовком `x,label`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Класс и accuracy через пробел, accuracy — с двумя знаками после запятой.",
+    "sample_input": "x,label\n1,0\n2,0\n3,1\n4,0\n5,0\n6,1\n7,0\n8,1\n9,0\n10,1",
+    "sample_output": "0 0.50",
+    "tests": [
+      {
+        "input": "x,label\n1,1\n2,1\n3,0\n4,1\n5,1\n6,0\n7,0\n8,1\n9,0\n10,1",
+        "output": "1 0.50"
+      },
+      {
+        "input": "x,label\n1,0\n2,0\n3,1\n4,0\n5,1\n6,0\n7,0\n8,1\n9,1\n10,0",
+        "output": "0 0.50"
+      },
+      {
+        "input": "x,label\n1,1\n2,0\n3,1\n4,1\n5,1\n6,0\n7,1\n8,1\n9,0\n10,0",
+        "output": "1 0.00"
+      },
+      {
+        "input": "x,label\n1,0\n2,1\n3,0\n4,0\n5,1\n6,1\n7,0\n8,0\n9,0\n10,0",
+        "output": "0 1.00"
+      },
+      {
+        "input": "x,label\n1,1\n2,1\n3,1\n4,0\n5,1\n6,0\n7,1\n8,0\n9,1\n10,1",
+        "output": "1 1.00"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-ml-02",
+    "block": "kg-ml",
+    "block_title": "ML Basics",
+    "number": 2,
+    "code": "KG18",
+    "title": "RMSE среднего",
+    "statement": "Базовая модель предсказывает для каждой строки среднее значение столбца `y`, вычисленное по всей таблице. Найдите RMSE (корень из среднего квадрата ошибки) и выведите его с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `y`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после запятой — RMSE базовой модели.",
+    "sample_input": "y\n10\n12\n14\n16\n18\n20",
+    "sample_output": "3.42",
+    "tests": [
+      {
+        "input": "y\n5\n7\n9\n11\n13",
+        "output": "2.83"
+      },
+      {
+        "input": "y\n10\n10\n10\n10\n10\n10",
+        "output": "0.00"
+      },
+      {
+        "input": "y\n2\n4\n4\n4\n5\n9",
+        "output": "2.13"
+      },
+      {
+        "input": "y\n100\n90\n80\n70\n60",
+        "output": "14.14"
+      },
+      {
+        "input": "y\n1\n2\n4\n8\n16\n32",
+        "output": "10.83"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-ml-03",
+    "block": "kg-ml",
+    "block_title": "ML Basics",
+    "number": 3,
+    "code": "KG19",
+    "title": "Среднее как прогноз",
+    "statement": "Последняя строка таблицы — тестовая, остальные строки — обучающая часть. Обучающая модель всегда предсказывает среднее значение `y` по обучающей части. Выведите это предсказание с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `x,y`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после запятой — предсказание для последней строки.",
+    "sample_input": "x,y\n1,10\n2,12\n3,14\n4,16\n5,18\n6,20",
+    "sample_output": "14.00",
+    "tests": [
+      {
+        "input": "x,y\n1,5\n2,7\n3,9\n4,11\n5,20",
+        "output": "8.00"
+      },
+      {
+        "input": "x,y\n1,10\n2,12\n3,14\n4,16\n5,18\n6,25",
+        "output": "14.00"
+      },
+      {
+        "input": "x,y\n1,5\n2,8\n3,11\n4,14\n5,17\n6,20\n7,30",
+        "output": "12.50"
+      },
+      {
+        "input": "x,y\n1,2\n2,4\n3,6\n4,8\n5,10\n6,12\n7,14\n8,40",
+        "output": "8.00"
+      },
+      {
+        "input": "x,y\n1,10\n2,20\n3,30\n4,40\n5,50\n6,60\n7,70\n8,80\n9,200",
+        "output": "45.00"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  },
+  {
+    "id": "kg-ml-04",
+    "block": "kg-ml",
+    "block_title": "ML Basics",
+    "number": 4,
+    "code": "KG20",
+    "title": "Наклон регрессии",
+    "statement": "Оцените наклон линейной регрессии `y` на `x` по формуле cov(x, y) / var(x). Используйте выборочные ковариацию и дисперсию pandas. Выведите наклон с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `x,y`; доступна программе как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после запятой — наклон прямой.",
+    "sample_input": "x,y\n1,3\n2,5\n3,7\n4,9\n5,11",
+    "sample_output": "2.00",
+    "tests": [
+      {
+        "input": "x,y\n1,2\n2,4\n3,5\n4,7\n5,8",
+        "output": "1.50"
+      },
+      {
+        "input": "x,y\n1,10\n2,8\n3,6\n4,4\n5,2",
+        "output": "-2.00"
+      },
+      {
+        "input": "x,y\n2,5\n4,9\n6,13\n8,17\n10,21",
+        "output": "2.00"
+      },
+      {
+        "input": "x,y\n1,1\n2,3\n3,2\n4,5\n5,4\n6,7\n7,6",
+        "output": "0.89"
+      },
+      {
+        "input": "x,y\n1,4\n2,6\n3,7\n4,9\n5,10\n6,12",
+        "output": "1.54"
+      }
+    ],
+    "time_limit_seconds": 8,
+    "budget_seconds": 30
+  }
+]

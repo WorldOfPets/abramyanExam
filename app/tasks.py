@@ -1,15 +1,19 @@
-"""Task catalogue loaded from the generated JSON file."""
+"""Exam and task catalogues loaded from generated JSON files."""
 
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache, lru_cache
 from typing import Any
 
 from app.paths import resource_path
 
-BLOCK_ORDER = ("integer", "if", "for", "proc", "series")
+MANIFEST_FILE = "exams.json"
+DEFAULT_EXAM_ID = "abramyan"
+ABRAMYAN_BLOCK_ORDER = ("integer", "if", "for", "proc", "series")
+# Kept for code and tests written before multi-exam support.
+BLOCK_ORDER = ABRAMYAN_BLOCK_ORDER
 BLOCK_TITLES = {
     "integer": "Целые числа",
     "if": "Условный оператор",
@@ -20,8 +24,33 @@ BLOCK_TITLES = {
 
 
 @dataclass(frozen=True)
+class Section:
+    id: str
+    title: str
+    description: str
+
+
+@dataclass(frozen=True)
+class Exam:
+    id: str
+    title: str
+    short: str
+    brand_mark: str
+    tagline: str
+    description: str
+    duration_minutes: float
+    attempts_per_task: int
+    tasks_file: str
+    sections: tuple[Section, ...]
+
+    def section(self, section_id: str) -> Section | None:
+        return next((item for item in self.sections if item.id == section_id), None)
+
+
+@dataclass(frozen=True)
 class Task:
     id: str
+    exam: str
     block: str
     block_title: str
     number: int
@@ -33,6 +62,8 @@ class Task:
     sample_input: str
     sample_output: str
     tests: tuple[dict[str, str], ...]
+    time_limit_seconds: float | None = None
+    budget_seconds: float | None = None
 
     @property
     def total_tests(self) -> int:
@@ -40,27 +71,80 @@ class Task:
 
 
 @lru_cache(maxsize=1)
-def all_tasks() -> tuple[Task, ...]:
-    path = resource_path("app", "content", "tasks.json")
-    raw: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))
-    tasks = tuple(
-        Task(
-            id=item["id"],
-            block=item["block"],
-            block_title=item["block_title"],
-            number=item["number"],
-            code=item["code"],
-            title=item["title"],
-            statement=item["statement"],
-            input_format=item["input_format"],
-            output_format=item["output_format"],
-            sample_input=item["sample_input"],
-            sample_output=item["sample_output"],
-            tests=tuple(item["tests"]),
+def exams() -> tuple[Exam, ...]:
+    path = resource_path("app", "content", MANIFEST_FILE)
+    raw: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    result = []
+    for item in raw["exams"]:
+        result.append(
+            Exam(
+                id=item["id"],
+                title=item["title"],
+                short=item.get("short", item["title"]),
+                brand_mark=item.get("brand_mark", "•"),
+                tagline=item.get("tagline", ""),
+                description=item.get("description", ""),
+                duration_minutes=float(item.get("duration_minutes", 30)),
+                attempts_per_task=int(item.get("attempts_per_task", 10)),
+                tasks_file=item["tasks_file"],
+                sections=tuple(
+                    Section(
+                        id=section["id"],
+                        title=section["title"],
+                        description=section.get("description", ""),
+                    )
+                    for section in item["sections"]
+                ),
+            )
         )
-        for item in raw
-    )
-    return tasks
+    return tuple(result)
+
+
+@lru_cache(maxsize=1)
+def exams_by_id() -> dict[str, Exam]:
+    return {exam.id: exam for exam in exams()}
+
+
+def get_exam(exam_id: str | None) -> Exam:
+    return exams_by_id().get(exam_id or DEFAULT_EXAM_ID, exams_by_id()[DEFAULT_EXAM_ID])
+
+
+@lru_cache(maxsize=1)
+def all_tasks() -> tuple[Task, ...]:
+    tasks: list[Task] = []
+    seen: set[str] = set()
+    for exam in exams():
+        path = resource_path("app", "content", exam.tasks_file)
+        try:
+            raw: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            # A pack can be omitted from a cut-down build; other exams still work.
+            continue
+        for item in raw:
+            task_id = item["id"]
+            if task_id in seen:
+                raise ValueError(f"duplicate task id: {task_id}")
+            seen.add(task_id)
+            tasks.append(
+                Task(
+                    id=task_id,
+                    exam=exam.id,
+                    block=item["block"],
+                    block_title=item["block_title"],
+                    number=item["number"],
+                    code=item["code"],
+                    title=item["title"],
+                    statement=item["statement"],
+                    input_format=item["input_format"],
+                    output_format=item["output_format"],
+                    sample_input=item["sample_input"],
+                    sample_output=item["sample_output"],
+                    tests=tuple(item["tests"]),
+                    time_limit_seconds=item.get("time_limit_seconds"),
+                    budget_seconds=item.get("budget_seconds"),
+                )
+            )
+    return tuple(tasks)
 
 
 @lru_cache(maxsize=1)
@@ -69,8 +153,57 @@ def tasks_by_id() -> dict[str, Task]:
 
 
 @lru_cache(maxsize=1)
-def tasks_by_block() -> dict[str, tuple[Task, ...]]:
+def tasks_by_exam() -> dict[str, tuple[Task, ...]]:
+    grouped: dict[str, list[Task]] = {exam.id: [] for exam in exams()}
+    for task in all_tasks():
+        grouped.setdefault(task.exam, []).append(task)
+    return {exam_id: tuple(items) for exam_id, items in grouped.items()}
+
+
+@cache
+def tasks_by_block(exam_id: str = DEFAULT_EXAM_ID) -> dict[str, tuple[Task, ...]]:
+    exam = get_exam(exam_id)
     return {
-        block: tuple(task for task in all_tasks() if task.block == block)
-        for block in BLOCK_ORDER
+        section.id: tuple(
+            task for task in tasks_by_exam().get(exam.id, ()) if task.block == section.id
+        )
+        for section in exam.sections
     }
+
+
+def tasks_for_exam(exam_id: str) -> tuple[Task, ...]:
+    return tasks_by_exam().get(get_exam(exam_id).id, ())
+
+
+@lru_cache(maxsize=1)
+def exam_catalog() -> tuple[dict[str, Any], ...]:
+    """Template-friendly exam descriptions with task counts."""
+    catalog = []
+    for exam in exams():
+        section_counts = {
+            section.id: len(tasks_by_block(exam.id).get(section.id, ()))
+            for section in exam.sections
+        }
+        catalog.append(
+            {
+                "id": exam.id,
+                "title": exam.title,
+                "short": exam.short,
+                "brand_mark": exam.brand_mark,
+                "tagline": exam.tagline,
+                "description": exam.description,
+                "duration_minutes": int(exam.duration_minutes),
+                "attempts_per_task": exam.attempts_per_task,
+                "task_count": sum(section_counts.values()),
+                "sections": [
+                    {
+                        "id": section.id,
+                        "title": section.title,
+                        "description": section.description,
+                        "task_count": section_counts[section.id],
+                    }
+                    for section in exam.sections
+                ],
+            }
+        )
+    return tuple(catalog)

@@ -8,23 +8,30 @@ from typing import Any
 
 from app.config import Settings
 from app.db import Repository
-from app.tasks import BLOCK_ORDER, Task, tasks_by_block, tasks_by_id
-
-BLOCK_ICONS = {
-    "integer": "01",
-    "if": "02",
-    "for": "03",
-    "proc": "04",
-    "series": "05",
-}
+from app.tasks import DEFAULT_EXAM_ID, Exam, Task, get_exam, tasks_by_block, tasks_by_id
 
 
-def choose_tasks(rng: random.Random | None = None) -> list[Task]:
-    """Pick exactly one random task from each of the five blocks."""
+def section_icons(exam: Exam) -> dict[str, str]:
+    return {
+        section.id: f"{index:02d}"
+        for index, section in enumerate(exam.sections, start=1)
+    }
+
+
+def choose_tasks(
+    exam_id: str = DEFAULT_EXAM_ID,
+    rng: random.Random | None = None,
+) -> list[Task]:
+    """Pick exactly one random task from every section of an exam."""
     randomizer = rng or secrets.SystemRandom()
+    exam = get_exam(exam_id)
+    pools = tasks_by_block(exam.id)
     selected: list[Task] = []
-    for block in BLOCK_ORDER:
-        selected.append(randomizer.choice(tasks_by_block()[block]))
+    for section in exam.sections:
+        pool = pools.get(section.id, ())
+        if not pool:
+            raise ValueError(f"section {section.id!r} has no tasks in exam {exam.id!r}")
+        selected.append(randomizer.choice(pool))
     return selected
 
 
@@ -34,20 +41,32 @@ def start_exam(
     student_name: str,
     client_ip: str | None,
     at: float,
+    exam_id: str = DEFAULT_EXAM_ID,
 ) -> tuple[str, str]:
-    tasks = choose_tasks()
+    exam = get_exam(exam_id)
+    tasks = choose_tasks(exam.id)
+    if settings.duration_override_minutes is not None:
+        minutes = settings.duration_override_minutes
+    elif settings.exam_minutes != 30.0:
+        # Preserve the historical Settings(exam_minutes=...) behaviour used by
+        # tests and by callers that construct Settings directly.
+        minutes = settings.exam_minutes
+    else:
+        minutes = exam.duration_minutes
     return repository.create_session(
         student_name=student_name.strip(),
         tasks=tasks,
         started_at=at,
-        deadline=at + settings.exam_seconds,
+        deadline=at + minutes * 60,
         client_ip=client_ip,
+        exam_id=exam.id,
     )
 
 
 def public_task(task: Task) -> dict[str, Any]:
     return {
         "id": task.id,
+        "exam": task.exam,
         "code": task.code,
         "block": task.block,
         "block_title": task.block_title,
@@ -62,13 +81,23 @@ def public_task(task: Task) -> dict[str, Any]:
     }
 
 
+def _exam_info(session: dict[str, Any] | Any) -> Exam:
+    try:
+        exam_id = session["exam_id"]
+    except (KeyError, IndexError):
+        exam_id = DEFAULT_EXAM_ID
+    return get_exam(exam_id)
+
+
 def build_exam_view(
     session: dict[str, Any] | Any,
     session_tasks: list[Any],
     settings: Settings,
     at: float,
 ) -> dict[str, Any]:
+    exam = _exam_info(session)
     catalogue = tasks_by_id()
+    icons = section_icons(exam)
     tasks = []
     for row in session_tasks:
         task = catalogue[row["task_id"]]
@@ -81,12 +110,20 @@ def build_exam_view(
                 "best_passed": row["best_passed"],
                 "solved": bool(row["solved"]),
                 "saved_code": row["code"],
-                "icon": BLOCK_ICONS.get(task.block, "•"),
+                "icon": icons.get(task.block, "•"),
             }
         )
     remaining = max(0, int(session["deadline"] - at))
     return {
         "session": dict(session),
+        "exam": {
+            "id": exam.id,
+            "title": exam.title,
+            "short": exam.short,
+            "brand_mark": exam.brand_mark,
+            "tagline": exam.tagline,
+            "duration_minutes": int(exam.duration_minutes),
+        },
         "tasks": tasks,
         "remaining_seconds": remaining,
         "attempts_per_task": settings.attempts_per_task,
@@ -99,6 +136,7 @@ def build_result_view(
     session: dict[str, Any] | Any,
     session_tasks: list[Any],
 ) -> dict[str, Any]:
+    exam = _exam_info(session)
     catalogue = tasks_by_id()
     rows = []
     for row in session_tasks:
@@ -115,6 +153,13 @@ def build_result_view(
         )
     return {
         "session": dict(session),
+        "exam": {
+            "id": exam.id,
+            "title": exam.title,
+            "short": exam.short,
+            "brand_mark": exam.brand_mark,
+            "tagline": exam.tagline,
+        },
         "rows": rows,
         "solved_count": sum(1 for row in rows if row["solved"]),
         "total": len(rows),

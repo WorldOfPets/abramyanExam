@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Экзамен">
+  <rect width="128" height="128" rx="30" fill="#1f5c4b"/>
+  <path d="M40 34h52v13H56v12h30v13H56v12h36v13H40z" fill="#f2eee4"/>
+  <rect x="40" y="98" width="48" height="5" rx="2.5" fill="#b98936"/>
+</svg>

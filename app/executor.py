@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -10,9 +11,11 @@ import tempfile
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from app.config import Settings
+from app.desktop_shell.win_job import attach_kill_job, close_job
 from app.grading import compare_output
 
 RUNNER_NAME = "exam-runner"
@@ -91,8 +94,13 @@ def runner_command() -> list[str]:
         return [override]
     if getattr(sys, "frozen", False):
         bundle = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-        runner = bundle / RUNNER_NAME
-        if not runner.exists():
+        suffix = ".exe" if os.name == "nt" else ""
+        candidates = [
+            bundle / RUNNER_NAME / f"{RUNNER_NAME}{suffix}",
+            bundle / f"{RUNNER_NAME}{suffix}",
+        ]
+        runner = next((item for item in candidates if item.exists()), None)
+        if runner is None:
             raise RuntimeError("exam-runner helper is missing from the bundle")
         try:
             runner.chmod(0o755)
@@ -100,6 +108,74 @@ def runner_command() -> list[str]:
             pass
         return [str(runner)]
     return [sys.executable, "-I", str(Path(__file__).with_name("sandbox_runner.py"))]
+
+
+@lru_cache(maxsize=1)
+def _bwrap_path() -> str | None:
+    """Optional OS-level isolation for frozen Linux builds.
+
+    Off by default; set EXAM_BWRAP=1 on a machine with bubblewrap. If the
+    one-shot smoke test fails (user namespaces disabled), the runner is used
+    without bwrap so the exam remains usable.
+    """
+    if os.name != "posix" or os.environ.get("EXAM_BWRAP", "").lower() not in {
+        "1",
+        "true",
+        "yes",
+    }:
+        return None
+    executable = shutil.which("bwrap")
+    if not executable:
+        return None
+    try:
+        subprocess.run(
+            [executable, "--ro-bind", "/", "/", "/bin/true"],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=3,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return executable
+
+
+def _sandbox_command(command: list[str], workdir: Path) -> list[str]:
+    executable = _bwrap_path()
+    if executable is None or not getattr(sys, "frozen", False):
+        return command
+    runner_dir = Path(command[0]).resolve().parent
+    args = [
+        executable,
+        "--die-with-parent",
+        "--unshare-net",
+        "--unshare-pid",
+        "--proc",
+        "/proc",
+        "--dev",
+        "/dev",
+        "--tmpfs",
+        "/tmp",
+        "--tmpfs",
+        "/home",
+    ]
+    for path in ("/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc"):
+        if Path(path).exists():
+            args.extend(["--ro-bind", path, path])
+    args.extend(
+        [
+            "--ro-bind",
+            str(runner_dir),
+            str(runner_dir),
+            "--bind",
+            str(workdir),
+            str(workdir),
+            "--chdir",
+            str(workdir),
+            *command,
+        ]
+    )
+    return args
 
 
 def _minimal_env(workdir: Path) -> dict[str, str]:
@@ -113,6 +189,11 @@ def _minimal_env(workdir: Path) -> dict[str, str]:
         "TEMP": str(workdir),
         "LANG": "C.UTF-8",
         "LC_ALL": "C.UTF-8",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
     }
     if os.name == "nt":
         for key in ("SYSTEMROOT", "WINDIR", "COMSPEC"):
@@ -145,6 +226,7 @@ def execute_code(
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="exam-run-") as tmp:
         workdir = Path(tmp)
+        command = _sandbox_command(command, workdir)
         code_path = workdir / "solution.py"
         input_path = workdir / "input.txt"
         code_path.write_text(code, encoding="utf-8")
@@ -153,7 +235,9 @@ def execute_code(
         if os.name == "posix":
             kwargs["start_new_session"] = True
         elif hasattr(subprocess, "CREATE_NEW_PROCESS_GROUP"):
-            kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+            flags = subprocess.CREATE_NEW_PROCESS_GROUP
+            flags |= getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            kwargs["creationflags"] = flags
         process = subprocess.Popen(
             [*command, str(code_path), str(input_path)],
             stdin=subprocess.DEVNULL,
@@ -163,6 +247,7 @@ def execute_code(
             env=_minimal_env(workdir),
             **kwargs,
         )
+        job = attach_kill_job(process.pid, 768) if os.name == "nt" else None
         timed_out = False
         try:
             stdout, stderr = process.communicate(timeout=timeout)
@@ -170,6 +255,8 @@ def execute_code(
             timed_out = True
             _kill(process)
             stdout, stderr = process.communicate()
+        finally:
+            close_job(job)
         duration_ms = int((time.monotonic() - started) * 1000)
     return ExecutionResult(
         returncode=process.returncode,
@@ -184,6 +271,8 @@ def run_tests(
     code: str,
     tests: Iterable[dict[str, str]],
     settings: Settings,
+    timeout_seconds: float | None = None,
+    budget_seconds: float | None = None,
 ) -> TestOutcome:
     cases = list(tests)
     total = len(cases)
@@ -192,10 +281,12 @@ def run_tests(
     error_message: str | None = None
     first_failure: dict[str, object] | None = None
     failed_tests: list[int] = []
+    per_test_timeout = timeout_seconds or settings.run_timeout_seconds
+    budget = budget_seconds or settings.run_budget_seconds
     started = time.monotonic()
     for index, case in enumerate(cases, start=1):
         elapsed = time.monotonic() - started
-        remaining_budget = settings.run_budget_seconds - elapsed
+        remaining_budget = budget - elapsed
         if remaining_budget <= 0.05:
             error_kind = "timeout"
             error_message = "Исчерпан общий лимит времени на запуск."
@@ -207,7 +298,7 @@ def run_tests(
             code,
             case["input"],
             settings,
-            timeout=min(settings.run_timeout_seconds, remaining_budget),
+            timeout=min(per_test_timeout, remaining_budget),
         )
         if result.timed_out:
             error_kind = "timeout"

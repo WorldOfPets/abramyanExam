@@ -1,90 +1,143 @@
 {% extends "base.html" %}
-{% block body_class %}landing{% endblock %}
+{% block body_class %}landing{% if desktop_mode %} desktop-mode{% endif %}{% endblock %}
 {% block content %}
 <div class="landing-wrap">
   <header class="brandline">
     <div class="brand">
-      <span class="brand-mark">А</span>
-      <span>Абрамян · 1000 задач</span>
+      <span class="brand-mark">Э</span>
+      <span>Экзамен · Python</span>
     </div>
-    <span class="brand-note">Часть I · экзамен</span>
+    <span class="brand-note">
+      {% if desktop_mode %}защищённый киоск{% else %}три экзамена{% endif %}
+    </span>
   </header>
 
-  <main class="hero">
-    <section class="hero-copy">
-      <p class="eyebrow">Программирование · Python</p>
-      <h1>Пять задач.<br>Тридцать минут.</h1>
-      <p class="lead">
-        Случайный билет из пяти блоков задачника: целые числа, условный
-        оператор, цикл с параметром, процедуры и последовательности.
-      </p>
-
-      <div class="rules">
-        <div class="rule">
-          <strong>5</strong>
-          <span>задач — по одной из каждого блока</span>
-        </div>
-        <div class="rule">
-          <strong>30</strong>
-          <span>минут на весь экзамен</span>
-        </div>
-        <div class="rule">
-          <strong>10</strong>
-          <span>попыток запуска на каждую задачу</span>
-        </div>
+  <main class="landing-main">
+    <section class="landing-hero">
+      <div class="landing-hero-copy">
+        <h1>Три экзамена.<br>Один защищённый режим.</h1>
+        <p class="lead">
+          Классические задачи Абрамяна, короткие ката CodeWars и работа с данными
+          в стиле Kaggle Learn. Один случайный билет, таймер, скрытые тесты и
+          автоматическая проверка кода.
+        </p>
       </div>
 
-      <div class="block-pills" aria-label="Блоки задач">
-        {% for code, description in blocks %}
-          <span class="pill"><b>{{ code }}</b> {{ description }}</span>
+      <aside class="guard-panel" aria-label="Как устроен билет">
+        <p class="guard-title">Как устроен билет</p>
+        <ul class="guard-list">
+          <li><b>Один билет</b><span>5 задач, по одной из каждого раздела</span></li>
+          <li><b>Таймер</b><span>30 или 40 минут, 10 попыток на задачу</span></li>
+          <li><b>Проверка</b><span>скрытые тесты и результат сразу</span></li>
+          <li><b>Код</b><span>Python в редакторе, запуск Ctrl+Enter</span></li>
+        </ul>
+      </aside>
+    </section>
+
+    {% if desktop_mode and guard_level != "hard" %}
+      <div class="guard-warning" role="status">
+        <strong>Ограничение защиты в этой системе</strong>
+        <p>
+          Аппаратная блокировка клавиш недоступна (Wayland или отсутствует X11).
+          Alt+Tab и потеря фокуса всё равно приводят к мгновенному бану, но
+          сочетания клавиш на уровне ОС не перехватываются. Для максимальной
+          защиты войдите в сеанс Linux с X11/Xorg.
+        </p>
+      </div>
+    {% endif %}
+
+    <form method="post" action="/start" class="exam-form" id="exam-form" autocomplete="off">
+      <p class="step-label" id="exam-step-title"><span>Шаг 1</span> Выберите экзамен</p>
+      <div class="exam-grid" role="radiogroup" aria-labelledby="exam-step-title">
+        {% for exam in exams %}
+          <label class="exam-card {% if exam.id == selected_exam %}selected{% endif %}"
+                 data-exam-card="{{ exam.id }}">
+            <input type="radio" name="exam" value="{{ exam.id }}"
+                   aria-labelledby="exam-title-{{ exam.id }}"
+                   aria-describedby="exam-meta-{{ exam.id }}"
+                   {% if exam.id == selected_exam %}checked{% endif %}>
+            <span class="exam-card-top">
+              <span class="exam-mark">{{ exam.brand_mark }}</span>
+              <span class="exam-tag">{{ exam.tagline }}</span>
+            </span>
+            <span class="exam-title" id="exam-title-{{ exam.id }}">{{ exam.title }}</span>
+            <span class="exam-pick">Выбрано</span>
+            <span class="exam-description">{{ exam.description }}</span>
+            <span class="exam-meta" id="exam-meta-{{ exam.id }}">
+              <b>{{ exam.duration_minutes }} мин</b>
+              <span>5 задач в билете</span>
+              <span>{{ exam.attempts_per_task }} попыток</span>
+            </span>
+            <span class="exam-sections">
+              {% for section in exam.sections %}
+                <span>{{ section.title }}</span>
+              {% endfor %}
+            </span>
+          </label>
         {% endfor %}
       </div>
-    </section>
 
-    <section class="start-card">
-      <h2>Начать экзамен</h2>
-      <p class="muted">Проверка автоматическая, по скрытым тестам. Ответы и входные данные тестов не показываются.</p>
+      <p class="step-label step-label-start"><span>Шаг 2</span> Представьтесь и начните</p>
 
-      {% if error %}
-        <div class="alert" role="alert">
-          {% if error == "name" %}
-            Введите имя от 1 до 100 символов.
-          {% elif error == "consent" %}
-            Подтвердите, что понимаете правила античита.
-          {% else %}
-            Проверьте введённые данные.
+      <section class="start-card start-card-wide">
+        <div class="start-fields">
+          <label for="name">Имя и фамилия</label>
+          <input id="name" name="name" type="text" maxlength="100" required
+                 autocomplete="name" placeholder="Например, Анна Петрова">
+
+          {% if error == "name" or error == "exam" %}
+            <div class="alert" role="alert">
+              {% if error == "name" %}
+                Введите имя от 1 до 100 символов.
+              {% else %}
+                Выберите один из трёх экзаменов.
+              {% endif %}
+            </div>
           {% endif %}
         </div>
-      {% endif %}
 
-      <form method="post" action="/start" class="start-form" autocomplete="off">
-        <label for="name">Имя и фамилия</label>
-        <input id="name" name="name" type="text" maxlength="100" required
-               placeholder="Например, Анна Петрова" autofocus>
-
-        <div class="warning-box">
-          <strong>Внимание: строгий античит</strong>
-          <p>Экзамен открывается только в полноэкранном режиме. Выход из него,
-             Alt+Tab, потеря фокуса окна, нажатие Esc, переключение вкладки,
-             закрытие браузера, обновление страницы или уход со страницы
-             означают мгновенную дисквалификацию. Горячие клавиши блокируются.</p>
+        <div class="start-action">
+          {% if error == "consent" %}
+            <div class="alert" role="alert">Подтвердите, что понимаете правила античита.</div>
+          {% endif %}
+          <p class="consent-warning" id="consent-warning">
+            Экзамен идёт в полноэкранном режиме. Alt+Tab, потеря фокуса,
+            вторая вкладка или обновление страницы аннулируют попытку.
+          </p>
+          <label class="check">
+            <input type="checkbox" name="consent" value="yes" required
+                   aria-describedby="consent-warning">
+            <span>Я понимаю правила и готов начать. Таймер запустится сразу
+              после нажатия кнопки.</span>
+          </label>
+          <button class="btn btn-wide" type="submit" id="start-button">
+            Начать экзамен
+          </button>
+          <p class="tiny" id="start-note">
+            Будет выбран один случайный билет. Не закрывайте окно до завершения.
+          </p>
         </div>
-
-        <label class="check">
-          <input type="checkbox" name="consent" value="yes" required>
-          <span>Я понимаю правила и готов начать. Таймер запустится сразу.</span>
-        </label>
-
-        <button class="btn btn-wide" type="submit">Запустить таймер</button>
-      </form>
-
-      <p class="tiny">Данные попытки сохраняются на этом компьютере. Не закрывайте вкладку до завершения.</p>
-    </section>
+      </section>
+    </form>
   </main>
 
   <footer class="landing-footer">
-    <span>М. Э. Абрамян. «1000 задач по программированию», часть I</span>
-    <span>FastAPI · Python</span>
+    <span>Абрамян, CodeWars и Kaggle Learn</span>
+    <span class="footer-actions">
+      <button type="button" class="link-button" id="teacher-toggle">Панель преподавателя</button>
+      {% if desktop_mode %}
+        <button type="button" class="btn btn-ghost btn-small" data-desktop-exit>Выйти из приложения</button>
+      {% endif %}
+    </span>
   </footer>
+
+  <form class="teacher-login" id="teacher-login" hidden>
+    <label for="teacher-token">Токен преподавателя</label>
+    <input id="teacher-token" name="token" type="password" autocomplete="off" required>
+    <button class="btn btn-small" type="submit">Открыть</button>
+  </form>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/landing.js" defer></script>
 {% endblock %}

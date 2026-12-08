@@ -13,12 +13,58 @@ from __future__ import annotations
 
 import ast
 import builtins
+import importlib
 import io
-import math
 import sys
 import traceback
 
-ALLOWED_IMPORTS = {"math"}
+# Student code may use these libraries. pandas/numpy are intentionally allowed
+# for the Kaggle-style exam; this namespace is a resource sandbox, not a
+# hardened security boundary against a determined attacker.
+ALLOWED_IMPORTS = {
+    "math",
+    "collections",
+    "itertools",
+    "functools",
+    "re",
+    "string",
+    "heapq",
+    "bisect",
+    "operator",
+    "pandas",
+}
+BLOCKED_PANDAS = {
+    "ExcelFile",
+    "HDFStore",
+    "compat",
+    "core",
+    "io",
+    "plotting",
+    "testing",
+    "tseries",
+    "util",
+    "read_clipboard",
+    "read_excel",
+    "read_feather",
+    "read_fwf",
+    "read_gbq",
+    "read_hdf",
+    "read_html",
+    "read_json",
+    "read_orc",
+    "read_parquet",
+    "read_pickle",
+    "read_sas",
+    "read_spss",
+    "read_sql",
+    "read_sql_query",
+    "read_sql_table",
+    "read_stata",
+    "read_table",
+    "read_xml",
+    "eval",
+    "exec",
+}
 MAX_OUTPUT = 64 * 1024
 FORBIDDEN_NAMES = {
     "__import__",
@@ -84,6 +130,15 @@ SAFE_BUILTINS = {
     "tuple": tuple,
     "type": type,
     "zip": zip,
+    "super": super,
+    "property": property,
+    "staticmethod": staticmethod,
+    "classmethod": classmethod,
+    "hasattr": hasattr,
+    "callable": callable,
+    "hash": hash,
+    "id": id,
+    "repr": repr,
     "True": True,
     "False": False,
     "None": None,
@@ -147,11 +202,11 @@ def apply_limits() -> None:
     except ImportError:
         return
     limits = [
-        (resource.RLIMIT_CPU, (2, 2)),
-        (resource.RLIMIT_AS, (384 * 1024 * 1024, 384 * 1024 * 1024)),
+        (resource.RLIMIT_CPU, (10, 10)),
+        (resource.RLIMIT_AS, (768 * 1024 * 1024, 768 * 1024 * 1024)),
         (resource.RLIMIT_FSIZE, (1024 * 1024, 1024 * 1024)),
         (resource.RLIMIT_CORE, (0, 0)),
-        (resource.RLIMIT_NPROC, (1, 1)),
+        (resource.RLIMIT_NPROC, (4, 4)),
     ]
     for which, value in limits:
         try:
@@ -162,6 +217,7 @@ def apply_limits() -> None:
 
 def build_globals(data: str) -> dict[str, object]:
     lines = data.splitlines()
+    dataset = io.StringIO(data)
 
     def sandbox_input(prompt: str = "") -> str:
         # Prompts are intentionally discarded: they must not pollute stdout.
@@ -169,11 +225,55 @@ def build_globals(data: str) -> dict[str, object]:
             raise EOFError("not enough input data")
         return lines.pop(0)
 
+    pandas_module: object | None = None
+
+    def safe_pandas() -> object:
+        nonlocal pandas_module
+        if pandas_module is None:
+            pandas_module = importlib.import_module("pandas")
+
+        class SafePandas:
+            def read_csv(self, file, *args, **kwargs):
+                if file is not dataset:
+                    raise PermissionError(
+                        "read_csv accepts only the provided dataset object"
+                    )
+                dataset.seek(0)
+                return pandas_module.read_csv(dataset, *args, **kwargs)
+
+            def __getattr__(self, name: str):
+                if name.startswith("_") or name in BLOCKED_PANDAS:
+                    raise AttributeError(f"pandas.{name} is not available")
+                return getattr(pandas_module, name)
+
+        return SafePandas()
+
+    def sandbox_import(
+        name: str,
+        globals_: dict[str, object] | None = None,
+        locals_: dict[str, object] | None = None,
+        fromlist: tuple[str, ...] = (),
+        level: int = 0,
+    ) -> object:
+        del globals_, locals_, fromlist
+        if level:
+            raise PermissionError("relative imports are not allowed")
+        root = name.split(".", 1)[0]
+        if root not in ALLOWED_IMPORTS:
+            raise PermissionError(f"import {name} is not allowed")
+        if root == "pandas":
+            if name != "pandas":
+                raise PermissionError("pandas submodules are not allowed")
+            return safe_pandas()
+        return importlib.import_module(name)
+
     safe = dict(SAFE_BUILTINS)
     safe["input"] = sandbox_input
-    safe["__import__"] = lambda name, *args, **kwargs: (
-        math if name == "math" else (_ for _ in ()).throw(PermissionError(f"import {name} is not allowed"))
-    )
+    safe["__import__"] = sandbox_import
+    # ``dataset`` is the raw test input as a fresh CSV file-like object. It lets
+    # Kaggle-style tasks use ``pandas.read_csv(dataset)`` without exposing
+    # ``open``, ``io`` or the real filesystem.
+    safe["dataset"] = dataset
     return {"__builtins__": safe, "__name__": "__main__"}
 
 

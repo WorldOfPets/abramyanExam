@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a single-file Linux executable with PyInstaller.
+# Build portable Linux artifacts with PyInstaller.
 # Run from the repository root or with `bash scripts/build_linux.sh` inside WSL.
 set -euo pipefail
 
@@ -13,18 +13,23 @@ export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$HOME/.cache/abramyan-e
 echo "==> Syncing Python environment ($UV_PROJECT_ENVIRONMENT)"
 uv sync --extra dev
 
-echo "==> Building sandbox helper"
+echo "==> Building sandbox runner (onedir, includes pandas/numpy)"
 rm -rf build/runner-dist build/runner-work build/spec
 uv run pyinstaller \
-  --clean --noconfirm --onefile \
+  --clean --noconfirm --onedir \
   --name exam-runner \
   --paths . \
+  --copy-metadata pandas \
+  --copy-metadata numpy \
+  --hidden-import pandas \
+  --hidden-import numpy \
+  --collect-data pandas \
   --distpath build/runner-dist \
   --workpath build/runner-work \
   --specpath build/spec \
   app/sandbox_runner.py
 
-echo "==> Building exam application"
+echo "==> Building exam desktop application"
 rm -rf build/app-work build/app-spec dist
 uv run pyinstaller \
   --clean --noconfirm --onefile \
@@ -32,11 +37,18 @@ uv run pyinstaller \
   --paths . \
   --collect-submodules uvicorn \
   --collect-submodules anyio \
+  --collect-submodules Xlib \
+  --hidden-import app.desktop_shell.guard.x11 \
   --hidden-import python_multipart \
+  --exclude-module pandas \
+  --exclude-module numpy \
   --add-data "$ROOT/app/templates:app/templates" \
   --add-data "$ROOT/app/static:app/static" \
+  --add-data "$ROOT/app/content/exams.json:app/content" \
   --add-data "$ROOT/app/content/tasks.json:app/content" \
-  --add-data "$ROOT/build/runner-dist/exam-runner:." \
+  --add-data "$ROOT/app/content/tasks_codewars.json:app/content" \
+  --add-data "$ROOT/app/content/tasks_kaggle.json:app/content" \
+  --add-data "$ROOT/build/runner-dist/exam-runner:exam-runner" \
   --distpath dist \
   --workpath build/app-work \
   --specpath build/app-spec \

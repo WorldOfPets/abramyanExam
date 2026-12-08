@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -109,3 +110,38 @@ def test_main_guard_is_allowed(settings: Settings) -> None:
         "    main()\n"
     )
     assert run_tests(code, task.tests, settings).solved
+
+def test_forbidden_module_is_rejected(settings: Settings) -> None:
+    task = tasks_by_id()["cw-fund-01"]
+    outcome = run_tests("import numpy\nprint(1)\n", task.tests, settings)
+    assert outcome.error_kind == "not_allowed_or_syntax"
+
+
+def test_typing_escape_is_rejected(settings: Settings) -> None:
+    task = tasks_by_id()["cw-fund-01"]
+    outcome = run_tests(
+        "from typing import sys\nprint(sys)\n", task.tests, settings
+    )
+    assert outcome.error_kind == "not_allowed_or_syntax"
+
+
+def test_pandas_proxy_blocks_file_reads(settings: Settings) -> None:
+    task = tasks_by_id()["kg-pandas-01"]
+    timeout_settings = replace(
+        settings, run_timeout_seconds=8, run_budget_seconds=30
+    )
+    outcome = run_tests(
+        'import pandas as pd\npd.read_pickle("x")\n',
+        task.tests,
+        timeout_settings,
+    )
+    assert outcome.error_kind == "runtime"
+
+
+
+def test_statistics_escape_is_rejected(settings: Settings) -> None:
+    task = tasks_by_id()["cw-fund-01"]
+    outcome = run_tests(
+        "import statistics\nprint(statistics.sys)\n", task.tests, settings
+    )
+    assert outcome.error_kind == "not_allowed_or_syntax"

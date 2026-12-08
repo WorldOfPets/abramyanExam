@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block body_class %}result-body{% endblock %}
+{% block body_class %}result-body{% if desktop_mode %} desktop-mode{% endif %}{% endblock %}
 {% block content %}
 <main class="result-wrap">
   <header class="brandline">
     <div class="brand">
-      <span class="brand-mark">А</span>
-      <span>Абрамян · 1000 задач</span>
+      <span class="brand-mark">{{ view.exam.brand_mark }}</span>
+      <span>{{ view.exam.short }}, {{ view.exam.tagline }}</span>
     </div>
     <span class="brand-note">Результат</span>
   </header>
 
   <section class="result-hero">
     <div>
-      <p class="eyebrow">Экзамен завершён</p>
+      <p class="eyebrow">{{ view.exam.title }}</p>
       <h1>{{ student_name }}</h1>
       {% if finish_reason == "timeout" %}
         <p class="lead">Время вышло — работа завершена автоматически.</p>
@@ -26,15 +26,25 @@
     </div>
   </section>
 
+  {% if desktop_mode %}
+    <section class="desktop-finish">
+      <div>
+        <strong>Экзамен завершён</strong>
+        <p>Можно закрыть защищённое приложение. Результат уже сохранён на этом компьютере.</p>
+      </div>
+      <button class="btn" type="button" data-desktop-exit>Закрыть приложение</button>
+    </section>
+  {% endif %}
+
   <section class="result-table-card">
     <table class="result-table">
       <thead>
         <tr>
-          <th>Задача</th>
-          <th>Блок</th>
-          <th>Статус</th>
-          <th>Тесты</th>
-          <th>Попытки</th>
+          <th scope="col">Задача</th>
+          <th scope="col">Блок</th>
+          <th scope="col">Статус</th>
+          <th scope="col">Тесты</th>
+          <th scope="col">Попытки</th>
         </tr>
       </thead>
       <tbody>
@@ -89,4 +99,7 @@
 
   <p class="tiny">Результат сохранён на этом компьютере. Преподаватель может выгрузить общую таблицу.</p>
 </main>
+{% endblock %}
+{% block scripts %}
+<script src="/static/desktop_exit.js" defer></script>
 {% endblock %}

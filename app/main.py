@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import html as html_module
 import io
+import re
 import secrets
 import threading
 import time
@@ -24,14 +26,22 @@ from fastapi.responses import (
 )
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from pydantic import BaseModel, Field
 
 from app.config import Settings
 from app.db import Repository
 from app.exam import build_exam_view, build_result_view, start_exam
-from app.executor import run_tests
+from app.executor import find_runner, run_tests
 from app.paths import resource_path
-from app.tasks import tasks_by_id
+from app.tasks import (
+    DEFAULT_EXAM_ID,
+    exam_catalog,
+    exams_by_id,
+    get_exam,
+    tasks_by_id,
+    tasks_for_exam,
+)
 
 COOKIE_NAME = "abramyan_exam"
 TEMPLATE_DIR = resource_path("app", "templates")
@@ -48,6 +58,10 @@ class ViolationPayload(BaseModel):
     reason: str = Field(default="tab_switch", max_length=40)
 
 
+class DesktopViolationPayload(BaseModel):
+    reason: str = Field(default="focus_lost", max_length=40)
+
+
 STATUS_LABELS = {
     "active": "Идёт экзамен",
     "finished": "Завершён",
@@ -61,6 +75,9 @@ REASON_LABELS = {
     "fullscreen_exit": "выход из полноэкранного режима",
     "focus_lost": "потеря фокуса окна (Alt+Tab)",
     "duplicate_tab": "открыта вторая вкладка экзамена",
+    "kiosk_exit": "выход из защищённого режима",
+    "window_closed": "окно экзамена закрыто",
+    "teacher_aborted": "экзамен прерван преподавателем",
 }
 
 
@@ -81,7 +98,14 @@ def _csv_safe(value: object) -> object:
     return value
 
 
+def _inline_code(value: object) -> Markup:
+    escaped = html_module.escape(str(value))
+    rendered = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+    return Markup(rendered)
+
+
 templates.env.filters["ts"] = _format_ts
+templates.env.filters["inline_code"] = _inline_code
 templates.env.globals["status_labels"] = STATUS_LABELS
 templates.env.globals["reason_labels"] = REASON_LABELS
 
@@ -122,6 +146,31 @@ def _require_teacher(request: Request) -> Settings:
     if not secrets.compare_digest(token, settings.teacher_token):
         raise HTTPException(status_code=404, detail="Not found")
     return settings
+
+
+def _require_desktop(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    if not settings.desktop_mode:
+        raise HTTPException(status_code=404, detail="Not found")
+    token = request.headers.get("x-desktop-token", "")
+    if not secrets.compare_digest(token, settings.desktop_token):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    return settings
+
+
+def _desktop_request_allowed(request: Request) -> bool:
+    """Reject cross-site and DNS-rebinding POSTs to the local kiosk."""
+    host = request.headers.get("host", "")
+    host_name = host.rsplit(":", 1)[0].strip("[]").lower()
+    if host_name not in {"127.0.0.1", "localhost", "::1", "testserver"}:
+        return False
+    origin = request.headers.get("origin")
+    if origin:
+        return origin == f"http://{host}"
+    site = request.headers.get("sec-fetch-site")
+    if site:
+        return site in {"same-origin", "none"}
+    return True
 
 
 def _json_state(repo: Repository, session: dict[str, Any], settings: Settings) -> dict[str, Any]:
@@ -178,12 +227,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await task
 
     application = FastAPI(
-        title="Экзамен по задачнику Абрамяна",
-        version="0.1.0",
+        title="Экзамен: Абрамян, CodeWars, Kaggle",
+        version="1.0.0",
         lifespan=lifespan,
     )
     application.state.settings = settings
     application.state.repo = repo
+    application.state.desktop_exit = threading.Event()
+    application.state.guard_level = settings.guard_level
     application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     @application.middleware("http")
@@ -222,28 +273,48 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             {
                 "title": "Экзамен по программированию",
                 "error": request.query_params.get("error"),
-                "blocks": [
-                    ("Integer", "целые числа и деление нацело"),
-                    ("If", "условный оператор"),
-                    ("For", "цикл с параметром"),
-                    ("Proc", "процедуры и функции"),
-                    ("Series", "последовательности"),
+                "exams": [
+                    item for item in exam_catalog() if item["task_count"] > 0
                 ],
+                "selected_exam": request.query_params.get("exam", DEFAULT_EXAM_ID),
+                "desktop_mode": settings.desktop_mode,
+                "guard_level": getattr(
+                    request.app.state, "guard_level", settings.guard_level
+                ),
             },
         )
 
     @application.post("/start")
     async def start(request: Request) -> Response:
+        raw_cookie = request.cookies.get(COOKIE_NAME, "")
+        if "." in raw_cookie:
+            cookie_id, _ = raw_cookie.split(".", 1)
+            existing = _session_from_cookie(request, cookie_id)
+            if (
+                existing is not None
+                and existing["status"] == "active"
+                and existing["deadline"] > time.time()
+            ):
+                return RedirectResponse(f"/exam/{cookie_id}", status_code=303)
         form = await request.form()
         student_name = str(form.get("name", "")).strip()
         consent = form.get("consent")
+        exam_id = str(form.get("exam", DEFAULT_EXAM_ID)).strip() or DEFAULT_EXAM_ID
+        if exam_id not in exams_by_id() or not tasks_for_exam(exam_id):
+            return RedirectResponse("/?error=exam", status_code=303)
+        prefix = "/?error=" if exam_id == DEFAULT_EXAM_ID else f"/?exam={exam_id}&error="
         if not (1 <= len(student_name) <= 100):
-            return RedirectResponse("/?error=name", status_code=303)
+            return RedirectResponse(f"{prefix}name", status_code=303)
         if not consent:
-            return RedirectResponse("/?error=consent", status_code=303)
+            return RedirectResponse(f"{prefix}consent", status_code=303)
         client_ip = request.client.host if request.client else None
         session_id, token = start_exam(
-            repo, settings, student_name, client_ip, at=time.time()
+            repo,
+            settings,
+            student_name,
+            client_ip,
+            at=time.time(),
+            exam_id=exam_id,
         )
         response = RedirectResponse(f"/exam/{session_id}", status_code=303)
         _set_session_cookie(response, session_id, token, settings)
@@ -261,11 +332,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return RedirectResponse(f"/result/{session_id}", status_code=303)
         session_tasks = repo.get_session_tasks(session_id)
         view = build_exam_view(session, session_tasks, settings, at=time.time())
+        exam = get_exam(session["exam_id"])
         config = {
             "sessionId": session_id,
             "remainingSeconds": view["remaining_seconds"],
             "attemptsPerTask": settings.attempts_per_task,
             "maxCodeChars": settings.max_code_chars,
+            "desktopMode": settings.desktop_mode,
+            "examId": exam.id,
+            "examTitle": exam.title,
             "stateUrl": f"/api/exam/{session_id}/state",
             "saveUrl": f"/api/exam/{session_id}/save",
             "runUrl": f"/api/exam/{session_id}/run",
@@ -289,10 +364,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             request,
             "exam.html",
             {
-                "title": "Экзамен",
+                "title": f"Экзамен · {exam.short}",
                 "view": view,
                 "config": config,
                 "student_name": session["student_name"],
+                "desktop_mode": settings.desktop_mode,
             },
         )
 
@@ -352,6 +428,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 {"error": "code_too_long", "limit": settings.max_code_chars}, status_code=413
             )
         task = tasks_by_id()[payload.task_id]
+        try:
+            find_runner()
+        except RuntimeError:
+            return JSONResponse(
+                {"error": "infrastructure", "error_message": "Sandbox helper is missing."},
+                status_code=503,
+            )
         attempt, error = repo.consume_attempt(
             session_id, payload.task_id, time.time(), settings.attempts_per_task
         )
@@ -364,7 +447,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         assert attempt is not None
         repo.save_code(session_id, payload.task_id, code)
-        outcome = run_tests(code, task.tests, settings)
+        outcome = run_tests(
+            code,
+            task.tests,
+            settings,
+            timeout_seconds=task.time_limit_seconds,
+            budget_seconds=task.budget_seconds,
+        )
         repo.record_result(
             session_id,
             payload.task_id,
@@ -434,6 +523,66 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         repo.ban_session(session_id, reason)
         return Response(status_code=204)
 
+    # ------------------------------------------------------------------ desktop
+    @application.post("/api/desktop/violation")
+    async def desktop_violation(
+        request: Request, payload: DesktopViolationPayload
+    ) -> Response:
+        _require_desktop(request)
+        reason = payload.reason
+        if reason not in {
+            "focus_lost",
+            "kiosk_exit",
+            "window_closed",
+            "browser_closed",
+            "duplicate_tab",
+        }:
+            reason = "focus_lost"
+        session = repo.latest_active_session()
+        if session is not None:
+            repo.ban_session(session["id"], reason)
+        return Response(status_code=204)
+
+    @application.get("/api/desktop/status")
+    async def desktop_status(request: Request) -> JSONResponse:
+        _require_desktop(request)
+        session = repo.latest_active_session()
+        payload: dict[str, Any] = {
+            "exit_requested": application.state.desktop_exit.is_set(),
+            "session": None,
+        }
+        if session is not None:
+            payload["session"] = {
+                "id": session["id"],
+                "exam_id": session["exam_id"],
+                "student_name": session["student_name"],
+                "remaining_seconds": max(0, int(session["deadline"] - time.time())),
+            }
+        return JSONResponse(payload)
+
+    @application.post("/api/desktop/request-exit")
+    async def desktop_request_exit(request: Request) -> JSONResponse:
+        if not settings.desktop_mode:
+            raise HTTPException(status_code=404, detail="Not found")
+        if not _desktop_request_allowed(request):
+            raise HTTPException(status_code=403, detail="Forbidden")
+        if repo.latest_active_session() is not None:
+            raise HTTPException(
+                status_code=409, detail="Экзамен ещё идёт — завершите его"
+            )
+        application.state.desktop_exit.set()
+        return JSONResponse({"ok": True})
+
+    @application.post("/api/desktop/force-exit")
+    async def desktop_force_exit(request: Request) -> JSONResponse:
+        _require_teacher(request)
+        if not settings.desktop_mode:
+            raise HTTPException(status_code=404, detail="Not found")
+        for session in repo.active_sessions():
+            repo.ban_session(session["id"], "teacher_aborted")
+        application.state.desktop_exit.set()
+        return JSONResponse({"ok": True})
+
     @application.get("/result/{session_id}", response_class=HTMLResponse)
     async def result_page(request: Request, session_id: str) -> Response:
         session = _require_session(request, session_id)
@@ -451,6 +600,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "student_name": session["student_name"],
                 "finish_reason": session["finish_reason"],
                 "attempts_per_task": settings.attempts_per_task,
+                "desktop_mode": settings.desktop_mode,
             },
         )
 
@@ -470,6 +620,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "session": session,
                 "student_name": session["student_name"],
                 "reason": REASON_LABELS.get(session["ban_reason"], session["ban_reason"]),
+                "exam": get_exam(session["exam_id"]),
+                "desktop_mode": settings.desktop_mode,
             },
         )
 
@@ -477,6 +629,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def teacher(request: Request) -> Response:
         _require_teacher(request)
         sessions = repo.list_sessions()
+        exam_filter = request.query_params.get("exam", "")
+        if exam_filter:
+            sessions = [row for row in sessions if row["exam_id"] == exam_filter]
         mapping = repo.session_tasks_for_many([row["id"] for row in sessions])
         catalogue = tasks_by_id()
         rows = []
@@ -498,6 +653,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 {
                     "session": dict(session),
                     "tasks": task_rows,
+                    "exam_title": get_exam(session["exam_id"]).short,
                     "status_label": STATUS_LABELS.get(session["status"], session["status"]),
                     "reason": REASON_LABELS.get(session["ban_reason"], session["ban_reason"] or "—"),
                 }
@@ -510,6 +666,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "rows": rows,
                 "total": len(rows),
                 "token": request.query_params.get("token", ""),
+                "exam_filter": exam_filter,
+                "exams": exam_catalog(),
+                "desktop_mode": settings.desktop_mode,
             },
         )
 
@@ -517,6 +676,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def export_csv(request: Request) -> StreamingResponse:
         _require_teacher(request)
         sessions = repo.list_sessions()
+        exam_filter = request.query_params.get("exam", "")
+        if exam_filter:
+            sessions = [row for row in sessions if row["exam_id"] == exam_filter]
         mapping = repo.session_tasks_for_many([row["id"] for row in sessions])
         catalogue = tasks_by_id()
         buffer = io.StringIO()
@@ -525,6 +687,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             [
                 "id",
                 "student",
+                "exam",
                 "started_at",
                 "finished_at",
                 "status",
@@ -546,6 +709,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             row = [
                 session["id"],
                 _csv_safe(session["student_name"]),
+                get_exam(session["exam_id"]).short,
                 _format_ts(session["started_at"]),
                 _format_ts(session["finished_at"]),
                 STATUS_LABELS.get(session["status"], session["status"]),
@@ -562,16 +726,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     return application
 
 
-app = create_app()
-
-
 def run() -> None:
-    settings: Settings = app.state.settings
+    """Run the plain web version (no native kiosk shell)."""
+    settings = Settings.from_env()
+    application = create_app(settings)
     url = f"http://{_public_host(settings.host)}:{settings.port}/"
     if settings.open_browser:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     uvicorn.run(
-        app,
+        application,
         host=settings.host,
         port=settings.port,
         log_level=settings.log_level,

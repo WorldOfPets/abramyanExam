@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block body_class %}teacher-body{% endblock %}
+{% block body_class %}teacher-body{% if desktop_mode %} desktop-mode{% endif %}{% endblock %}
 {% block content %}
 <main class="teacher-wrap">
   <header class="teacher-head">
@@ -8,26 +8,44 @@
       <h1>Результаты экзамена</h1>
       <p class="muted">Всего попыток: {{ total }}</p>
     </div>
-    <a class="btn" href="/teacher/export.csv?token={{ token }}">Скачать CSV</a>
+    <div class="teacher-actions">
+      <a class="btn" href="/teacher/export.csv?token={{ token }}{% if exam_filter %}&exam={{ exam_filter }}{% endif %}">Скачать CSV</a>
+      {% if desktop_mode %}
+        <button class="btn btn-ghost" type="button" data-teacher-exit data-token="{{ token }}">
+          Закрыть приложение
+        </button>
+      {% endif %}
+    </div>
   </header>
+
+  <nav class="teacher-filters" aria-label="Фильтр по экзамену">
+    <a class="pill {% if not exam_filter %}active{% endif %}"
+       href="/teacher?token={{ token }}">Все</a>
+    {% for exam in exams %}
+      <a class="pill {% if exam_filter == exam.id %}active{% endif %}"
+         href="/teacher?token={{ token }}&exam={{ exam.id }}">{{ exam.short }}</a>
+    {% endfor %}
+  </nav>
 
   {% if rows %}
     <section class="teacher-table-card">
       <table class="teacher-table">
         <thead>
           <tr>
-            <th>Студент</th>
-            <th>Старт</th>
-            <th>Статус</th>
-            <th>Балл</th>
-            <th>Задачи</th>
-            <th>Причина</th>
+            <th scope="col">Студент</th>
+            <th scope="col">Экзамен</th>
+            <th scope="col">Старт</th>
+            <th scope="col">Статус</th>
+            <th scope="col">Балл</th>
+            <th scope="col">Задачи</th>
+            <th scope="col">Причина</th>
           </tr>
         </thead>
         <tbody>
           {% for row in rows %}
             <tr>
               <td><b>{{ row.session.student_name }}</b><br><small>{{ row.session.id }}</small></td>
+              <td>{{ row.exam_title }}</td>
               <td>{{ row.session.started_at|ts }}</td>
               <td>
                 <span class="chip {% if row.session.status == 'finished' %}ok{% elif row.session.status == 'banned' %}bad{% endif %}">
@@ -54,4 +72,7 @@
     <section class="empty-card">Пока никто не начинал экзамен.</section>
   {% endif %}
 </main>
+{% endblock %}
+{% block scripts %}
+{% if desktop_mode %}<script src="/static/teacher.js" defer></script>{% endif %}
 {% endblock %}

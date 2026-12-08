@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     score INTEGER NOT NULL DEFAULT 0,
     total_tasks INTEGER NOT NULL DEFAULT 5,
     client_ip TEXT,
-    tab_id TEXT
+    tab_id TEXT,
+    exam_id TEXT NOT NULL DEFAULT 'abramyan'
 );
 
 CREATE TABLE IF NOT EXISTS session_tasks (
@@ -123,6 +124,10 @@ class Repository:
             }
             if "tab_id" not in columns:
                 connection.execute("ALTER TABLE sessions ADD COLUMN tab_id TEXT")
+            if "exam_id" not in columns:
+                connection.execute(
+                    "ALTER TABLE sessions ADD COLUMN exam_id TEXT NOT NULL DEFAULT 'abramyan'"
+                )
 
     # ------------------------------------------------------------------ sessions
     def create_session(
@@ -132,6 +137,7 @@ class Repository:
         started_at: float,
         deadline: float,
         client_ip: str | None,
+        exam_id: str = "abramyan",
     ) -> tuple[str, str]:
         session_id = secrets.token_hex(12)
         token = secrets.token_urlsafe(32)
@@ -139,7 +145,8 @@ class Repository:
         with self._lock, self._connection() as connection:
             connection.execute(
                 "INSERT INTO sessions (id, token_hash, student_name, started_at, deadline, "
-                "last_seen, total_tasks, client_ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "last_seen, total_tasks, client_ip, exam_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     session_id,
                     hash_token(token),
@@ -149,6 +156,7 @@ class Repository:
                     started_at,
                     len(task_list),
                     client_ip,
+                    exam_id,
                 ),
             )
             for position, task in enumerate(task_list):
@@ -192,6 +200,21 @@ class Repository:
                 "SELECT * FROM session_tasks WHERE session_id = ? AND task_id = ?",
                 (session_id, task_id),
             ).fetchone()
+
+    def latest_active_session(self) -> sqlite3.Row | None:
+        with self._connection() as connection:
+            return connection.execute(
+                "SELECT * FROM sessions WHERE status = 'active' "
+                "ORDER BY started_at DESC LIMIT 1"
+            ).fetchone()
+
+    def active_sessions(self) -> list[sqlite3.Row]:
+        with self._connection() as connection:
+            return list(
+                connection.execute(
+                    "SELECT * FROM sessions WHERE status = 'active' ORDER BY started_at"
+                )
+            )
 
     def touch(self, session_id: str, at: float | None = None) -> None:
         at = now() if at is None else at

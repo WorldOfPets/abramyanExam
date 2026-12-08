@@ -11,7 +11,8 @@ This project vendors a curated subset of the MIT-licensed
 `api-design`, `browser-qa`, `database-migrations`, `deployment-patterns`,
 `docker-patterns`, `e2e-testing`, `fastapi-patterns`, `frontend-a11y`,
 `frontend-patterns`, `generating-python-installer`, `git-workflow`,
-`python-patterns`, `python-testing`.
+`python-patterns`, `python-testing`, `security-review`, `tdd-workflow`,
+`verification-loop`.
 
 ## Installed agents
 

@@ -250,3 +250,150 @@ def test_timeout_finishes_session(settings: Settings) -> None:
         page = client.get(f"/result/{session_id}")
         assert page.status_code == 200
         assert "Время вышло" in page.text
+
+def _start_exam(client: TestClient, exam_id: str, name: str = "????") -> tuple[str, dict]:
+    response = client.post(
+        "/start",
+        data={"name": name, "consent": "yes", "exam": exam_id},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303, response.text
+    location = response.headers["location"]
+    assert location.startswith("/exam/"), location
+    page = client.get(location)
+    assert page.status_code == 200
+    match = re.search(r'id="exam-config">(.*?)</script>', page.text, re.DOTALL)
+    assert match
+    return location.rsplit("/", 1)[-1], json.loads(match.group(1))
+
+
+def test_index_lists_three_exams(client: TestClient) -> None:
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "Задачи Абрамяна" in page.text
+    assert "CodeWars" in page.text
+    assert "Kaggle" in page.text
+    assert 'name="exam"' in page.text
+
+
+def test_start_codewars_exam(client: TestClient) -> None:
+    _, config = _start_exam(client, "codewars")
+    assert config["examId"] == "codewars"
+    assert len(config["tasks"]) == 5
+    assert all(task["id"].startswith("cw-") for task in config["tasks"])
+    assert {task["id"].split("-")[1] for task in config["tasks"]} == {
+        "fund", "strings", "arrays", "algo", "math"
+    }
+
+
+def test_start_kaggle_exam(client: TestClient) -> None:
+    session_id, config = _start_exam(client, "kaggle")
+    assert config["examId"] == "kaggle"
+    assert len(config["tasks"]) == 5
+    assert all(task["id"].startswith("kg-") for task in config["tasks"])
+    assert config["remainingSeconds"] > 2300
+    page = client.get(f"/exam/{session_id}")
+    assert "Kaggle" in page.text
+
+
+def test_unknown_exam_is_rejected(client: TestClient) -> None:
+    response = client.post(
+        "/start",
+        data={"name": "Тест", "consent": "yes", "exam": "nope"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/?error=exam"
+    assert client.get("/").status_code == 200
+
+
+@pytest.fixture
+def desktop_client(tmp_path: Path):
+    settings = Settings(
+        data_dir=tmp_path,
+        teacher_token="teacher-token",
+        desktop_mode=True,
+        desktop_token="desktop-token",
+        guard_level="hard",
+        attempts_per_task=2,
+        run_timeout_seconds=1,
+        run_budget_seconds=3,
+    )
+    app = create_app(settings)
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+def test_desktop_status_requires_token(desktop_client: TestClient) -> None:
+    assert desktop_client.get("/api/desktop/status").status_code == 403
+    response = desktop_client.get(
+        "/api/desktop/status", headers={"X-Desktop-Token": "desktop-token"}
+    )
+    assert response.status_code == 200
+    assert response.json()["session"] is None
+
+
+def test_desktop_violation_bans_active_session(desktop_client: TestClient) -> None:
+    session_id, _ = _start(desktop_client)
+    response = desktop_client.post(
+        "/api/desktop/violation",
+        json={"reason": "focus_lost"},
+        headers={"X-Desktop-Token": "desktop-token"},
+    )
+    assert response.status_code == 204
+    assert desktop_client.get(f"/banned/{session_id}").status_code == 200
+
+
+def test_desktop_request_exit_waits_for_exam(desktop_client: TestClient) -> None:
+    session_id, _ = _start(desktop_client)
+    blocked = desktop_client.post("/api/desktop/request-exit")
+    assert blocked.status_code == 409
+    desktop_client.post(f"/api/exam/{session_id}/finish", json={})
+    allowed = desktop_client.post("/api/desktop/request-exit")
+    assert allowed.status_code == 200
+    assert desktop_client.app.state.desktop_exit.is_set()
+
+
+def test_desktop_force_exit_bans_active_session(desktop_client: TestClient) -> None:
+    session_id, _ = _start(desktop_client)
+    denied = desktop_client.post("/api/desktop/force-exit")
+    assert denied.status_code == 404
+    allowed = desktop_client.post(
+        "/api/desktop/force-exit", headers={"X-Teacher-Token": "teacher-token"}
+    )
+    assert allowed.status_code == 200
+    page = desktop_client.get(f"/banned/{session_id}")
+    assert "преподавателем" in page.text
+
+
+def test_desktop_endpoints_are_absent_in_web_mode(client: TestClient) -> None:
+    assert client.get("/api/desktop/status").status_code == 404
+    assert client.post("/api/desktop/request-exit").status_code == 404
+
+
+def test_desktop_request_exit_rejects_foreign_origin(
+    desktop_client: TestClient,
+) -> None:
+    response = desktop_client.post(
+        "/api/desktop/request-exit",
+        headers={"Origin": "https://evil.example"},
+    )
+    assert response.status_code == 403
+
+def test_landing_has_steps_and_ticket_meta(client: TestClient) -> None:
+    page = client.get("/")
+    assert "5 задач в билете" in page.text
+    assert "Шаг 1" in page.text
+    assert "Шаг 2" in page.text
+    assert 'aria-labelledby="exam-title-abramyan"' in page.text
+
+
+def test_kaggle_page_renders_inline_code(client: TestClient) -> None:
+    session_id, _ = _start_exam(client, "kaggle")
+    page = client.get(f"/exam/{session_id}")
+    assert page.status_code == 200
+    assert "<code>" in page.text
+    assert "`dataset`" not in page.text
+    assert 'role="timer"' in page.text
+    assert 'aria-current="true"' in page.text
+

@@ -1,0 +1,58 @@
+{
+  "exams": [
+    {
+      "id": "abramyan",
+      "title": "Задачи Абрамяна",
+      "short": "Абрамян",
+      "brand_mark": "А",
+      "tagline": "задачник, часть I",
+      "description": "Классический задачник по программированию: целые числа, условия, циклы, процедуры и последовательности.",
+      "duration_minutes": 30,
+      "attempts_per_task": 10,
+      "tasks_file": "tasks.json",
+      "sections": [
+        {"id": "integer", "title": "Целые числа", "description": "деление нацело, цифры, обмен значений"},
+        {"id": "if", "title": "Условный оператор", "description": "сравнения, диапазоны, знаки"},
+        {"id": "for", "title": "Цикл с параметром", "description": "суммы, произведения, последовательности"},
+        {"id": "proc", "title": "Процедуры и функции", "description": "разбиение задачи на подзадачи"},
+        {"id": "series", "title": "Последовательности", "description": "обработка наборов чисел"}
+      ]
+    },
+    {
+      "id": "codewars",
+      "title": "CodeWars: ката",
+      "short": "CodeWars",
+      "brand_mark": "C",
+      "tagline": "kata, 8–6 kyu",
+      "description": "Короткие алгоритмические ката в стиле CodeWars: строки, массивы, алгоритмы и математика.",
+      "duration_minutes": 30,
+      "attempts_per_task": 10,
+      "tasks_file": "tasks_codewars.json",
+      "sections": [
+        {"id": "cw-fund", "title": "Fundamentals", "description": "базовые операции и типы"},
+        {"id": "cw-strings", "title": "Strings", "description": "текст, регистр, разбор строк"},
+        {"id": "cw-arrays", "title": "Arrays", "description": "списки, сортировка, подсчёты"},
+        {"id": "cw-algo", "title": "Algorithms", "description": "цифры, слова, делители"},
+        {"id": "cw-math", "title": "Math", "description": "числа Фибоначчи, простые, НОД и НОК"}
+      ]
+    },
+    {
+      "id": "kaggle",
+      "title": "Kaggle: Python и данные",
+      "short": "Kaggle",
+      "brand_mark": "K",
+      "tagline": "Kaggle Learn, pandas",
+      "description": "Практика в стиле курсов Kaggle Learn: Python, pandas, очистка данных, группировки и основы ML.",
+      "duration_minutes": 40,
+      "attempts_per_task": 10,
+      "tasks_file": "tasks_kaggle.json",
+      "sections": [
+        {"id": "kg-python", "title": "Python", "description": "функции, списки, строки"},
+        {"id": "kg-pandas", "title": "Pandas", "description": "DataFrame, выборки, статистика"},
+        {"id": "kg-cleaning", "title": "Data Cleaning", "description": "пропуски, замена, фильтрация"},
+        {"id": "kg-grouping", "title": "Grouping", "description": "groupby, агрегаты, сортировка"},
+        {"id": "kg-ml", "title": "ML Basics", "description": "baseline, accuracy, RMSE, регрессия"}
+      ]
+    }
+  ]
+}

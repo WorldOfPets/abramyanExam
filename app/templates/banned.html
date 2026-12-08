@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block body_class %}banned-body{% endblock %}
+{% block body_class %}banned-body{% if desktop_mode %} desktop-mode{% endif %}{% endblock %}
 {% block content %}
 <main class="banned-wrap">
   <header class="brandline">
     <div class="brand">
-      <span class="brand-mark">А</span>
-      <span>Абрамян · 1000 задач</span>
+      <span class="brand-mark">{{ exam.brand_mark }}</span>
+      <span>{{ exam.short }}, {{ exam.tagline }}</span>
     </div>
     <span class="brand-note">Античит</span>
   </header>
@@ -15,14 +15,22 @@
     <h1>Попытка дисквалифицирована</h1>
     <p class="lead">
       Студент: <b>{{ student_name }}</b><br>
+      Экзамен: <b>{{ exam.title }}</b><br>
       Причина: <b>{{ reason }}</b>
     </p>
     <p>
-      По правилам экзамена смена вкладки, закрытие браузера или уход со страницы
+      По правилам экзамена выход из защищённого полноэкранного режима,
+      Alt+Tab, потеря фокуса окна, переключение вкладки или закрытие браузера
       во время попытки приводят к мгновенному бану. Эта попытка больше не может
       быть продолжена или проверена.
     </p>
-    <div class="banned-stamp">BANNED</div>
+    <div class="banned-stamp" aria-hidden="true">BANNED</div>
+    {% if desktop_mode %}
+      <button class="btn btn-ghost" type="button" data-desktop-exit>Закрыть приложение</button>
+    {% endif %}
   </section>
 </main>
+{% endblock %}
+{% block scripts %}
+<script src="/static/desktop_exit.js" defer></script>
 {% endblock %}

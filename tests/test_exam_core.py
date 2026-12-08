@@ -134,3 +134,17 @@ def test_output_comparison() -> None:
     assert not compare_output("1 2", "1 2 3")
     assert not compare_output("1.0", "1.1")
     assert not compare_output("1", "1\nподсказка")
+
+def test_exam_durations_and_task_sets(repo: Repository, settings: Settings) -> None:
+    for exam_id, minutes in (("abramyan", 30), ("codewars", 30), ("kaggle", 40)):
+        session_id, _ = start_exam(
+            repo, settings, f"Student {exam_id}", None, at=1000.0, exam_id=exam_id
+        )
+        session = repo.get_session(session_id)
+        assert session is not None
+        assert session["exam_id"] == exam_id
+        assert int(session["deadline"] - session["started_at"]) == minutes * 60
+        rows = repo.get_session_tasks(session_id)
+        assert len(rows) == 5
+        assert len({row["block"] for row in rows}) == 5
+
