@@ -26,8 +26,8 @@
       <aside class="guard-panel" aria-label="Как устроен билет">
         <p class="guard-title">Как устроен билет</p>
         <ul class="guard-list">
-          <li><b>Один билет</b><span>5 задач, по одной из каждого раздела</span></li>
-          <li><b>Таймер</b><span>30 или 40 минут, 10 попыток на задачу</span></li>
+          <li><b>Один билет</b><span>5 или 10 задач, случайная выборка</span></li>
+          <li><b>Таймер</b><span>30 или 90 минут, 10 попыток на задачу</span></li>
           <li><b>Проверка</b><span>скрытые тесты и результат сразу</span></li>
           <li><b>Код</b><span>Python в редакторе, запуск Ctrl+Enter</span></li>
         </ul>
@@ -51,7 +51,7 @@
       <div class="exam-grid" role="radiogroup" aria-labelledby="exam-step-title">
         {% for exam in exams %}
           <label class="exam-card {% if exam.id == selected_exam %}selected{% endif %}"
-                 data-exam-card="{{ exam.id }}">
+                 data-exam-card="{{ exam.id }}" data-pick="{{ exam.pick_count }}">
             <input type="radio" name="exam" value="{{ exam.id }}"
                    aria-labelledby="exam-title-{{ exam.id }}"
                    aria-describedby="exam-meta-{{ exam.id }}"
@@ -65,13 +65,16 @@
             <span class="exam-description">{{ exam.description }}</span>
             <span class="exam-meta" id="exam-meta-{{ exam.id }}">
               <b>{{ exam.duration_minutes }} мин</b>
-              <span>5 задач в билете</span>
+              <span>{{ exam.pick_count }} задач в билете</span>
               <span>{{ exam.attempts_per_task }} попыток</span>
             </span>
             <span class="exam-sections">
-              {% for section in exam.sections %}
+              {% for section in exam.sections[:5] %}
                 <span>{{ section.title }}</span>
               {% endfor %}
+              {% if exam.sections|length > 5 %}
+                <span>+{{ exam.sections|length - 5 }}</span>
+              {% endif %}
             </span>
           </label>
         {% endfor %}

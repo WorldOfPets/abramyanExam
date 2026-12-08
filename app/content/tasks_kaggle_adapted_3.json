@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "kl-feature-01",
+    "block": "kl-feature",
+    "block_title": "Feature Engineering",
+    "number": 1,
+    "code": "KL-FE-1",
+    "title": "Цена за квадратный метр",
+    "statement": "По мотивам Kaggle Learn: Feature Engineering.\n\nОтношение двух числовых признаков — один из самых простых способов создать новый полезный признак. В таблице есть площадь квартиры и её цена. Для каждой строки вычислите цену одного квадратного метра как price / area.",
+    "input_format": "CSV с заголовком area,price: целая площадь в квадратных метрах и целая цена. В таблице ровно 4 строки.",
+    "output_format": "Четыре числа, по одному в строке: цена за квадратный метр для каждой строки, каждое с двумя знаками после запятой.",
+    "sample_input": "area,price\n50,5000000\n40,3600000\n60,7200000\n30,2400000",
+    "sample_output": "100000.00\n90000.00\n120000.00\n80000.00",
+    "tests": [
+      {
+        "input": "area,price\n50,5000000\n40,3600000\n60,7200000\n30,2400000",
+        "output": "100000.00\n90000.00\n120000.00\n80000.00"
+      },
+      {
+        "input": "area,price\n45,4950000\n55,6600000\n70,8750000\n80,9600000",
+        "output": "110000.00\n120000.00\n125000.00\n120000.00"
+      },
+      {
+        "input": "area,price\n32,2560000\n48,3840000\n64,5120000\n96,7680000",
+        "output": "80000.00\n80000.00\n80000.00\n80000.00"
+      },
+      {
+        "input": "area,price\n25,3000000\n35,4550000\n45,5850000\n55,7150000",
+        "output": "120000.00\n130000.00\n130000.00\n130000.00"
+      },
+      {
+        "input": "area,price\n100,15000000\n75,9000000\n50,5250000\n60,6900000",
+        "output": "150000.00\n120000.00\n105000.00\n115000.00"
+      },
+      {
+        "input": "area,price\n20,2400000\n30,3300000\n40,4800000\n50,5500000",
+        "output": "120000.00\n110000.00\n120000.00\n110000.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/feature-engineering",
+    "course": "Feature Engineering",
+    "lesson": "Creating Features"
+  },
+  {
+    "id": "kl-feature-02",
+    "block": "kl-feature",
+    "block_title": "Feature Engineering",
+    "number": 2,
+    "code": "KL-FE-2",
+    "title": "Возрастные группы",
+    "statement": "По мотивам Kaggle Learn: Feature Engineering.\n\nБиннинг превращает числовой признак в несколько понятных интервалов. Разложите возраст по группам: child — строго меньше 18, young — от 18 до 34 включительно, adult — от 35 до 54 включительно, senior — 55 и больше. Посчитайте размер каждой группы.",
+    "input_format": "CSV с заголовком name,age: имя и целый возраст. В таблице от 3 до 6 строк.",
+    "output_format": "Четыре целых числа через пробел: количества в группах child, young, adult, senior.",
+    "sample_input": "name,age\nAnna,12\nBoris,19\nVera,35\nGleb,54\nDina,55\nEgor,70",
+    "sample_output": "1 1 2 2",
+    "tests": [
+      {
+        "input": "name,age\nAnna,12\nBoris,19\nVera,35\nGleb,54\nDina,55\nEgor,70",
+        "output": "1 1 2 2"
+      },
+      {
+        "input": "name,age\nA,17\nB,18\nC,34\nD,35\nE,54\nF,55",
+        "output": "1 2 2 1"
+      },
+      {
+        "input": "name,age\nA,5\nB,10\nC,16",
+        "output": "3 0 0 0"
+      },
+      {
+        "input": "name,age\nA,60\nB,61\nC,80\nD,90",
+        "output": "0 0 0 4"
+      },
+      {
+        "input": "name,age\nA,18\nB,20\nC,30\nD,34",
+        "output": "0 4 0 0"
+      },
+      {
+        "input": "name,age\nA,35\nB,40\nC,50\nD,54",
+        "output": "0 0 4 0"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/feature-engineering",
+    "course": "Feature Engineering",
+    "lesson": "Creating Features"
+  },
+  {
+    "id": "kl-feature-03",
+    "block": "kl-feature",
+    "block_title": "Feature Engineering",
+    "number": 3,
+    "code": "KL-FE-3",
+    "title": "Частоты категорий",
+    "statement": "По мотивам Kaggle Learn: Feature Engineering.\n\nCount encoding заменяет категорию числом её появлений в таблице. Посчитайте, сколько раз встречается каждый цвет, и выведите частоты от большей к меньшей.",
+    "input_format": "CSV с заголовком color: одна категория в строке. В таблице от 3 до 6 строк.",
+    "output_format": "Строки вида 'цвет количество'. Сначала идут большие частоты; при равенстве частот — цвета по алфавиту.",
+    "sample_input": "color\nred\nblue\nred\ngreen\nblue\nred",
+    "sample_output": "red 3\nblue 2\ngreen 1",
+    "tests": [
+      {
+        "input": "color\nred\nblue\nred\ngreen\nblue\nred",
+        "output": "red 3\nblue 2\ngreen 1"
+      },
+      {
+        "input": "color\nblue\nblue\ngreen\ngreen\nred",
+        "output": "blue 2\ngreen 2\nred 1"
+      },
+      {
+        "input": "color\ngreen\ngreen\ngreen",
+        "output": "green 3"
+      },
+      {
+        "input": "color\nred\nblue\ngreen\nyellow\nred\nblue",
+        "output": "blue 2\nred 2\ngreen 1\nyellow 1"
+      },
+      {
+        "input": "color\nyellow\nyellow\nred",
+        "output": "yellow 2\nred 1"
+      },
+      {
+        "input": "color\nblack\nwhite\nblack\nwhite\nblack\nwhite",
+        "output": "black 3\nwhite 3"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/feature-engineering",
+    "course": "Feature Engineering",
+    "lesson": "Clustering With K-Means"
+  },
+  {
+    "id": "kl-feature-04",
+    "block": "kl-feature",
+    "block_title": "Feature Engineering",
+    "number": 4,
+    "code": "KL-FE-4",
+    "title": "Целевое кодирование",
+    "statement": "По мотивам Kaggle Learn: Feature Engineering.\n\nTarget encoding заменяет категорию средним значением цели внутри этой категории. Для каждого города вычислите среднее значение target по всем строкам этого города.",
+    "input_format": "CSV с заголовком city,target: город и бинарная цель 0 или 1. В таблице от 4 до 6 строк.",
+    "output_format": "Строки вида 'город среднее'; города идут по алфавиту, среднее — с двумя знаками после запятой.",
+    "sample_input": "city,target\nmoscow,1\nkazan,0\nmoscow,0\nkazan,1\nmoscow,1\nkazan,0",
+    "sample_output": "kazan 0.33\nmoscow 0.67",
+    "tests": [
+      {
+        "input": "city,target\nmoscow,1\nkazan,0\nmoscow,0\nkazan,1\nmoscow,1\nkazan,0",
+        "output": "kazan 0.33\nmoscow 0.67"
+      },
+      {
+        "input": "city,target\nsochi,0\nsochi,0\nsochi,0\nomsk,1\nomsk,1\nomsk,0",
+        "output": "omsk 0.67\nsochi 0.00"
+      },
+      {
+        "input": "city,target\ntula,1\ntula,1\ntula,1\ntula,1",
+        "output": "tula 1.00"
+      },
+      {
+        "input": "city,target\nperm,0\nperm,1\nperm,0\nperm,1\nufa,0\nufa,0",
+        "output": "perm 0.50\nufa 0.00"
+      },
+      {
+        "input": "city,target\nmoscow,1\nkazan,1\nsochi,0\nmoscow,0\nkazan,0\nsochi,0",
+        "output": "kazan 0.50\nmoscow 0.50\nsochi 0.00"
+      },
+      {
+        "input": "city,target\nomsk,0\ntula,1\nomsk,1\ntula,0\nomsk,1\ntula,0",
+        "output": "omsk 0.67\ntula 0.33"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/feature-engineering",
+    "course": "Feature Engineering",
+    "lesson": "Target Encoding"
+  },
+  {
+    "id": "kl-feature-05",
+    "block": "kl-feature",
+    "block_title": "Feature Engineering",
+    "number": 5,
+    "code": "KL-FE-5",
+    "title": "Признаки из даты",
+    "statement": "По мотивам Kaggle Learn: Feature Engineering.\n\nИз даты можно извлечь календарные признаки. Для каждой даты определите номер дня недели (1 — понедельник, 7 — воскресенье) и признак выходного дня.",
+    "input_format": "CSV с заголовком date,visits: дата в формате YYYY-MM-DD и целое число визитов. В таблице от 2 до 5 строк.",
+    "output_format": "Для каждой строки два целых числа через пробел: номер дня недели и 1, если это суббота или воскресенье, иначе 0.",
+    "sample_input": "date,visits\n2024-01-01,120\n2024-01-06,90\n2024-01-07,75\n2024-02-14,200",
+    "sample_output": "1 0\n6 1\n7 1\n3 0",
+    "tests": [
+      {
+        "input": "date,visits\n2024-01-01,120\n2024-01-06,90\n2024-01-07,75\n2024-02-14,200",
+        "output": "1 0\n6 1\n7 1\n3 0"
+      },
+      {
+        "input": "date,visits\n2023-05-01,10\n2023-05-05,20\n2023-05-06,30",
+        "output": "1 0\n5 0\n6 1"
+      },
+      {
+        "input": "date,visits\n2022-12-31,5\n2023-01-01,7",
+        "output": "6 1\n7 1"
+      },
+      {
+        "input": "date,visits\n2024-03-04,1\n2024-03-05,2\n2024-03-06,3\n2024-03-07,4\n2024-03-08,5",
+        "output": "1 0\n2 0\n3 0\n4 0\n5 0"
+      },
+      {
+        "input": "date,visits\n2021-07-10,40\n2021-07-11,55\n2021-07-12,60",
+        "output": "6 1\n7 1\n1 0"
+      },
+      {
+        "input": "date,visits\n2020-02-29,11\n2020-03-01,12\n2020-03-02,13\n2020-03-03,14",
+        "output": "6 1\n7 1\n1 0\n2 0"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/feature-engineering",
+    "course": "Feature Engineering",
+    "lesson": "Creating Features"
+  },
+  {
+    "id": "kl-explain-01",
+    "block": "kl-explain",
+    "block_title": "Machine Learning Explainability",
+    "number": 1,
+    "code": "KL-EX-1",
+    "title": "Корреляция как важность",
+    "statement": "По мотивам Kaggle Learn: Machine Learning Explainability.\n\nКоэффициент корреляции Пирсона измеряет линейную связь признака с целью. Для таблицы с признаком x и целью y вычислите r = sum((x - mean(x)) * (y - mean(y))) / sqrt(sum((x - mean(x))^2) * sum((y - mean(y))^2)).",
+    "input_format": "CSV с заголовком x,y: 4 или 5 строк с целыми значениями. Дисперсии обоих столбцов не равны нулю.",
+    "output_format": "Одно число с двумя знаками после запятой.",
+    "sample_input": "x,y\n1,2\n2,4\n3,5\n4,4\n5,7",
+    "sample_output": "0.87",
+    "tests": [
+      {
+        "input": "x,y\n1,2\n2,4\n3,5\n4,4\n5,7",
+        "output": "0.87"
+      },
+      {
+        "input": "x,y\n1,1\n2,2\n3,3\n4,4",
+        "output": "1.00"
+      },
+      {
+        "input": "x,y\n1,5\n2,4\n3,3\n4,2\n5,1",
+        "output": "-1.00"
+      },
+      {
+        "input": "x,y\n10,3\n20,7\n30,6\n40,9\n50,10",
+        "output": "0.92"
+      },
+      {
+        "input": "x,y\n2,8\n4,6\n6,7\n8,5\n10,4",
+        "output": "-0.90"
+      },
+      {
+        "input": "x,y\n0,1\n1,1\n2,2\n3,3\n4,5",
+        "output": "0.94"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/machine-learning-explainability",
+    "course": "Machine Learning Explainability",
+    "lesson": "Permutation Importance"
+  },
+  {
+    "id": "kl-explain-02",
+    "block": "kl-explain",
+    "block_title": "Machine Learning Explainability",
+    "number": 2,
+    "code": "KL-EX-2",
+    "title": "Важность через MSE",
+    "statement": "По мотивам Kaggle Learn: Machine Learning Explainability.\n\nПростая проверка полезности категориального признака — сравнить ошибку прогноза по общему среднему и по средним внутри групп. MSE = (1/n) * sum((target - prediction)^2). Выведите снижение MSE: MSE_global - MSE_group.",
+    "input_format": "CSV с заголовком group,target: группа и целая цель. В таблице от 4 до 6 строк, в каждой группе есть хотя бы одна строка.",
+    "output_format": "Одно неотрицательное число с двумя знаками после запятой — снижение MSE.",
+    "sample_input": "group,target\na,10\na,12\nb,20\nb,24",
+    "sample_output": "30.25",
+    "tests": [
+      {
+        "input": "group,target\na,10\na,12\nb,20\nb,24",
+        "output": "30.25"
+      },
+      {
+        "input": "group,target\na,1\na,2\na,3\nb,2\nb,3\nb,4",
+        "output": "0.25"
+      },
+      {
+        "input": "group,target\nx,0\nx,0\ny,10\ny,10",
+        "output": "25.00"
+      },
+      {
+        "input": "group,target\nc,1\nc,3\nc,5\nd,2\nd,4\nd,6",
+        "output": "0.25"
+      },
+      {
+        "input": "group,target\nm,10\nm,20\nn,15\nn,25\no,18\no,22",
+        "output": "5.56"
+      },
+      {
+        "input": "group,target\np,100\np,102\np,104\nq,101\nq,103\nq,105",
+        "output": "0.25"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/machine-learning-explainability",
+    "course": "Machine Learning Explainability",
+    "lesson": "Permutation Importance"
+  },
+  {
+    "id": "kl-explain-03",
+    "block": "kl-explain",
+    "block_title": "Machine Learning Explainability",
+    "number": 3,
+    "code": "KL-EX-3",
+    "title": "Перестановочная важность",
+    "statement": "По мотивам Kaggle Learn: Machine Learning Explainability.\n\nPermutation importance измеряет, насколько вырастет ошибка модели после перемешивания признака. Модель задана формулой pred = 2 * x1 + x2. Сначала посчитайте MSE на исходных данных, затем переставьте значения x2 в обратном порядке (строка 1 меняется с последней и так далее) и снова посчитайте MSE. Выведите разность MSE_permuted - MSE_base.",
+    "input_format": "CSV с заголовком x1,x2,target: ровно 4 строки с целыми числами.",
+    "output_format": "Одно число с двумя знаками после запятой — рост ошибки после перестановки.",
+    "sample_input": "x1,x2,target\n1,1,3\n2,0,4\n3,1,7\n4,2,10",
+    "sample_output": "1.00",
+    "tests": [
+      {
+        "input": "x1,x2,target\n1,1,3\n2,0,4\n3,1,7\n4,2,10",
+        "output": "1.00"
+      },
+      {
+        "input": "x1,x2,target\n1,2,5\n2,3,7\n3,1,7\n4,2,10",
+        "output": "2.00"
+      },
+      {
+        "input": "x1,x2,target\n1,3,5\n2,1,5\n3,4,10\n4,2,10",
+        "output": "5.00"
+      },
+      {
+        "input": "x1,x2,target\n0,1,2\n1,2,5\n2,3,8\n3,4,11",
+        "output": "5.00"
+      },
+      {
+        "input": "x1,x2,target\n2,0,4\n4,1,9\n6,2,14\n8,3,19",
+        "output": "5.00"
+      },
+      {
+        "input": "x1,x2,target\n1,5,7\n2,2,7\n3,4,11\n4,1,10",
+        "output": "8.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/machine-learning-explainability",
+    "course": "Machine Learning Explainability",
+    "lesson": "Permutation Importance"
+  },
+  {
+    "id": "kl-explain-04",
+    "block": "kl-explain",
+    "block_title": "Machine Learning Explainability",
+    "number": 4,
+    "code": "KL-EX-4",
+    "title": "Частичная зависимость",
+    "statement": "По мотивам Kaggle Learn: Machine Learning Explainability.\n\nPartial dependence показывает, как меняется средний прогноз при фиксированном значении одного признака. Модель: pred = 2 * x1 + 3 * x2 + 1. Для каждого значения v из набора 0, 1, 2, 3, 4 подставьте v вместо x1 во все строки, усредните прогноз и выведите пять значений PDP.",
+    "input_format": "CSV с заголовком x1,x2: от 3 до 5 строк с целыми значениями.",
+    "output_format": "Пять чисел через пробел с двумя знаками после запятой — значения PDP для v = 0, 1, 2, 3, 4.",
+    "sample_input": "x1,x2\n1,2\n2,4\n3,5\n4,7",
+    "sample_output": "14.50 16.50 18.50 20.50 22.50",
+    "tests": [
+      {
+        "input": "x1,x2\n1,2\n2,4\n3,5\n4,7",
+        "output": "14.50 16.50 18.50 20.50 22.50"
+      },
+      {
+        "input": "x1,x2\n0,0\n0,0\n0,0\n0,0",
+        "output": "1.00 3.00 5.00 7.00 9.00"
+      },
+      {
+        "input": "x1,x2\n1,1\n2,1\n3,1\n4,1",
+        "output": "4.00 6.00 8.00 10.00 12.00"
+      },
+      {
+        "input": "x1,x2\n2,3\n4,3\n6,3",
+        "output": "10.00 12.00 14.00 16.00 18.00"
+      },
+      {
+        "input": "x1,x2\n1,2\n3,2\n5,2\n7,2\n9,2",
+        "output": "7.00 9.00 11.00 13.00 15.00"
+      },
+      {
+        "input": "x1,x2\n0,5\n0,6\n0,7\n0,8",
+        "output": "20.50 22.50 24.50 26.50 28.50"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/machine-learning-explainability",
+    "course": "Machine Learning Explainability",
+    "lesson": "Partial Plots"
+  },
+  {
+    "id": "kl-explain-05",
+    "block": "kl-explain",
+    "block_title": "Machine Learning Explainability",
+    "number": 5,
+    "code": "KL-EX-5",
+    "title": "Вклады признаков",
+    "statement": "По мотивам Kaggle Learn: Machine Learning Explainability.\n\nДля линейной модели вклады признаков раскладываются точно. Модель: y = 2 * x1 + 3 * x2 + 1. База — средний прогноз base = 1 + 2 * mean(x1) + 3 * mean(x2). Вклад признака для последней строки: c_j = coefficient_j * (x_j - mean(x_j)). Проверьте, что base + c1 + c2 равно прогнозу для этой строки.",
+    "input_format": "CSV с заголовком x1,x2: от 3 до 4 строк с целыми значениями.",
+    "output_format": "Четыре числа через пробел: base, вклад x1, вклад x2 и прогноз для последней строки; каждое с двумя знаками после запятой.",
+    "sample_input": "x1,x2\n1,2\n2,4\n3,5\n4,7",
+    "sample_output": "19.50 3.00 7.50 30.00",
+    "tests": [
+      {
+        "input": "x1,x2\n1,2\n2,4\n3,5\n4,7",
+        "output": "19.50 3.00 7.50 30.00"
+      },
+      {
+        "input": "x1,x2\n0,0\n2,2\n4,4",
+        "output": "11.00 4.00 6.00 21.00"
+      },
+      {
+        "input": "x1,x2\n1,1\n1,1\n1,1",
+        "output": "6.00 0.00 0.00 6.00"
+      },
+      {
+        "input": "x1,x2\n2,1\n4,3\n6,5\n8,7",
+        "output": "23.00 6.00 9.00 38.00"
+      },
+      {
+        "input": "x1,x2\n3,5\n1,2\n4,1\n2,6",
+        "output": "16.50 -1.00 7.50 23.00"
+      },
+      {
+        "input": "x1,x2\n0,10\n10,0\n5,5\n15,2",
+        "output": "28.75 15.00 -6.75 37.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/machine-learning-explainability",
+    "course": "Machine Learning Explainability",
+    "lesson": "SHAP Values"
+  },
+  {
+    "id": "kl-nlp-01",
+    "block": "kl-nlp",
+    "block_title": "Natural Language Processing",
+    "number": 1,
+    "code": "KL-NLP-1",
+    "title": "Токенизация текста",
+    "statement": "По мотивам Kaggle Learn: Natural Language Processing.\n\nТокенизация — первый шаг обработки текста. Приведите строку к нижнему регистру и извлеките все токены: последовательности латинских букв. Знаки препинания и пробелы разделяют токены и в результат не входят. Посчитайте количество токенов.",
+    "input_format": "Одна непустая строка текста на английском языке.",
+    "output_format": "Одно целое число — количество токенов.",
+    "sample_input": "Pandas makes data analysis simple.",
+    "sample_output": "5",
+    "tests": [
+      {
+        "input": "Pandas makes data analysis simple.",
+        "output": "5"
+      },
+      {
+        "input": "Hello, world! Hello again.",
+        "output": "4"
+      },
+      {
+        "input": "One two three",
+        "output": "3"
+      },
+      {
+        "input": "Data science; data cleaning, and data viz!",
+        "output": "7"
+      },
+      {
+        "input": "Don't stop, won't stop!",
+        "output": "6"
+      },
+      {
+        "input": "Machine learning, deep learning, and NLP.",
+        "output": "6"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/natural-language-processing",
+    "course": "Natural Language Processing",
+    "lesson": "Text Classification"
+  },
+  {
+    "id": "kl-nlp-02",
+    "block": "kl-nlp",
+    "block_title": "Natural Language Processing",
+    "number": 2,
+    "code": "KL-NLP-2",
+    "title": "Словарь текста",
+    "statement": "По мотивам Kaggle Learn: Natural Language Processing.\n\nСловарь текста — это множество уникальных токенов. Приведите строку к нижнему регистру, извлеките последовательности латинских букв, удалите повторы и отсортируйте слова по алфавиту.",
+    "input_format": "Одна непустая строка текста на английском языке.",
+    "output_format": "Уникальные слова в алфавитном порядке, разделённые одним пробелом.",
+    "sample_input": "Pandas makes data analysis simple.",
+    "sample_output": "analysis data makes pandas simple",
+    "tests": [
+      {
+        "input": "Pandas makes data analysis simple.",
+        "output": "analysis data makes pandas simple"
+      },
+      {
+        "input": "Hello hello world",
+        "output": "hello world"
+      },
+      {
+        "input": "One two three one two one",
+        "output": "one three two"
+      },
+      {
+        "input": "Data science; data cleaning, and data viz!",
+        "output": "and cleaning data science viz"
+      },
+      {
+        "input": "Don't stop, won't stop!",
+        "output": "don stop t won"
+      },
+      {
+        "input": "apple banana apple cherry banana date",
+        "output": "apple banana cherry date"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/natural-language-processing",
+    "course": "Natural Language Processing",
+    "lesson": "Text Classification"
+  },
+  {
+    "id": "kl-nlp-03",
+    "block": "kl-nlp",
+    "block_title": "Natural Language Processing",
+    "number": 3,
+    "code": "KL-NLP-3",
+    "title": "Мешок слов",
+    "statement": "По мотивам Kaggle Learn: Natural Language Processing.\n\nBag of words представляет текст как вектор частот слов из фиксированного словаря. Первая строка содержит словарь через запятую, вторая — текст. Для каждого слова словаря посчитайте, сколько раз оно встречается в тексте.",
+    "input_format": "Две непустые строки: словарь через запятую без пробелов и текст.",
+    "output_format": "Целые числа через пробел в порядке слов словаря.",
+    "sample_input": "apple,banana,cherry\nApple banana apple and cherry.",
+    "sample_output": "2 1 1",
+    "tests": [
+      {
+        "input": "apple,banana,cherry\nApple banana apple and cherry.",
+        "output": "2 1 1"
+      },
+      {
+        "input": "red,green,blue\nred red green",
+        "output": "2 1 0"
+      },
+      {
+        "input": "one,two,three\none two three two",
+        "output": "1 2 1"
+      },
+      {
+        "input": "tea,coffee,cake\nTea, coffee and cake with tea.",
+        "output": "2 1 1"
+      },
+      {
+        "input": "data,science,model\ndata science makes a model.",
+        "output": "1 1 1"
+      },
+      {
+        "input": "a,b,c\na b c a b a",
+        "output": "3 2 1"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/natural-language-processing",
+    "course": "Natural Language Processing",
+    "lesson": "Text Classification"
+  },
+  {
+    "id": "kl-nlp-04",
+    "block": "kl-nlp",
+    "block_title": "Natural Language Processing",
+    "number": 4,
+    "code": "KL-NLP-4",
+    "title": "Косинусная близость",
+    "statement": "По мотивам Kaggle Learn: Natural Language Processing.\n\nКосинусная близость сравнивает направления векторов слов. Постройте векторы частот слов для двух строк на общем словаре и вычислите cos = (A·B) / (|A| * |B|), где A·B — сумма произведений частот, а |A| — квадратный корень из суммы квадратов.",
+    "input_format": "Две непустые строки текста на английском языке.",
+    "output_format": "Одно число с двумя знаками после запятой.",
+    "sample_input": "pandas data analysis\npandas data science",
+    "sample_output": "0.67",
+    "tests": [
+      {
+        "input": "pandas data analysis\npandas data science",
+        "output": "0.67"
+      },
+      {
+        "input": "red apple\nred apple",
+        "output": "1.00"
+      },
+      {
+        "input": "one two three\nfour five six",
+        "output": "0.00"
+      },
+      {
+        "input": "machine learning is fun\nmachine learning is hard",
+        "output": "0.75"
+      },
+      {
+        "input": "tea coffee tea\ntea cake",
+        "output": "0.63"
+      },
+      {
+        "input": "data data science\ndata science science",
+        "output": "0.80"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/natural-language-processing",
+    "course": "Natural Language Processing",
+    "lesson": "Word Vectors"
+  },
+  {
+    "id": "kl-nlp-05",
+    "block": "kl-nlp",
+    "block_title": "Natural Language Processing",
+    "number": 5,
+    "code": "KL-NLP-5",
+    "title": "Самые частые слова",
+    "statement": "По мотивам Kaggle Learn: Natural Language Processing.\n\nЧастотный анализ помогает быстро понять тему текста. Приведите строку к нижнему регистру, извлеките латинские токены и найдите три самых частых слова. При равной частоте раньше идёт слово, которое меньше по алфавиту.",
+    "input_format": "Одна непустая строка текста на английском языке.",
+    "output_format": "Три пары вида слово:количество через пробел в порядке убывания частоты.",
+    "sample_input": "tea tea coffee cake cake tea shop",
+    "sample_output": "tea:3 cake:2 coffee:1",
+    "tests": [
+      {
+        "input": "tea tea coffee cake cake tea shop",
+        "output": "tea:3 cake:2 coffee:1"
+      },
+      {
+        "input": "red blue red green blue red",
+        "output": "red:3 blue:2 green:1"
+      },
+      {
+        "input": "one two three four",
+        "output": "four:1 one:1 three:1"
+      },
+      {
+        "input": "data science data model science data",
+        "output": "data:3 science:2 model:1"
+      },
+      {
+        "input": "apple banana apple cherry banana apple date",
+        "output": "apple:3 banana:2 cherry:1"
+      },
+      {
+        "input": "go go stop stop go now",
+        "output": "go:3 stop:2 now:1"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/natural-language-processing",
+    "course": "Natural Language Processing",
+    "lesson": "Text Classification"
+  },
+  {
+    "id": "kl-cv-01",
+    "block": "kl-cv",
+    "block_title": "Computer Vision",
+    "number": 1,
+    "code": "KL-CV-1",
+    "title": "Свёртка и края",
+    "statement": "По мотивам Kaggle Learn: Computer Vision.\n\nСвёртка — основная операция свёрточной сети. Примените к изображению 5x5 ядро [[0, -1, 0], [-1, 4, -1], [0, -1, 0]] без дополнения (valid convolution). Для каждой позиции окна 3x3 результат равен сумме произведений пикселей на соответствующие веса ядра.",
+    "input_format": "Пять строк по пять целых чисел от 0 до 9 — яркости пикселей.",
+    "output_format": "Три строки по три целых числа через пробел — карта откликов. Значения могут быть отрицательными.",
+    "sample_input": "0 0 0 0 0\n0 1 1 1 0\n0 1 9 1 0\n0 1 1 1 0\n0 0 0 0 0",
+    "sample_output": "2 -7 2\n-7 32 -7\n2 -7 2",
+    "tests": [
+      {
+        "input": "0 0 0 0 0\n0 1 1 1 0\n0 1 9 1 0\n0 1 1 1 0\n0 0 0 0 0",
+        "output": "2 -7 2\n-7 32 -7\n2 -7 2"
+      },
+      {
+        "input": "1 2 3 4 5\n5 4 3 2 1\n0 1 0 1 0\n2 3 4 5 6\n6 5 4 3 2",
+        "output": "5 3 -1\n-3 -9 -3\n0 4 6"
+      },
+      {
+        "input": "0 1 0 1 0\n1 0 1 0 1\n0 1 0 1 0\n1 0 1 0 1\n0 1 0 1 0",
+        "output": "-4 4 -4\n4 -4 4\n-4 4 -4"
+      },
+      {
+        "input": "9 9 9 9 9\n9 0 0 0 9\n9 0 5 0 9\n9 0 0 0 9\n9 9 9 9 9",
+        "output": "-18 -14 -18\n-14 20 -14\n-18 -14 -18"
+      },
+      {
+        "input": "1 1 1 1 1\n1 2 2 2 1\n1 2 3 2 1\n1 2 2 2 1\n1 1 1 1 1",
+        "output": "2 0 2\n0 4 0\n2 0 2"
+      },
+      {
+        "input": "0 0 1 0 0\n0 1 1 1 0\n1 1 1 1 1\n0 1 1 1 0\n0 0 1 0 0",
+        "output": "2 0 2\n0 0 0\n2 0 2"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/computer-vision",
+    "course": "Computer Vision",
+    "lesson": "Convolution and ReLU"
+  },
+  {
+    "id": "kl-cv-02",
+    "block": "kl-cv",
+    "block_title": "Computer Vision",
+    "number": 2,
+    "code": "KL-CV-2",
+    "title": "Максимальный пулинг",
+    "statement": "По мотивам Kaggle Learn: Computer Vision.\n\nMax pooling уменьшает карту признаков и сохраняет самые сильные отклики. Разбейте изображение 4x4 на блоки 2x2 без перекрытия и замените каждый блок его максимальным значением.",
+    "input_format": "Четыре строки по четыре целых числа — значения карты признаков.",
+    "output_format": "Две строки по два целых числа через пробел — результат pooling.",
+    "sample_input": "1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16",
+    "sample_output": "6 8\n14 16",
+    "tests": [
+      {
+        "input": "1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16",
+        "output": "6 8\n14 16"
+      },
+      {
+        "input": "5 1 2 0\n3 9 4 6\n7 2 8 1\n0 5 3 9",
+        "output": "9 6\n7 9"
+      },
+      {
+        "input": "0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0 0 0",
+        "output": "0 0\n0 0"
+      },
+      {
+        "input": "9 8 7 6\n5 4 3 2\n1 0 -1 -2\n-3 -4 -5 -6",
+        "output": "9 7\n1 -1"
+      },
+      {
+        "input": "1 1 1 1\n2 2 2 2\n3 3 3 3\n4 4 4 4",
+        "output": "2 2\n4 4"
+      },
+      {
+        "input": "3 1 4 1\n5 9 2 6\n5 3 5 8\n9 7 9 3",
+        "output": "9 6\n9 9"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/computer-vision",
+    "course": "Computer Vision",
+    "lesson": "Maximum Pooling"
+  },
+  {
+    "id": "kl-cv-03",
+    "block": "kl-cv",
+    "block_title": "Computer Vision",
+    "number": 3,
+    "code": "KL-CV-3",
+    "title": "ReLU и средний пулинг",
+    "statement": "По мотивам Kaggle Learn: Computer Vision.\n\nПосле свёртки применяют ReLU, а затем pooling. Сначала замените каждый отрицательный элемент на 0 по формуле max(0, x). Затем разбейте матрицу 4x4 на блоки 2x2 без перекрытия и вычислите среднее арифметическое каждого блока.",
+    "input_format": "Четыре строки по четыре целых числа; значения могут быть отрицательными.",
+    "output_format": "Две строки по два числа через пробел с двумя знаками после запятой.",
+    "sample_input": "-2 0 4 2\n1 -1 6 2\n0 3 -4 8\n2 2 0 0",
+    "sample_output": "0.25 3.50\n1.75 2.00",
+    "tests": [
+      {
+        "input": "-2 0 4 2\n1 -1 6 2\n0 3 -4 8\n2 2 0 0",
+        "output": "0.25 3.50\n1.75 2.00"
+      },
+      {
+        "input": "1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16",
+        "output": "3.50 5.50\n11.50 13.50"
+      },
+      {
+        "input": "-5 -3 -2 -1\n-4 -6 -8 -7\n-9 -10 -12 -11\n-13 -15 -14 -16",
+        "output": "0.00 0.00\n0.00 0.00"
+      },
+      {
+        "input": "1 -1 1 -1\n-1 1 -1 1\n1 -1 1 -1\n-1 1 -1 1",
+        "output": "0.50 0.50\n0.50 0.50"
+      },
+      {
+        "input": "4 4 4 4\n4 4 4 4\n0 0 0 0\n0 0 0 0",
+        "output": "4.00 4.00\n0.00 0.00"
+      },
+      {
+        "input": "0 9 0 9\n9 0 9 0\n1 2 3 4\n5 6 7 8",
+        "output": "4.50 4.50\n3.50 5.50"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/computer-vision",
+    "course": "Computer Vision",
+    "lesson": "Maximum Pooling"
+  },
+  {
+    "id": "kl-cv-04",
+    "block": "kl-cv",
+    "block_title": "Computer Vision",
+    "number": 4,
+    "code": "KL-CV-4",
+    "title": "Softmax для классификации",
+    "statement": "По мотивам Kaggle Learn: Computer Vision.\n\nSoftmax превращает выходы классификатора в вероятности. Для трёх логитов x вычислите p_i = exp(x_i - max(x)) / sum(exp(x_j - max(x))). Вычитание максимума не меняет результат, но защищает от переполнения.",
+    "input_format": "Одна строка из трёх целых чисел — логиты.",
+    "output_format": "Три вероятности через пробел, каждая с двумя знаками после запятой.",
+    "sample_input": "1 2 3",
+    "sample_output": "0.09 0.24 0.67",
+    "tests": [
+      {
+        "input": "1 2 3",
+        "output": "0.09 0.24 0.67"
+      },
+      {
+        "input": "0 0 0",
+        "output": "0.33 0.33 0.33"
+      },
+      {
+        "input": "-1 0 1",
+        "output": "0.09 0.24 0.67"
+      },
+      {
+        "input": "2 2 2",
+        "output": "0.33 0.33 0.33"
+      },
+      {
+        "input": "5 1 -1",
+        "output": "0.98 0.02 0.00"
+      },
+      {
+        "input": "10 0 0",
+        "output": "1.00 0.00 0.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/computer-vision",
+    "course": "Computer Vision",
+    "lesson": "The Convolutional Classifier"
+  },
+  {
+    "id": "kl-cv-05",
+    "block": "kl-cv",
+    "block_title": "Computer Vision",
+    "number": 5,
+    "code": "KL-CV-5",
+    "title": "Одномерная свёртка",
+    "statement": "По мотивам Kaggle Learn: Computer Vision.\n\nСвёртки работают и с одномерными сигналами. Примените ядро [1, 0, -1] к сигналу из шести чисел без дополнения. Для позиции i результат равен s[i] * 1 + s[i+1] * 0 + s[i+2] * (-1), то есть s[i] - s[i+2].",
+    "input_format": "Одна строка из шести целых чисел — сигнал.",
+    "output_format": "Четыре целых числа через пробел — результат свёртки.",
+    "sample_input": "1 2 3 4 5 6",
+    "sample_output": "-2 -2 -2 -2",
+    "tests": [
+      {
+        "input": "1 2 3 4 5 6",
+        "output": "-2 -2 -2 -2"
+      },
+      {
+        "input": "5 5 5 5 5 5",
+        "output": "0 0 0 0"
+      },
+      {
+        "input": "1 3 2 5 4 7",
+        "output": "-1 -2 -2 -2"
+      },
+      {
+        "input": "9 1 8 2 7 3",
+        "output": "1 -1 1 -1"
+      },
+      {
+        "input": "2 4 6 8 10 12",
+        "output": "-4 -4 -4 -4"
+      },
+      {
+        "input": "5 0 9 1 3 8",
+        "output": "-4 -1 6 -7"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/computer-vision",
+    "course": "Computer Vision",
+    "lesson": "The Sliding Window"
+  },
+  {
+    "id": "kl-dl-01",
+    "block": "kl-dl",
+    "block_title": "Intro to Deep Learning",
+    "number": 1,
+    "code": "KL-DL-1",
+    "title": "Матричное умножение",
+    "statement": "По мотивам Kaggle Learn: Intro to Deep Learning.\n\nПолносвязный слой без смещения и активации — это умножение матрицы весов на вектор входов. Дана матрица весов 2x3 и вектор из трёх чисел. Вычислите два выхода: скалярное произведение каждой строки весов на вектор входов.",
+    "input_format": "Три строки: три входа, затем две строки по три целых веса.",
+    "output_format": "Два целых числа через пробел — выходы слоя.",
+    "sample_input": "1 2 3\n1 0 0\n0 1 0",
+    "sample_output": "1 2",
+    "tests": [
+      {
+        "input": "1 2 3\n1 0 0\n0 1 0",
+        "output": "1 2"
+      },
+      {
+        "input": "2 3 4\n1 1 1\n2 0 1",
+        "output": "9 8"
+      },
+      {
+        "input": "-1 2 -3\n1 1 1\n0 -2 1",
+        "output": "-2 -7"
+      },
+      {
+        "input": "1 -1 2\n3 0 -1\n2 1 1",
+        "output": "1 3"
+      },
+      {
+        "input": "5 1 2\n1 2 1\n2 1 0",
+        "output": "9 11"
+      },
+      {
+        "input": "100 10 1\n0 0 0\n1 0 1",
+        "output": "0 101"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+    "course": "Intro to Deep Learning",
+    "lesson": "A Single Neuron"
+  },
+  {
+    "id": "kl-dl-02",
+    "block": "kl-dl",
+    "block_title": "Intro to Deep Learning",
+    "number": 2,
+    "code": "KL-DL-2",
+    "title": "Активация ReLU",
+    "statement": "По мотивам Kaggle Learn: Intro to Deep Learning.\n\nReLU — популярная нелинейная активация. Она оставляет положительные значения без изменений, а отрицательные заменяет нулём: f(x) = max(0, x). Примените ReLU к каждому числу строки.",
+    "input_format": "Одна строка из 3–7 целых чисел.",
+    "output_format": "Столько же целых чисел через пробел — значения после ReLU.",
+    "sample_input": "1 -2 3 -4",
+    "sample_output": "1 0 3 0",
+    "tests": [
+      {
+        "input": "1 -2 3 -4",
+        "output": "1 0 3 0"
+      },
+      {
+        "input": "-5 -1 0",
+        "output": "0 0 0"
+      },
+      {
+        "input": "0 0 0 0 0",
+        "output": "0 0 0 0 0"
+      },
+      {
+        "input": "10 20 30",
+        "output": "10 20 30"
+      },
+      {
+        "input": "-3 -2 -1 0 1 2 3",
+        "output": "0 0 0 0 1 2 3"
+      },
+      {
+        "input": "5 -5 5 -5",
+        "output": "5 0 5 0"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+    "course": "Intro to Deep Learning",
+    "lesson": "Deep Neural Networks"
+  },
+  {
+    "id": "kl-dl-03",
+    "block": "kl-dl",
+    "block_title": "Intro to Deep Learning",
+    "number": 3,
+    "code": "KL-DL-3",
+    "title": "Один нейрон",
+    "statement": "По мотивам Kaggle Learn: Intro to Deep Learning.\n\nОдин нейрон с ReLU вычисляет y = max(0, w1*x1 + w2*x2 + w3*x3 + b). Даны три веса, три входа и смещение b. Выполните прямой проход.",
+    "input_format": "Три строки: три веса, три входа и одно число — смещение.",
+    "output_format": "Одно число с двумя знаками после запятой.",
+    "sample_input": "1 2 1\n2 1 3\n-2",
+    "sample_output": "5.00",
+    "tests": [
+      {
+        "input": "1 2 1\n2 1 3\n-2",
+        "output": "5.00"
+      },
+      {
+        "input": "0 0 0\n5 6 7\n4",
+        "output": "4.00"
+      },
+      {
+        "input": "1 -1 2\n3 2 1\n0",
+        "output": "3.00"
+      },
+      {
+        "input": "2 3 -1\n1 1 1\n0.5",
+        "output": "4.50"
+      },
+      {
+        "input": "1 1 1\n1 1 1\n-10",
+        "output": "0.00"
+      },
+      {
+        "input": "0.5 1.5 -1\n4 2 3\n-1",
+        "output": "1.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+    "course": "Intro to Deep Learning",
+    "lesson": "A Single Neuron"
+  },
+  {
+    "id": "kl-dl-04",
+    "block": "kl-dl",
+    "block_title": "Intro to Deep Learning",
+    "number": 4,
+    "code": "KL-DL-4",
+    "title": "Ошибка MSE",
+    "statement": "По мотивам Kaggle Learn: Intro to Deep Learning.\n\nMean squared error — базовая функция потерь для регрессии: MSE = (1/n) * sum((prediction - target)^2). Даны предсказания модели и правильные ответы. Вычислите MSE.",
+    "input_format": "Две строки по 3–4 числа: предсказания и целевые значения.",
+    "output_format": "Одно число с двумя знаками после запятой.",
+    "sample_input": "1 2 3 4\n1 2 3 5",
+    "sample_output": "0.25",
+    "tests": [
+      {
+        "input": "1 2 3 4\n1 2 3 5",
+        "output": "0.25"
+      },
+      {
+        "input": "2 4 6\n1 3 5",
+        "output": "1.00"
+      },
+      {
+        "input": "0 0 0 0\n1 1 1 1",
+        "output": "1.00"
+      },
+      {
+        "input": "1.5 2.5 3.5\n1 2 3",
+        "output": "0.25"
+      },
+      {
+        "input": "10 20 30\n12 18 33",
+        "output": "5.67"
+      },
+      {
+        "input": "0 5 10 15\n0 5 10 15",
+        "output": "0.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+    "course": "Intro to Deep Learning",
+    "lesson": "Stochastic Gradient Descent"
+  },
+  {
+    "id": "kl-dl-05",
+    "block": "kl-dl",
+    "block_title": "Intro to Deep Learning",
+    "number": 5,
+    "code": "KL-DL-5",
+    "title": "Градиент линейного нейрона",
+    "statement": "По мотивам Kaggle Learn: Intro to Deep Learning.\n\nОбучение нейрона начинается с градиента функции потерь. Для модели pred_i = w * x_i + b и потерь L = (1/n) * sum((pred_i - y_i)^2) градиент по весу равен dL/dw = (2/n) * sum((pred_i - y_i) * x_i). Вычислите dL/dw.",
+    "input_format": "Три строки: w и b; значения x; значения y. В строках x и y от 2 до 4 чисел.",
+    "output_format": "Одно число с двумя знаками после запятой.",
+    "sample_input": "2 0\n1 2 3 4\n2 4 6 10",
+    "sample_output": "-4.00",
+    "tests": [
+      {
+        "input": "2 0\n1 2 3 4\n2 4 6 10",
+        "output": "-4.00"
+      },
+      {
+        "input": "1 0\n1 2 3\n1 2 3",
+        "output": "0.00"
+      },
+      {
+        "input": "0 0\n1 2\n3 5",
+        "output": "-13.00"
+      },
+      {
+        "input": "1 1\n0 1 2\n1 2 3",
+        "output": "0.00"
+      },
+      {
+        "input": "0.5 0\n2 4\n2 4",
+        "output": "-10.00"
+      },
+      {
+        "input": "2 1\n1 2 3\n6 9 12",
+        "output": "-17.33"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+    "course": "Intro to Deep Learning",
+    "lesson": "Stochastic Gradient Descent"
+  }
+]

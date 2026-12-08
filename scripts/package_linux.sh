@@ -5,7 +5,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-VERSION="1.0.0"
+VERSION="1.1.0"
 BIN="$ROOT/release/abramyan-exam-linux-x86_64"
 ARCHIVE="$ROOT/release/abramyan-exam-linux-x86_64.tar.gz"
 DEB="$ROOT/release/abramyan-exam_${VERSION}_amd64.deb"
@@ -65,7 +65,7 @@ Maintainer: abramyanExam
 Depends: libc6 (>= 2.35)
 Recommends: chromium | google-chrome-stable | microsoft-edge-stable | firefox-esr | firefox
 Description: Protected desktop exams for Abramyan, CodeWars and Kaggle tasks
- A local Python exam application with three offline task packs, a 30 or 40
+ A local Python exam application with three offline task packs, a 30 or 90
  minute timer, hidden tests, and a native kiosk guard for Windows and Linux.
 EOF
 mkdir -p "$ROOT/release"

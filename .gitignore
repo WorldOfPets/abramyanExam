@@ -8,6 +8,7 @@ build/
 dist/
 *.spec
 exam-data/
+exam-data-test*/
 release/*
 !release/README.md
 !release/SHA256SUMS

@@ -72,27 +72,38 @@
 
         <div class="task-content">
           <section class="statement-block">
-            <div class="statement">{{ task.statement|inline_code }}</div>
-            <div class="io-grid">
-              <div class="io-card">
-                <span>Формат ввода</span>
-                <p>{{ task.input_format|inline_code }}</p>
+            {% if task.mode == "notebook" %}
+              <div class="statement statement-markdown">{{ task.statement_html|safe }}</div>
+              <div class="notebook-note">
+                <b>Kaggle Learn</b>
+                <span>Заполните код в редакторе: замените <code>____</code> своим решением и не удаляйте строку <code>q.check()</code>. Скрытая проверка запустится автоматически.</span>
+                {% if task.source_url %}
+                  <span class="source-url">Источник: {{ task.source_url }}</span>
+                {% endif %}
               </div>
-              <div class="io-card">
-                <span>Формат вывода</span>
-                <p>{{ task.output_format|inline_code }}</p>
+            {% else %}
+              <div class="statement">{{ task.statement|inline_code }}</div>
+              <div class="io-grid">
+                <div class="io-card">
+                  <span>Формат ввода</span>
+                  <p>{{ task.input_format|inline_code }}</p>
+                </div>
+                <div class="io-card">
+                  <span>Формат вывода</span>
+                  <p>{{ task.output_format|inline_code }}</p>
+                </div>
               </div>
-            </div>
-            <div class="sample-grid">
-              <div class="sample">
-                <span>Пример ввода</span>
-                <pre>{{ task.sample_input }}</pre>
+              <div class="sample-grid">
+                <div class="sample">
+                  <span>Пример ввода</span>
+                  <pre>{{ task.sample_input }}</pre>
+                </div>
+                <div class="sample">
+                  <span>Пример вывода</span>
+                  <pre>{{ task.sample_output }}</pre>
+                </div>
               </div>
-              <div class="sample">
-                <span>Пример вывода</span>
-                <pre>{{ task.sample_output }}</pre>
-              </div>
-            </div>
+            {% endif %}
           </section>
 
           <section class="editor-block">
@@ -106,7 +117,7 @@
             <textarea class="code-editor" data-code="{{ task.id }}" spellcheck="false"
                       autocomplete="off" autocapitalize="off" wrap="off"
                       maxlength="{{ config.maxCodeChars }}"
-                      aria-label="Код решения {{ task.code }}">{% if task.saved_code %}{{ task.saved_code }}{% elif view.exam.id == "kaggle" %}# dataset: входной CSV уже открыт как файловый объект
+                      aria-label="Код решения {{ task.code }}">{% if task.saved_code %}{{ task.saved_code }}{% elif task.mode == "notebook" %}{{ task.starter_code }}{% elif view.exam.id == "kaggle" %}# dataset: входной CSV уже открыт как файловый объект
 # import pandas as pd
 # df = pd.read_csv(dataset)
 # Выведите ответ через print(){% else %}# {{ task.code }}

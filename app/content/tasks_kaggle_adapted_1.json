@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "kl-pandas-01",
+    "block": "kl-pandas",
+    "block_title": "Pandas",
+    "number": 1,
+    "code": "KL-PD-1",
+    "title": "Размер таблицы",
+    "statement": "По мотивам Kaggle Learn: Pandas.\n\nЗагрузите CSV-таблицу и выведите её размер: сначала количество строк, затем количество столбцов. Заголовок строкой данных не считается.",
+    "input_format": "CSV-таблица с заголовком. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Два целых числа через пробел: число строк и число столбцов.",
+    "sample_input": "city,population,area\nMoscow,13,2511\nKazan,1,425\nOmsk,1,573\nSamara,1,541\nPerm,1,799\nUfa,1,707",
+    "sample_output": "6 3",
+    "tests": [
+      {
+        "input": "city,population,area\nMoscow,13,2511\nKazan,1,425\nOmsk,1,573\nSamara,1,541\nPerm,1,799\nUfa,1,707",
+        "output": "6 3"
+      },
+      {
+        "input": "product,price\npen,120\npencil,30\nnotebook,75\neraser,25\nruler,60",
+        "output": "5 2"
+      },
+      {
+        "input": "id,name,score,grade\n1,anna,78,A\n2,boris,65,B\n3,vera,91,A\n4,gleb,54,C\n5,dina,88,B\n6,egor,72,C\n7,zoya,83,B",
+        "output": "7 4"
+      },
+      {
+        "input": "name,score\nalex,70\ndina,92\noleg,81\nvera,65\npavel,88\nmarina,76\nigor,59\nsveta,84",
+        "output": "8 2"
+      },
+      {
+        "input": "id,city,amount,status,rating\n1,Moscow,120,new,4\n2,Kazan,80,active,5\n3,Omsk,55,done,3\n4,Samara,90,new,4\n5,Perm,60,active,5\n6,Ufa,75,new,4\n7,Tula,45,done,2\n8,Sochi,110,active,5\n9,Orel,65,new,3",
+        "output": "9 5"
+      },
+      {
+        "input": "city,area,population\nMoscow,2511,13\nKazan,425,1\nOmsk,573,1\nSamara,541,1",
+        "output": "4 3"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/pandas",
+    "course": "Pandas",
+    "lesson": "ex0"
+  },
+  {
+    "id": "kl-pandas-02",
+    "block": "kl-pandas",
+    "block_title": "Pandas",
+    "number": 2,
+    "code": "KL-PD-2",
+    "title": "Фильтр по очкам",
+    "statement": "По мотивам Kaggle Learn: Pandas.\n\nВ таблице вин указаны страна и оценка `points`. Посчитайте, сколько вин получили не меньше 90 баллов. Используйте фильтрацию строк.",
+    "input_format": "CSV-таблица с заголовком `name,country,points`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно целое число — количество вин с оценкой не меньше 90.",
+    "sample_input": "name,country,points\nRiesling,Germany,88\nChianti,Italy,95\nRioja,Spain,91\nMerlot,France,89\nBarolo,Italy,96\nMalbec,Argentina,90",
+    "sample_output": "4",
+    "tests": [
+      {
+        "input": "name,country,points\nRiesling,Germany,88\nChianti,Italy,95\nRioja,Spain,91\nMerlot,France,89\nBarolo,Italy,96\nMalbec,Argentina,90",
+        "output": "4"
+      },
+      {
+        "input": "name,country,points\nSauvignon,France,85\nTempranillo,Spain,90\nNebbiolo,Italy,91\nSyrah,France,89\nZinfandel,USA,95",
+        "output": "3"
+      },
+      {
+        "input": "name,country,points\nPinot,France,92\nRiesling,Germany,88\nSangiovese,Italy,94\nGrenache,Spain,90\nMerlot,France,87\nBarolo,Italy,96\nShiraz,Australia,91",
+        "output": "5"
+      },
+      {
+        "input": "name,country,points\nChenin,France,89\nMalbec,Argentina,90\nCarmenere,Chile,88\nTannat,Uruguay,91",
+        "output": "2"
+      },
+      {
+        "input": "name,country,points\nRiesling,Germany,95\nChianti,Italy,90\nRioja,Spain,85\nMerlot,France,92\nBarolo,Italy,88\nMalbec,Argentina,97\nShiraz,Australia,91\nZinfandel,USA,89",
+        "output": "5"
+      },
+      {
+        "input": "name,country,points\nSauvignon,France,90\nTempranillo,Spain,90\nNebbiolo,Italy,89\nSyrah,France,91\nZinfandel,USA,92\nPinot,France,88",
+        "output": "4"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/pandas",
+    "course": "Pandas",
+    "lesson": "ex1"
+  },
+  {
+    "id": "kl-pandas-03",
+    "block": "kl-pandas",
+    "block_title": "Pandas",
+    "number": 3,
+    "code": "KL-PD-3",
+    "title": "Медиана цены",
+    "statement": "По мотивам Kaggle Learn: Pandas.\n\nВ таблице указаны цены вин. Найдите медиану столбца `price` и выведите её с двумя знаками после запятой. Если строк чётное число, медиана — среднее двух центральных значений.",
+    "input_format": "CSV-таблица с заголовком `name,price`; все цены заданы числами. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно число с двумя знаками после запятой — медиана цен.",
+    "sample_input": "name,price\nRiesling,235\nChianti,110\nRioja,90\nMerlot,80\nBarolo,60\nMalbec,45",
+    "sample_output": "85.00",
+    "tests": [
+      {
+        "input": "name,price\nRiesling,235\nChianti,110\nRioja,90\nMerlot,80\nBarolo,60\nMalbec,45",
+        "output": "85.00"
+      },
+      {
+        "input": "name,price\nSauvignon,20\nTempranillo,25\nNebbiolo,30\nSyrah,35\nZinfandel,40",
+        "output": "30.00"
+      },
+      {
+        "input": "name,price\nPinot,12\nRiesling,18\nSangiovese,22\nGrenache,27\nMerlot,31\nBarolo,44\nShiraz,50",
+        "output": "27.00"
+      },
+      {
+        "input": "name,price\nChenin,100\nMalbec,80\nCarmenere,60\nTannat,40",
+        "output": "70.00"
+      },
+      {
+        "input": "name,price\nRiesling,15\nChianti,15\nRioja,20\nMerlot,25\nBarolo,30",
+        "output": "20.00"
+      },
+      {
+        "input": "name,price\nSauvignon,55\nTempranillo,45\nNebbiolo,35\nSyrah,25\nZinfandel,15\nPinot,5",
+        "output": "30.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/pandas",
+    "course": "Pandas",
+    "lesson": "ex2"
+  },
+  {
+    "id": "kl-pandas-04",
+    "block": "kl-pandas",
+    "block_title": "Pandas",
+    "number": 4,
+    "code": "KL-PD-4",
+    "title": "Лучшая страна по среднему баллу",
+    "statement": "По мотивам Kaggle Learn: Pandas.\n\nВ таблице есть страна и оценка дегустатора. Сгруппируйте строки по `country`, найдите средний `points` в каждой группе и выведите страну с наибольшим средним, а затем само среднее с двумя знаками. Средние значения не совпадают.",
+    "input_format": "CSV-таблица с заголовком `taster,country,points`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Строка из двух частей через пробел: страна и средний балл (два знака после запятой).",
+    "sample_input": "taster,country,points\nAnna,France,90\nBoris,France,88\nVera,Italy,92\nGleb,Italy,94\nDina,Italy,91\nEgor,Spain,89\nZoya,Spain,87\nIgor,USA,90",
+    "sample_output": "Italy 92.33",
+    "tests": [
+      {
+        "input": "taster,country,points\nAnna,France,90\nBoris,France,88\nVera,Italy,92\nGleb,Italy,94\nDina,Italy,91\nEgor,Spain,89\nZoya,Spain,87\nIgor,USA,90",
+        "output": "Italy 92.33"
+      },
+      {
+        "input": "taster,country,points\nAnna,USA,88\nBoris,USA,90\nVera,France,91\nGleb,Italy,85\nDina,Italy,87\nEgor,Spain,93\nZoya,Spain,95",
+        "output": "Spain 94.00"
+      },
+      {
+        "input": "taster,country,points\nAnna,Germany,90\nBoris,Germany,92\nVera,Germany,94\nGleb,France,95\nDina,France,91\nEgor,Italy,88\nZoya,Spain,89\nIgor,Spain,91\nKirill,Portugal,96",
+        "output": "Portugal 96.00"
+      },
+      {
+        "input": "taster,country,points\nAnna,USA,80\nBoris,USA,82\nVera,USA,84\nGleb,Italy,85\nDina,Italy,87\nEgor,France,88\nZoya,France,90\nIgor,Spain,91",
+        "output": "Spain 91.00"
+      },
+      {
+        "input": "taster,country,points\nAnna,Japan,95\nBoris,Japan,93\nVera,Korea,90\nGleb,Korea,92\nDina,Korea,94\nEgor,China,96\nZoya,India,91\nIgor,India,89",
+        "output": "China 96.00"
+      },
+      {
+        "input": "taster,country,points\nAnna,Brazil,87\nBoris,Brazil,89\nVera,Brazil,91\nGleb,Argentina,90\nDina,Argentina,92\nEgor,Chile,94\nZoya,Chile,93\nIgor,Chile,95\nKirill,Peru,88",
+        "output": "Chile 94.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/pandas",
+    "course": "Pandas",
+    "lesson": "ex3"
+  },
+  {
+    "id": "kl-pandas-05",
+    "block": "kl-pandas",
+    "block_title": "Pandas",
+    "number": 5,
+    "code": "KL-PD-5",
+    "title": "Самый частый регион",
+    "statement": "По мотивам Kaggle Learn: Pandas.\n\nВ столбце `region` часть ячеек пустая. Замените пропуски строкой `Unknown`, посчитайте частоты значений и выведите самое частое значение и его количество через пробел. Самый частый регион единственный.",
+    "input_format": "CSV-таблица с заголовком `id,region`; пустая ячейка region означает пропуск. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Строка из двух частей через пробел: значение region и число его вхождений.",
+    "sample_input": "id,region\n1,Napa\n2,\n3,Sonoma\n4,Napa\n5,\n6,Napa\n7,Sonoma",
+    "sample_output": "Napa 3",
+    "tests": [
+      {
+        "input": "id,region\n1,Napa\n2,\n3,Sonoma\n4,Napa\n5,\n6,Napa\n7,Sonoma",
+        "output": "Napa 3"
+      },
+      {
+        "input": "id,region\n1,Napa\n2,Napa\n3,Napa\n4,Sonoma\n5,\n6,Sonoma\n7,\n8,Napa",
+        "output": "Napa 4"
+      },
+      {
+        "input": "id,region\n1,Bordeaux\n2,Bordeaux\n3,Bordeaux\n4,Bordeaux\n5,Sonoma\n6,",
+        "output": "Bordeaux 4"
+      },
+      {
+        "input": "id,region\n1,Tuscany\n2,Tuscany\n3,Tuscany\n4,Napa\n5,",
+        "output": "Tuscany 3"
+      },
+      {
+        "input": "id,region\n1,Sonoma\n2,Napa\n3,Sonoma\n4,Napa\n5,Sonoma\n6,Napa\n7,Sonoma\n8,Sonoma\n9,",
+        "output": "Sonoma 5"
+      },
+      {
+        "input": "id,region\n1,Bordeaux\n2,Bordeaux\n3,Bordeaux\n4,Napa\n5,Napa\n6,",
+        "output": "Bordeaux 3"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/pandas",
+    "course": "Pandas",
+    "lesson": "ex4"
+  },
+  {
+    "id": "kl-cleaning-01",
+    "block": "kl-cleaning",
+    "block_title": "Data Cleaning",
+    "number": 1,
+    "code": "KL-CL-1",
+    "title": "Доля пропущенных ячеек",
+    "statement": "По мотивам Kaggle Learn: Data Cleaning.\n\nВ таблице часть ячеек пустая; при чтении они становятся пропусками. Посчитайте долю пропусков от всех ячеек таблицы и выведите процент с двумя знаками. Формула: `missing / (rows * columns) * 100`.",
+    "input_format": "CSV-таблица с заголовком; пустая ячейка означает пропуск. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно число с двумя знаками после запятой — процент пропущенных ячеек.",
+    "sample_input": "id,name,city,score\n1,Anna,Moscow,80\n2,,Kazan,75\n3,Vera,,90\n4,Petr,Omsk,\n5,Olga,,85\n6,Igor,Perm,70",
+    "sample_output": "16.67",
+    "tests": [
+      {
+        "input": "id,name,city,score\n1,Anna,Moscow,80\n2,,Kazan,75\n3,Vera,,90\n4,Petr,Omsk,\n5,Olga,,85\n6,Igor,Perm,70",
+        "output": "16.67"
+      },
+      {
+        "input": "id,city,zip\n1,Moscow,101000\n2,,420000\n3,Kazan,\n4,Omsk,644000\n5,,",
+        "output": "26.67"
+      },
+      {
+        "input": "id,name,age,city,score\n1,Anna,23,Moscow,80\n2,Boris,,Kazan,75\n3,Vera,31,,90\n4,Petr,45,Omsk,\n5,Olga,,Ufa,85\n6,Igor,35,Perm,70\n7,Dina,27,,88",
+        "output": "14.29"
+      },
+      {
+        "input": "id,name,city,score\n1,Anna,Moscow,80\n2,Boris,,75\n3,Vera,Samara,\n4,Petr,Omsk,70",
+        "output": "12.50"
+      },
+      {
+        "input": "id,city,zip\n1,Moscow,101000\n2,,420000\n3,Kazan,\n4,Omsk,644000\n5,,\n6,Perm,614000\n7,,450000\n8,Ufa,",
+        "output": "25.00"
+      },
+      {
+        "input": "id,name,age,score\n1,Anna,23,80\n2,Boris,,75\n3,Vera,31,\n4,Petr,45,70\n5,Olga,,\n6,Igor,35,65\n7,Dina,27,",
+        "output": "17.86"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-cleaning",
+    "course": "Data Cleaning",
+    "lesson": "ex1"
+  },
+  {
+    "id": "kl-cleaning-02",
+    "block": "kl-cleaning",
+    "block_title": "Data Cleaning",
+    "number": 2,
+    "code": "KL-CL-2",
+    "title": "Минимакс-масштабирование",
+    "statement": "По мотивам Kaggle Learn: Data Cleaning.\n\nСтолбец `goal` содержит суммы сборов. Выполните минимакс-масштабирование по формуле `(x - min) / (max - min)`. Выведите масштабированные значения в исходном порядке строк через пробел, каждое с двумя знаками после запятой. Минимум и максимум не совпадают.",
+    "input_format": "CSV-таблица с заголовком `campaign,goal`; goal — числа. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Столько чисел, сколько строк, через пробел; каждое с двумя знаками.",
+    "sample_input": "campaign,goal\nAlpha,100\nBeta,150\nGamma,200\nDelta,250\nEpsilon,300",
+    "sample_output": "0.00 0.25 0.50 0.75 1.00",
+    "tests": [
+      {
+        "input": "campaign,goal\nAlpha,100\nBeta,150\nGamma,200\nDelta,250\nEpsilon,300",
+        "output": "0.00 0.25 0.50 0.75 1.00"
+      },
+      {
+        "input": "campaign,goal\nOne,10\nTwo,30\nThree,20\nFour,50",
+        "output": "0.00 0.50 0.25 1.00"
+      },
+      {
+        "input": "campaign,goal\nA,5\nB,15\nC,25\nD,35\nE,45\nF,55",
+        "output": "0.00 0.20 0.40 0.60 0.80 1.00"
+      },
+      {
+        "input": "campaign,goal\nSpring,40\nSummer,20\nAutumn,60\nWinter,80",
+        "output": "0.33 0.00 0.67 1.00"
+      },
+      {
+        "input": "campaign,goal\nSmall,12\nMedium,18\nLarge,24",
+        "output": "0.00 0.50 1.00"
+      },
+      {
+        "input": "campaign,goal\nNorth,7\nSouth,14\nEast,21\nWest,28",
+        "output": "0.00 0.33 0.67 1.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-cleaning",
+    "course": "Data Cleaning",
+    "lesson": "ex2"
+  },
+  {
+    "id": "kl-cleaning-03",
+    "block": "kl-cleaning",
+    "block_title": "Data Cleaning",
+    "number": 3,
+    "code": "KL-CL-3",
+    "title": "День месяца из даты",
+    "statement": "По мотивам Kaggle Learn: Data Cleaning.\n\nВ столбце `date` даты записаны в формате `MM/DD/YYYY`. Преобразуйте их в даты и выведите день месяца для каждой строки в исходном порядке через пробел.",
+    "input_format": "CSV-таблица с заголовком `event,date`; даты в формате MM/DD/YYYY. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Столько целых чисел, сколько строк, через пробел — дни месяца.",
+    "sample_input": "event,date\nQuake A,01/15/2010\nQuake B,02/03/2011\nQuake C,12/31/2012\nQuake D,07/04/2013\nQuake E,11/09/2014",
+    "sample_output": "15 3 31 4 9",
+    "tests": [
+      {
+        "input": "event,date\nQuake A,01/15/2010\nQuake B,02/03/2011\nQuake C,12/31/2012\nQuake D,07/04/2013\nQuake E,11/09/2014",
+        "output": "15 3 31 4 9"
+      },
+      {
+        "input": "event,date\nEvent 1,03/21/1999\nEvent 2,06/30/2001\nEvent 3,09/01/2005\nEvent 4,12/15/2010",
+        "output": "21 30 1 15"
+      },
+      {
+        "input": "event,date\nA,01/01/2000\nB,01/02/2000\nC,01/03/2000\nD,01/04/2000\nE,01/05/2000\nF,01/06/2000",
+        "output": "1 2 3 4 5 6"
+      },
+      {
+        "input": "event,date\nA,04/10/1980\nB,05/20/1985\nC,06/30/1990\nD,07/11/1995\nE,08/22/2000",
+        "output": "10 20 30 11 22"
+      },
+      {
+        "input": "event,date\nA,02/28/2016\nB,02/29/2016\nC,03/01/2017\nD,04/15/2018\nE,05/31/2019\nF,06/10/2020",
+        "output": "28 29 1 15 31 10"
+      },
+      {
+        "input": "event,date\nA,09/09/2009\nB,10/10/2010\nC,11/11/2011\nD,12/12/2012",
+        "output": "9 10 11 12"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-cleaning",
+    "course": "Data Cleaning",
+    "lesson": "ex3"
+  },
+  {
+    "id": "kl-cleaning-04",
+    "block": "kl-cleaning",
+    "block_title": "Data Cleaning",
+    "number": 4,
+    "code": "KL-CL-4",
+    "title": "Единый формат страны",
+    "statement": "По мотивам Kaggle Learn: Data Cleaning.\n\nВ столбце `country` страны записаны в разных вариантах. Удалите пробелы по краям и приведите текст к нижнему регистру. Значения `usa`, `u.s.a.`, `usofa` и `us` считайте одной страной `usa`. Посчитайте, сколько строк после этого относятся к `usa`.",
+    "input_format": "CSV-таблица с заголовком `id,country`; регистр и пробелы могут отличаться. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно целое число — количество строк, где получилось `usa`.",
+    "sample_input": "id,country\n1, USA \n2,usa\n3,U.S.A.\n4,Canada\n5,usofa\n6,usa ",
+    "sample_output": "5",
+    "tests": [
+      {
+        "input": "id,country\n1, USA \n2,usa\n3,U.S.A.\n4,Canada\n5,usofa\n6,usa ",
+        "output": "5"
+      },
+      {
+        "input": "id,country\n1,usa\n2,US\n3,Canada\n4,usofa\n5,Mexico",
+        "output": "3"
+      },
+      {
+        "input": "id,country\n1,U.S.A.\n2,Usa\n3,canada\n4, usa \n5,us\n6,USOFA\n7,Mexico",
+        "output": "5"
+      },
+      {
+        "input": "id,country\n1,usa\n2,canada\n3,mexico\n4,brazil",
+        "output": "1"
+      },
+      {
+        "input": "id,country\n1, USA \n2,Usa\n3,u.s.a.\n4,US\n5,usofa\n6,Canada\n7,canada \n8,Mexico",
+        "output": "5"
+      },
+      {
+        "input": "id,country\n1,usa\n2,u.s.a.\n3,usofa\n4,Canada\n5,USA \n6,Mexico",
+        "output": "4"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-cleaning",
+    "course": "Data Cleaning",
+    "lesson": "ex5"
+  },
+  {
+    "id": "kl-cleaning-05",
+    "block": "kl-cleaning",
+    "block_title": "Data Cleaning",
+    "number": 5,
+    "code": "KL-CL-5",
+    "title": "Удаление неполных строк и столбцов",
+    "statement": "По мотивам Kaggle Learn: Data Cleaning.\n\nУдалите строки, в которых есть хотя бы один пропуск. Отдельно посчитайте, сколько столбцов исходной таблицы содержат хотя бы один пропуск. Выведите два числа: сколько строк осталось после удаления неполных строк и сколько столбцов было бы удалено при удалении всех столбцов с пропусками.",
+    "input_format": "CSV-таблица с заголовком; пустая ячейка означает пропуск. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Два целых числа через пробел: осталось строк, было бы удалено столбцов.",
+    "sample_input": "id,city,zip,note\n1,Moscow,101000,ok\n2,Kazan,,420000\n3,Vera,630000,ok\n4,Petr,,644000\n5,Olga,614000,\n6,Igor,450000,ok\n7,Dina,420000,",
+    "sample_output": "3 2",
+    "tests": [
+      {
+        "input": "id,city,zip,note\n1,Moscow,101000,ok\n2,Kazan,,420000\n3,Vera,630000,ok\n4,Petr,,644000\n5,Olga,614000,\n6,Igor,450000,ok\n7,Dina,420000,",
+        "output": "3 2"
+      },
+      {
+        "input": "id,name,score\n1,Anna,80\n2,,75\n3,Vera,90\n4,Petr,\n5,,85\n6,Igor,",
+        "output": "2 2"
+      },
+      {
+        "input": "id,city,zip,note\n1,Moscow,101000,ok\n2,Kazan,420000,ok\n3,,630000,ok\n4,Omsk,644000,\n5,Perm,614000,ok\n6,Ufa,450000,ok\n7,Tula,,ok\n8,Sochi,354000,",
+        "output": "4 3"
+      },
+      {
+        "input": "id,name,score\n1,Anna,80\n2,Boris,75\n3,,90\n4,Petr,\n5,Olga,85",
+        "output": "3 2"
+      },
+      {
+        "input": "id,city,zip,note,score\n1,Moscow,101000,ok,80\n2,Kazan,,ok,75\n3,Vera,630000,ok,90\n4,Petr,,ok,70\n5,Olga,614000,,85\n6,Igor,450000,ok,65\n7,Dina,420000,ok,88",
+        "output": "4 2"
+      },
+      {
+        "input": "id,city,zip,note\n1,Moscow,101000,ok\n2,Kazan,420000,ok\n3,Vera,630000,ok\n4,Petr,644000,\n5,Olga,614000,ok\n6,Igor,450000,ok\n7,Dina,,ok\n8,Egor,420000,ok\n9,Zoya,354000,",
+        "output": "6 2"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-cleaning",
+    "course": "Data Cleaning",
+    "lesson": "ex1"
+  },
+  {
+    "id": "kl-viz-01",
+    "block": "kl-viz",
+    "block_title": "Data Visualization",
+    "number": 1,
+    "code": "KL-VZ-1",
+    "title": "Суммарная посещаемость",
+    "statement": "По мотивам Kaggle Learn: Data Visualization.\n\nВ таблице ежемесячная посещаемость музеев. Для каждого музея сложите посещаемость за все месяцы и найдите музей с максимальной суммой. Выведите название музея и сумму через пробел. Суммы не совпадают.",
+    "input_format": "CSV-таблица с заголовком `month,museum,visitors`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Строка из двух частей через пробел: музей и суммарная посещаемость.",
+    "sample_input": "month,museum,visitors\nJan,History,120\nFeb,History,150\nMar,History,180\nJan,Science,200\nFeb,Science,190\nMar,Science,210\nJan,Art,90\nFeb,Art,100\nMar,Art,110",
+    "sample_output": "Science 600",
+    "tests": [
+      {
+        "input": "month,museum,visitors\nJan,History,120\nFeb,History,150\nMar,History,180\nJan,Science,200\nFeb,Science,190\nMar,Science,210\nJan,Art,90\nFeb,Art,100\nMar,Art,110",
+        "output": "Science 600"
+      },
+      {
+        "input": "month,museum,visitors\nJan,History,100\nFeb,History,120\nMar,History,140\nJan,Science,90\nFeb,Science,110\nMar,Science,130\nJan,Art,150\nFeb,Art,160\nMar,Art,170",
+        "output": "Art 480"
+      },
+      {
+        "input": "month,museum,visitors\nJan,Space,50\nFeb,Space,60\nMar,Space,70\nJan,History,80\nFeb,History,90\nMar,History,100\nJan,Science,120\nFeb,Science,110\nMar,Science,100",
+        "output": "Science 330"
+      },
+      {
+        "input": "month,museum,visitors\nJan,History,200\nFeb,History,250\nMar,History,300\nJan,Science,220\nFeb,Science,240\nMar,Science,260",
+        "output": "History 750"
+      },
+      {
+        "input": "month,museum,visitors\nJan,Art,300\nFeb,Art,280\nMar,Art,260\nJan,History,250\nFeb,History,270\nMar,History,290\nJan,Science,200\nFeb,Science,210\nMar,Science,220",
+        "output": "Art 840"
+      },
+      {
+        "input": "month,museum,visitors\nJan,Space,400\nFeb,Space,420\nMar,Space,440\nJan,Science,390\nFeb,Science,410\nMar,Science,430",
+        "output": "Space 1260"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-visualization",
+    "course": "Data Visualization",
+    "lesson": "ex2"
+  },
+  {
+    "id": "kl-viz-02",
+    "block": "kl-viz",
+    "block_title": "Data Visualization",
+    "number": 2,
+    "code": "KL-VZ-2",
+    "title": "Средний балл жанра по платформам",
+    "statement": "По мотивам Kaggle Learn: Data Visualization.\n\nВ таблице оценки игр по платформам и жанрам. Оставьте только строки жанра `racing`, сгруппируйте их по `platform` и найдите среднюю оценку. Выведите платформу с максимальным средним и это среднее с двумя знаками. Средние значения не совпадают.",
+    "input_format": "CSV-таблица с заголовком `title,platform,genre,score`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Строка из двух частей через пробел: платформа и средний балл (два знака после запятой).",
+    "sample_input": "title,platform,genre,score\nMario Kart,Wii,racing,8.9\nGran Turismo,PlayStation,racing,9.2\nForza,Xbox,racing,9.0\nZelda,Wii,adventure,9.5\nHalo,Xbox,shooter,9.3\nUncharted,PlayStation,adventure,9.1",
+    "sample_output": "PlayStation 9.20",
+    "tests": [
+      {
+        "input": "title,platform,genre,score\nMario Kart,Wii,racing,8.9\nGran Turismo,PlayStation,racing,9.2\nForza,Xbox,racing,9.0\nZelda,Wii,adventure,9.5\nHalo,Xbox,shooter,9.3\nUncharted,PlayStation,adventure,9.1",
+        "output": "PlayStation 9.20"
+      },
+      {
+        "input": "title,platform,genre,score\nSpeed Run,PC,racing,8.0\nSpeed Run 2,PC,racing,8.4\nTrack Day,Switch,racing,9.0\nTrack Day 2,Switch,racing,9.4\nCity Racer,Xbox,racing,8.8\nAdventure,PC,adventure,9.1\nShooter,Xbox,shooter,8.7",
+        "output": "Switch 9.20"
+      },
+      {
+        "input": "title,platform,genre,score\nKart,Wii,racing,9.3\nGT,PlayStation,racing,8.5\nGT2,PlayStation,racing,9.1\nForza,Xbox,racing,8.9\nForza2,Xbox,racing,9.5\nZelda,Wii,adventure,9.0\nHalo,Xbox,shooter,8.8\nPuzzle,PC,puzzle,8.4",
+        "output": "Wii 9.30"
+      },
+      {
+        "input": "title,platform,genre,score\nA,PC,racing,9.0\nB,Switch,racing,9.6\nC,Switch,adventure,8.0\nD,PC,shooter,8.5\nE,Xbox,puzzle,7.5",
+        "output": "Switch 9.60"
+      },
+      {
+        "input": "title,platform,genre,score\nR1,PlayStation,racing,8.7\nR2,PlayStation,racing,9.3\nR3,Xbox,racing,9.4\nR4,Switch,racing,8.9\nR5,PC,racing,8.1\nA,PC,adventure,9.1\nB,Switch,puzzle,8.7\nC,Xbox,shooter,8.5\nD,PlayStation,sports,8.3",
+        "output": "Xbox 9.40"
+      },
+      {
+        "input": "title,platform,genre,score\nA,Wii,racing,9.8\nB,PlayStation,racing,9.0\nC,Xbox,racing,9.4\nD,PC,adventure,8.8\nE,Switch,puzzle,8.6\nF,Wii,shooter,8.2",
+        "output": "Wii 9.80"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-visualization",
+    "course": "Data Visualization",
+    "lesson": "ex3"
+  },
+  {
+    "id": "kl-viz-03",
+    "block": "kl-viz",
+    "block_title": "Data Visualization",
+    "number": 3,
+    "code": "KL-VZ-3",
+    "title": "Лучшая пара жанр-платформа",
+    "statement": "По мотивам Kaggle Learn: Data Visualization.\n\nВ таблице оценки игр по платформам и жанрам. Для каждой пары `genre` + `platform` найдите среднюю оценку. Выведите жанр, платформу и среднее с двумя знаками через пробел для пары с максимальным средним. Максимум единственный.",
+    "input_format": "CSV-таблица с заголовком `title,platform,genre,score`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Строка из трёх частей через пробел: жанр, платформа и средний балл (два знака после запятой).",
+    "sample_input": "title,platform,genre,score\nRacing 1,Wii,racing,8.9\nRacing 2,Wii,racing,9.3\nRacing 3,Xbox,racing,9.4\nRPG 1,Switch,rpg,9.6\nRPG 2,PC,rpg,9.0\nShooter 1,PC,shooter,9.2\nShooter 2,Xbox,shooter,8.8\nPuzzle 1,Switch,puzzle,8.5\nPuzzle 2,PC,puzzle,8.0",
+    "sample_output": "rpg Switch 9.60",
+    "tests": [
+      {
+        "input": "title,platform,genre,score\nRacing 1,Wii,racing,8.9\nRacing 2,Wii,racing,9.3\nRacing 3,Xbox,racing,9.4\nRPG 1,Switch,rpg,9.6\nRPG 2,PC,rpg,9.0\nShooter 1,PC,shooter,9.2\nShooter 2,Xbox,shooter,8.8\nPuzzle 1,Switch,puzzle,8.5\nPuzzle 2,PC,puzzle,8.0",
+        "output": "rpg Switch 9.60"
+      },
+      {
+        "input": "title,platform,genre,score\nSports 1,PlayStation,sports,8.5\nSports 2,PlayStation,sports,8.9\nSports 3,Xbox,sports,8.9\nRacing 1,PC,racing,9.1\nRacing 2,PC,racing,9.5\nRacing 3,Switch,racing,9.5\nRPG 1,PC,rpg,9.0\nRPG 2,Switch,rpg,8.7\nPuzzle 1,Wii,puzzle,8.2\nPuzzle 2,Xbox,puzzle,8.0",
+        "output": "racing Switch 9.50"
+      },
+      {
+        "input": "title,platform,genre,score\nAdventure 1,PC,adventure,9.0\nAdventure 2,Switch,adventure,9.4\nShooter 1,PlayStation,shooter,8.8\nShooter 2,PlayStation,shooter,9.2\nShooter 3,Xbox,shooter,9.1\nStrategy 1,PC,strategy,9.6\nStrategy 2,PC,strategy,9.0\nStrategy 3,Switch,strategy,8.9\nSports 1,Wii,sports,8.4\nPuzzle 1,PC,puzzle,9.2",
+        "output": "adventure Switch 9.40"
+      },
+      {
+        "input": "title,platform,genre,score\nRacing 1,Xbox,racing,9.8\nRacing 2,Xbox,racing,9.2\nRacing 3,Wii,racing,8.8\nRPG 1,PlayStation,rpg,9.0\nRPG 2,PC,rpg,9.1\nShooter 1,Switch,shooter,8.7\nShooter 2,PC,shooter,8.9\nPuzzle 1,Wii,puzzle,8.5\nPuzzle 2,Xbox,puzzle,8.3",
+        "output": "racing Xbox 9.50"
+      },
+      {
+        "input": "title,platform,genre,score\nAdventure 1,PC,adventure,8.6\nAdventure 2,Xbox,adventure,9.2\nSports 1,Switch,sports,9.5\nSports 2,Switch,sports,9.1\nSports 3,Wii,sports,8.7\nStrategy 1,PlayStation,strategy,9.4\nStrategy 2,PC,strategy,9.0\nPuzzle 1,Xbox,puzzle,8.8\nPuzzle 2,Switch,puzzle,8.4\nShooter 1,PC,shooter,9.1",
+        "output": "strategy PlayStation 9.40"
+      },
+      {
+        "input": "title,platform,genre,score\nRPG 1,PC,rpg,9.7\nRPG 2,PC,rpg,9.3\nRPG 3,Xbox,rpg,9.2\nRacing 1,Switch,racing,9.0\nRacing 2,PlayStation,racing,9.3\nShooter 1,Wii,shooter,8.8\nShooter 2,Xbox,shooter,8.9\nPuzzle 1,PC,puzzle,9.1\nPuzzle 2,Switch,puzzle,8.6\nSports 1,PlayStation,sports,8.5\nSports 2,Xbox,sports,8.7",
+        "output": "rpg PC 9.50"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-visualization",
+    "course": "Data Visualization",
+    "lesson": "ex3"
+  },
+  {
+    "id": "kl-viz-04",
+    "block": "kl-viz",
+    "block_title": "Data Visualization",
+    "number": 4,
+    "code": "KL-VZ-4",
+    "title": "Корреляция сахара и популярности",
+    "statement": "По мотивам Kaggle Learn: Data Visualization.\n\nВ таблице есть доля сахара (`sugar`) и популярность (`win`). Найдите коэффициент корреляции Пирсона между этими столбцами и выведите его с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `name,sugar,win`; значения числовые. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно число с двумя знаками после запятой — корреляция Пирсона.",
+    "sample_input": "name,sugar,win\nA,0.20,48\nB,0.35,55\nC,0.50,59\nD,0.65,72\nE,0.80,78",
+    "sample_output": "0.99",
+    "tests": [
+      {
+        "input": "name,sugar,win\nA,0.20,48\nB,0.35,55\nC,0.50,59\nD,0.65,72\nE,0.80,78",
+        "output": "0.99"
+      },
+      {
+        "input": "name,sugar,win\nA,0.10,80\nB,0.30,73\nC,0.50,69\nD,0.70,60\nE,0.90,56",
+        "output": "-0.99"
+      },
+      {
+        "input": "name,sugar,win\nA,0.1,50\nB,0.2,55\nC,0.3,53\nD,0.4,62\nE,0.5,60\nF,0.6,68",
+        "output": "0.92"
+      },
+      {
+        "input": "name,sugar,win\nA,0.1,70\nB,0.2,66\nC,0.3,68\nD,0.4,63\nE,0.5,65\nF,0.6,60",
+        "output": "-0.87"
+      },
+      {
+        "input": "name,sugar,win\nA,0.15,40\nB,0.25,48\nC,0.35,44\nD,0.45,56\nE,0.55,52\nF,0.65,64\nG,0.75,60",
+        "output": "0.89"
+      },
+      {
+        "input": "name,sugar,win\nA,0.2,75\nB,0.4,70\nC,0.6,72\nD,0.8,64\nE,0.9,60",
+        "output": "-0.91"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-visualization",
+    "course": "Data Visualization",
+    "lesson": "ex4"
+  },
+  {
+    "id": "kl-viz-05",
+    "block": "kl-viz",
+    "block_title": "Data Visualization",
+    "number": 5,
+    "code": "KL-VZ-5",
+    "title": "Разница средних площадей",
+    "statement": "По мотивам Kaggle Learn: Data Visualization.\n\nВ таблице опухоли отмечены как `B` (доброкачественная) или `M` (злокачественная), а в столбце `area` записана средняя площадь. Найдите среднее `area` отдельно для `M` и для `B`. Выведите `mean_M - mean_B` с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `diagnosis,area`; diagnosis равен B или M. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно число с двумя знаками после запятой — разница средних.",
+    "sample_input": "diagnosis,area\nB,120\nB,140\nB,160\nM,210\nM,230\nM,250",
+    "sample_output": "90.00",
+    "tests": [
+      {
+        "input": "diagnosis,area\nB,120\nB,140\nB,160\nM,210\nM,230\nM,250",
+        "output": "90.00"
+      },
+      {
+        "input": "diagnosis,area\nB,100\nB,110\nB,120\nB,130\nM,180\nM,190\nM,200\nM,210",
+        "output": "80.00"
+      },
+      {
+        "input": "diagnosis,area\nB,90\nB,100\nB,110\nM,140\nM,150\nM,160",
+        "output": "50.00"
+      },
+      {
+        "input": "diagnosis,area\nB,80\nB,85\nB,90\nB,95\nB,100\nM,120\nM,125\nM,130\nM,135\nM,140",
+        "output": "40.00"
+      },
+      {
+        "input": "diagnosis,area\nB,200\nB,220\nB,240\nM,260\nM,280\nM,300\nM,320\nM,340",
+        "output": "80.00"
+      },
+      {
+        "input": "diagnosis,area\nB,50\nB,60\nB,70\nM,75\nM,85\nM,95",
+        "output": "25.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/data-visualization",
+    "course": "Data Visualization",
+    "lesson": "ex5"
+  },
+  {
+    "id": "kl-ml-01",
+    "block": "kl-ml",
+    "block_title": "Intro to Machine Learning",
+    "number": 1,
+    "code": "KL-ML-1",
+    "title": "Обзор таблицы",
+    "statement": "По мотивам Kaggle Learn: Intro to Machine Learning.\n\nВ таблице объявления о продаже домов. Выведите количество строк и среднюю цену `price` с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `id,area,year,price`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Два числа через пробел: количество строк и средняя цена (два знака после запятой).",
+    "sample_input": "id,area,year,price\n1,1200,1990,200000\n2,1500,1995,240000\n3,1800,2000,280000\n4,2100,2005,320000\n5,2400,2010,360000\n6,2700,2015,400000",
+    "sample_output": "6 300000.00",
+    "tests": [
+      {
+        "input": "id,area,year,price\n1,1200,1990,200000\n2,1500,1995,240000\n3,1800,2000,280000\n4,2100,2005,320000\n5,2400,2010,360000\n6,2700,2015,400000",
+        "output": "6 300000.00"
+      },
+      {
+        "input": "id,area,year,price\n1,800,1980,150000\n2,900,1985,170000\n3,1000,1990,190000\n4,1100,1995,210000\n5,1200,2000,230000",
+        "output": "5 190000.00"
+      },
+      {
+        "input": "id,area,year,price\n1,1000,1980,120000\n2,1100,1985,140000\n3,1200,1990,160000\n4,1300,1995,180000\n5,1400,2000,200000\n6,1500,2005,220000\n7,1600,2010,240000",
+        "output": "7 180000.00"
+      },
+      {
+        "input": "id,area,year,price\n1,900,1985,90000\n2,1000,1990,110000\n3,1100,1995,130000\n4,1200,2000,150000",
+        "output": "4 120000.00"
+      },
+      {
+        "input": "id,area,year,price\n1,700,1980,100000\n2,800,1985,120000\n3,900,1990,140000\n4,1000,1995,160000\n5,1100,2000,180000\n6,1200,2005,200000\n7,1300,2010,220000\n8,1400,2015,240000",
+        "output": "8 170000.00"
+      },
+      {
+        "input": "id,area,year,price\n1,600,1990,75000\n2,800,2000,100000\n3,1000,2010,125000",
+        "output": "3 100000.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+    "course": "Intro to Machine Learning",
+    "lesson": "ex2"
+  },
+  {
+    "id": "kl-ml-02",
+    "block": "kl-ml",
+    "block_title": "Intro to Machine Learning",
+    "number": 2,
+    "code": "KL-ML-2",
+    "title": "Прогноз средним значением",
+    "statement": "По мотивам Kaggle Learn: Intro to Machine Learning.\n\nВ таблице только цены. Постройте простейший прогноз: для каждой строки предсказывайте среднее значение `price` по всей таблице. Посчитайте среднюю абсолютную ошибку (MAE) и выведите её с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `id,price`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно число с двумя знаками после запятой — MAE прогноза.",
+    "sample_input": "id,price\n1,100\n2,200\n3,300\n4,400\n5,500",
+    "sample_output": "120.00",
+    "tests": [
+      {
+        "input": "id,price\n1,100\n2,200\n3,300\n4,400\n5,500",
+        "output": "120.00"
+      },
+      {
+        "input": "id,price\n1,50\n2,70\n3,90\n4,110",
+        "output": "20.00"
+      },
+      {
+        "input": "id,price\n1,10\n2,20\n3,20\n4,20\n5,70",
+        "output": "16.80"
+      },
+      {
+        "input": "id,price\n1,5\n2,15\n3,25\n4,35\n5,45\n6,55",
+        "output": "15.00"
+      },
+      {
+        "input": "id,price\n1,100\n2,120\n3,140\n4,160\n5,180\n6,200\n7,220",
+        "output": "34.29"
+      },
+      {
+        "input": "id,price\n1,7\n2,14\n3,21\n4,28",
+        "output": "7.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+    "course": "Intro to Machine Learning",
+    "lesson": "ex3"
+  },
+  {
+    "id": "kl-ml-03",
+    "block": "kl-ml",
+    "block_title": "Intro to Machine Learning",
+    "number": 3,
+    "code": "KL-ML-3",
+    "title": "Ошибка на отложенной выборке",
+    "statement": "По мотивам Kaggle Learn: Intro to Machine Learning.\n\nВ таблице цены. Разделите строки по порядку: первые `int(0.7 * n)` строк — обучающая часть (округление вниз), остальные — проверочная. Прогноз для каждой проверочной строки — среднее `price` по обучающей части. Посчитайте RMSE на проверочной части: корень из среднего квадрата ошибки. Выведите RMSE с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `id,price`; порядок строк фиксирован. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно число с двумя знаками после запятой — RMSE на проверочной части.",
+    "sample_input": "id,price\n1,100\n2,120\n3,140\n4,160\n5,180\n6,200\n7,220\n8,240\n9,260\n10,280",
+    "sample_output": "101.32",
+    "tests": [
+      {
+        "input": "id,price\n1,100\n2,120\n3,140\n4,160\n5,180\n6,200\n7,220\n8,240\n9,260\n10,280",
+        "output": "101.32"
+      },
+      {
+        "input": "id,price\n1,100\n2,110\n3,120\n4,130\n5,140\n6,150\n7,160\n8,170\n9,180\n10,190\n11,200\n12,210",
+        "output": "61.03"
+      },
+      {
+        "input": "id,price\n1,80\n2,90\n3,100\n4,110\n5,120\n6,130\n7,140\n8,150",
+        "output": "40.82"
+      },
+      {
+        "input": "id,price\n1,50\n2,60\n3,70\n4,80\n5,90\n6,100\n7,110\n8,120\n9,130",
+        "output": "45.73"
+      },
+      {
+        "input": "id,price\n1,200\n2,220\n3,240\n4,260\n5,280\n6,300\n7,320",
+        "output": "71.88"
+      },
+      {
+        "input": "id,price\n1,10\n2,20\n3,30\n4,40\n5,50\n6,60\n7,70\n8,80\n9,90\n10,100\n11,110",
+        "output": "56.12"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+    "course": "Intro to Machine Learning",
+    "lesson": "ex4"
+  },
+  {
+    "id": "kl-ml-04",
+    "block": "kl-ml",
+    "block_title": "Intro to Machine Learning",
+    "number": 4,
+    "code": "KL-ML-4",
+    "title": "Точность мажоритарного класса",
+    "statement": "По мотивам Kaggle Learn: Intro to Machine Learning.\n\nВ таблице сигналы и бинарные метки `label` (0 или 1). Постройте мажоритарный классификатор: он всегда предсказывает метку, которая чаще встречается в таблице. Посчитайте долю правильных ответов (accuracy) и выведите её с двумя знаками, от 0 до 1.",
+    "input_format": "CSV-таблица с заголовком `id,signal,label`; label равен 0 или 1. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно число от 0 до 1 с двумя знаками после запятой — accuracy.",
+    "sample_input": "id,signal,label\n1,0.12,1\n2,0.08,0\n3,0.15,1\n4,0.11,1\n5,0.05,0\n6,0.13,1\n7,0.07,0\n8,0.14,1\n9,0.06,0\n10,0.16,1",
+    "sample_output": "0.60",
+    "tests": [
+      {
+        "input": "id,signal,label\n1,0.12,1\n2,0.08,0\n3,0.15,1\n4,0.11,1\n5,0.05,0\n6,0.13,1\n7,0.07,0\n8,0.14,1\n9,0.06,0\n10,0.16,1",
+        "output": "0.60"
+      },
+      {
+        "input": "id,signal,label\n1,0.10,0\n2,0.20,0\n3,0.30,1\n4,0.40,0\n5,0.50,1",
+        "output": "0.60"
+      },
+      {
+        "input": "id,signal,label\n1,0.11,1\n2,0.12,1\n3,0.13,1\n4,0.14,1\n5,0.15,0\n6,0.16,0\n7,0.17,0\n8,0.18,1\n9,0.19,0",
+        "output": "0.56"
+      },
+      {
+        "input": "id,signal,label\n1,0.10,0\n2,0.20,0\n3,0.30,1\n4,0.40,0\n5,0.50,1\n6,0.60,0\n7,0.70,0\n8,0.80,0",
+        "output": "0.75"
+      },
+      {
+        "input": "id,signal,label\n1,0.11,1\n2,0.12,0\n3,0.13,1\n4,0.14,1\n5,0.15,1\n6,0.16,0\n7,0.17,1\n8,0.18,1\n9,0.19,0\n10,0.20,1",
+        "output": "0.70"
+      },
+      {
+        "input": "id,signal,label\n1,0.10,0\n2,0.20,1\n3,0.30,0\n4,0.40,1\n5,0.50,0\n6,0.60,0",
+        "output": "0.67"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+    "course": "Intro to Machine Learning",
+    "lesson": "ex5"
+  },
+  {
+    "id": "kl-ml-05",
+    "block": "kl-ml",
+    "block_title": "Intro to Machine Learning",
+    "number": 5,
+    "code": "KL-ML-5",
+    "title": "Средняя цена по району",
+    "statement": "По мотивам Kaggle Learn: Intro to Machine Learning.\n\nВ таблице дома, их районы и цены. Для каждого дома прогноз — средняя цена домов в его районе (по всей таблице). Посчитайте MAE такого прогноза и выведите её с двумя знаками после запятой.",
+    "input_format": "CSV-таблица с заголовком `id,neighborhood,price`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно число с двумя знаками после запятой — MAE прогноза по районам.",
+    "sample_input": "id,neighborhood,price\n1,North,100\n2,North,120\n3,South,200\n4,South,220\n5,East,300\n6,East,320",
+    "sample_output": "10.00",
+    "tests": [
+      {
+        "input": "id,neighborhood,price\n1,North,100\n2,North,120\n3,South,200\n4,South,220\n5,East,300\n6,East,320",
+        "output": "10.00"
+      },
+      {
+        "input": "id,neighborhood,price\n1,North,150\n2,North,170\n3,North,190\n4,South,220\n5,South,240\n6,East,300\n7,East,320\n8,East,340",
+        "output": "12.50"
+      },
+      {
+        "input": "id,neighborhood,price\n1,West,90\n2,West,110\n3,Central,150\n4,Central,170\n5,East,210\n6,East,230",
+        "output": "10.00"
+      },
+      {
+        "input": "id,neighborhood,price\n1,North,100\n2,North,130\n3,North,160\n4,South,200\n5,South,230\n6,South,260\n7,East,300\n8,East,330\n9,East,360",
+        "output": "20.00"
+      },
+      {
+        "input": "id,neighborhood,price\n1,A,50\n2,A,70\n3,B,100\n4,B,120\n5,B,140\n6,C,180\n7,C,200\n8,C,220",
+        "output": "12.50"
+      },
+      {
+        "input": "id,neighborhood,price\n1,North,400\n2,North,420\n3,North,440\n4,North,460\n5,South,500\n6,South,520\n7,South,540\n8,East,600\n9,East,620\n10,East,640",
+        "output": "16.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+    "course": "Intro to Machine Learning",
+    "lesson": "ex6"
+  },
+  {
+    "id": "kl-ml-intermediate-01",
+    "block": "kl-ml-intermediate",
+    "block_title": "Intermediate Machine Learning",
+    "number": 1,
+    "code": "KL-MLI-1",
+    "title": "Пропуски по строкам и столбцам",
+    "statement": "По мотивам Kaggle Learn: Intermediate Machine Learning.\n\nВ таблице есть пропуски. Посчитайте, сколько столбцов содержат хотя бы один пропуск и сколько строк содержат хотя бы один пропуск. Выведите сначала число столбцов, затем число строк через пробел.",
+    "input_format": "CSV-таблица с заголовком `id,area,year,price`; пустая ячейка означает пропуск. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Два целых числа через пробел: столбцов с пропусками и строк с пропусками.",
+    "sample_input": "id,area,year,price\n1,1200,1990,200000\n2,,1995,240000\n3,1800,2000,280000\n4,2100,,320000\n5,,2010,360000\n6,2400,2015,",
+    "sample_output": "3 4",
+    "tests": [
+      {
+        "input": "id,area,year,price\n1,1200,1990,200000\n2,,1995,240000\n3,1800,2000,280000\n4,2100,,320000\n5,,2010,360000\n6,2400,2015,",
+        "output": "3 4"
+      },
+      {
+        "input": "id,area,year,price\n1,1000,1980,150000\n2,1100,1985,160000\n3,,1990,170000\n4,1300,,180000\n5,1400,2000,190000\n6,,2005,200000\n7,1600,2010,\n8,1700,2015,210000",
+        "output": "3 4"
+      },
+      {
+        "input": "id,area,year,price\n1,,1990,100000\n2,1200,1995,120000\n3,1300,,140000\n4,1400,2005,160000\n5,1500,2010,180000",
+        "output": "2 2"
+      },
+      {
+        "input": "id,area,year,price\n1,900,1980,90000\n2,1000,1985,100000\n3,1100,1990,110000\n4,1200,1995,120000\n5,1300,2000,130000\n6,1400,2005,140000\n7,1500,2010,150000",
+        "output": "0 0"
+      },
+      {
+        "input": "id,area,year,price\n1,700,,80000\n2,800,1990,90000\n3,,1995,100000\n4,1000,2000,110000\n5,1100,,120000\n6,1200,2010,",
+        "output": "3 4"
+      },
+      {
+        "input": "id,area,year,price\n1,1300,1980,130000\n2,1400,1985,140000\n3,1500,1990,150000\n4,1600,1995,160000\n5,1700,2000,170000\n6,1800,2005,180000\n7,1900,2010,190000\n8,,2015,200000",
+        "output": "1 1"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intermediate-machine-learning",
+    "course": "Intermediate Machine Learning",
+    "lesson": "ex2"
+  },
+  {
+    "id": "kl-ml-intermediate-02",
+    "block": "kl-ml-intermediate",
+    "block_title": "Intermediate Machine Learning",
+    "number": 2,
+    "code": "KL-MLI-2",
+    "title": "Заполнение средним",
+    "statement": "По мотивам Kaggle Learn: Intermediate Machine Learning.\n\nВ столбце `area` есть пропуски. Посчитайте их количество. Заполните пропуски средним значением `area`, вычисленным по непустым ячейкам. Выведите количество пропусков и это среднее с двумя знаками через пробел.",
+    "input_format": "CSV-таблица с заголовком `id,area,price`; пустая area означает пропуск. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Два числа через пробел: количество пропусков и среднее area (два знака после запятой).",
+    "sample_input": "id,area,price\n1,100,200000\n2,120,220000\n3,,240000\n4,140,260000\n5,160,280000\n6,,300000",
+    "sample_output": "2 130.00",
+    "tests": [
+      {
+        "input": "id,area,price\n1,100,200000\n2,120,220000\n3,,240000\n4,140,260000\n5,160,280000\n6,,300000",
+        "output": "2 130.00"
+      },
+      {
+        "input": "id,area,price\n1,80,150000\n2,,160000\n3,100,170000\n4,120,180000\n5,,190000",
+        "output": "2 100.00"
+      },
+      {
+        "input": "id,area,price\n1,50,100000\n2,60,110000\n3,70,120000\n4,,130000\n5,90,140000\n6,100,150000\n7,,160000",
+        "output": "2 74.00"
+      },
+      {
+        "input": "id,area,price\n1,200,300000\n2,220,320000\n3,240,340000\n4,260,360000",
+        "output": "0 230.00"
+      },
+      {
+        "input": "id,area,price\n1,30,90000\n2,,100000\n3,50,110000\n4,60,120000\n5,,130000\n6,80,140000\n7,90,150000\n8,,160000",
+        "output": "3 62.00"
+      },
+      {
+        "input": "id,area,price\n1,150,250000\n2,170,270000\n3,190,290000\n4,,310000\n5,230,330000\n6,250,350000",
+        "output": "1 198.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intermediate-machine-learning",
+    "course": "Intermediate Machine Learning",
+    "lesson": "ex2"
+  },
+  {
+    "id": "kl-ml-intermediate-03",
+    "block": "kl-ml-intermediate",
+    "block_title": "Intermediate Machine Learning",
+    "number": 3,
+    "code": "KL-MLI-3",
+    "title": "Порядковое кодирование",
+    "statement": "По мотивам Kaggle Learn: Intermediate Machine Learning.\n\nВ столбце `city` категории. Отсортируйте уникальные названия по алфавиту и присвойте им номера с 0 по порядку. Замените каждое название его номером и выведите номера для всех строк в исходном порядке через пробел.",
+    "input_format": "CSV-таблица с заголовком `id,city,price`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Столько целых чисел, сколько строк, через пробел — коды городов.",
+    "sample_input": "id,city,price\n1,Moscow,200000\n2,Kazan,150000\n3,Moscow,220000\n4,Omsk,180000",
+    "sample_output": "1 0 1 2",
+    "tests": [
+      {
+        "input": "id,city,price\n1,Moscow,200000\n2,Kazan,150000\n3,Moscow,220000\n4,Omsk,180000",
+        "output": "1 0 1 2"
+      },
+      {
+        "input": "id,city,price\n1,Samara,180000\n2,Kazan,160000\n3,Samara,190000\n4,Ufa,170000\n5,Kazan,155000\n6,Omsk,165000",
+        "output": "2 0 2 3 0 1"
+      },
+      {
+        "input": "id,city,price\n1,Tula,140000\n2,Moscow,210000\n3,Tula,145000\n4,Orel,130000\n5,Moscow,215000",
+        "output": "2 0 2 1 0"
+      },
+      {
+        "input": "id,city,price\n1,Perm,170000\n2,Kazan,160000\n3,Perm,175000\n4,Ufa,180000\n5,Orel,150000\n6,Kazan,165000\n7,Ufa,185000",
+        "output": "2 0 2 3 1 0 3"
+      },
+      {
+        "input": "id,city,price\n1,Sochi,250000\n2,Sochi,255000\n3,Moscow,230000",
+        "output": "1 1 0"
+      },
+      {
+        "input": "id,city,price\n1,Omsk,160000\n2,Tula,150000\n3,Omsk,165000\n4,Kazan,155000\n5,Ufa,175000\n6,Tula,152000\n7,Kazan,158000\n8,Ufa,180000",
+        "output": "1 2 1 0 3 2 0 3"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intermediate-machine-learning",
+    "course": "Intermediate Machine Learning",
+    "lesson": "ex3"
+  },
+  {
+    "id": "kl-ml-intermediate-04",
+    "block": "kl-ml-intermediate",
+    "block_title": "Intermediate Machine Learning",
+    "number": 4,
+    "code": "KL-MLI-4",
+    "title": "Среднее по фолдам",
+    "statement": "По мотивам Kaggle Learn: Intermediate Machine Learning.\n\nВ таблице результаты кросс-валидации: номер фолда и MAE на нём. Найдите среднее MAE по всем фолдам и номер фолда с минимальным MAE. Выведите среднее с двумя знаками, затем номер фолда, через пробел.",
+    "input_format": "CSV-таблица с заголовком `fold,mae`. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Два числа через пробел: среднее MAE (два знака) и номер лучшего фолда.",
+    "sample_input": "fold,mae\n1,120\n2,110\n3,100",
+    "sample_output": "110.00 3",
+    "tests": [
+      {
+        "input": "fold,mae\n1,120\n2,110\n3,100",
+        "output": "110.00 3"
+      },
+      {
+        "input": "fold,mae\n1,90\n2,95\n3,85\n4,100\n5,92",
+        "output": "92.40 3"
+      },
+      {
+        "input": "fold,mae\n1,80\n2,70\n3,75\n4,65",
+        "output": "72.50 4"
+      },
+      {
+        "input": "fold,mae\n1,200\n2,210\n3,190",
+        "output": "200.00 3"
+      },
+      {
+        "input": "fold,mae\n1,150\n2,145\n3,160\n4,140\n5,155",
+        "output": "150.00 4"
+      },
+      {
+        "input": "fold,mae\n1,100\n2,120\n3,110\n4,90",
+        "output": "105.00 4"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intermediate-machine-learning",
+    "course": "Intermediate Machine Learning",
+    "lesson": "ex5"
+  },
+  {
+    "id": "kl-ml-intermediate-05",
+    "block": "kl-ml-intermediate",
+    "block_title": "Intermediate Machine Learning",
+    "number": 5,
+    "code": "KL-MLI-5",
+    "title": "Признак с сильной корреляцией",
+    "statement": "По мотивам Kaggle Learn: Intermediate Machine Learning.\n\nВ таблице цена дома и несколько признаков. Для каждого признака, кроме `id` и `price`, посчитайте коэффициент корреляции Пирсона с `price`. Найдите признак с наибольшим модулем корреляции и выведите его имя. Такой признак может быть источником утечки данных.",
+    "input_format": "CSV-таблица с заголовком из столбцов `id`, `area`, `age`, одного ценового признака и `price`; имя ценового признака указано в заголовке. `dataset` — файловый объект; читайте таблицу через `pd.read_csv(dataset)`.",
+    "output_format": "Одно имя столбца — признак с максимальным модулем корреляции с price.",
+    "sample_input": "id,area,age,neighborhood_price,price\n1,1200,30,80,240\n2,1300,25,90,268\n3,1100,40,100,302\n4,1500,20,110,330\n5,1400,35,120,362\n6,1600,15,130,390",
+    "sample_output": "neighborhood_price",
+    "tests": [
+      {
+        "input": "id,area,age,neighborhood_price,price\n1,1200,30,80,240\n2,1300,25,90,268\n3,1100,40,100,302\n4,1500,20,110,330\n5,1400,35,120,362\n6,1600,15,130,390",
+        "output": "neighborhood_price"
+      },
+      {
+        "input": "id,area,age,local_price_index,price\n1,900,50,60,180\n2,1000,45,70,212\n3,1200,35,80,238\n4,1100,40,90,272\n5,1400,25,100,300\n6,1300,30,110,332\n7,1500,20,120,360",
+        "output": "local_price_index"
+      },
+      {
+        "input": "id,area,age,district_price,price\n1,800,60,50,150\n2,950,55,60,182\n3,1050,45,70,208\n4,1250,40,80,242\n5,1150,50,90,270\n6,1350,30,100,300\n7,1450,25,110,332",
+        "output": "district_price"
+      },
+      {
+        "input": "id,area,age,zip_median_price,price\n1,2000,10,150,450\n2,1800,15,140,422\n3,2200,5,160,480\n4,1900,12,155,465\n5,2100,8,145,435\n6,2300,3,165,495",
+        "output": "zip_median_price"
+      },
+      {
+        "input": "id,area,age,block_price,price\n1,600,40,40,120\n2,700,35,50,158\n3,650,45,60,182\n4,800,25,70,208\n5,750,30,80,242\n6,900,20,90,270\n7,850,22,100,300",
+        "output": "block_price"
+      },
+      {
+        "input": "id,area,age,area_price_index,price\n1,1000,20,100,300\n2,1100,18,110,332\n3,900,25,120,362\n4,1300,15,130,390\n5,1200,22,140,422\n6,1400,10,150,450\n7,1500,8,160,480\n8,1350,12,170,510",
+        "output": "area_price_index"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intermediate-machine-learning",
+    "course": "Intermediate Machine Learning",
+    "lesson": "ex7"
+  }
+]

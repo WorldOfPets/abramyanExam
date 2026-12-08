@@ -13,10 +13,14 @@ from __future__ import annotations
 
 import ast
 import builtins
+import contextlib
 import importlib
 import io
+import json
+import re
 import sys
 import traceback
+from pathlib import Path
 
 # Student code may use these libraries. pandas/numpy are intentionally allowed
 # for the Kaggle-style exam; this namespace is a resource sandbox, not a
@@ -32,6 +36,13 @@ ALLOWED_IMPORTS = {
     "bisect",
     "operator",
     "pandas",
+    "sqlite3",
+    "csv",
+    "datetime",
+    "decimal",
+    "json",
+    "textwrap",
+    "unicodedata",
 }
 BLOCKED_PANDAS = {
     "ExcelFile",
@@ -180,7 +191,7 @@ class LimitedWriter(io.TextIOBase):
         return False
 
 
-def check_ast(tree: ast.AST) -> None:
+def check_ast(tree: ast.AST, *, notebook: bool = False) -> None:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -190,10 +201,18 @@ def check_ast(tree: ast.AST) -> None:
             if node.module not in ALLOWED_IMPORTS:
                 raise PermissionError(f"import from {node.module} is not allowed")
         elif isinstance(node, ast.Name):
+            if node.id == "____":
+                continue
             if (node.id.startswith("__") and node.id != "__name__") or node.id in FORBIDDEN_NAMES:
                 raise PermissionError(f"name {node.id} is not allowed")
-        elif isinstance(node, ast.Attribute) and node.attr.startswith("__"):
-            raise PermissionError("dunder attributes are not allowed")
+        elif isinstance(node, ast.Attribute):
+            attr = node.attr
+            if attr.startswith("__"):
+                raise PermissionError("dunder attributes are not allowed")
+            if attr.startswith("to_") or attr in {"save", "savefig", "write", "writelines"}:
+                raise PermissionError(f"attribute {attr} is not allowed")
+            if notebook and (attr == "read_csv" or attr.startswith("read_")):
+                raise PermissionError(f"attribute {attr} is not allowed")
 
 
 def apply_limits() -> None:
@@ -277,9 +296,153 @@ def build_globals(data: str) -> dict[str, object]:
     return {"__builtins__": safe, "__name__": "__main__"}
 
 
+def _add_learntools_path() -> None:
+    if getattr(sys, "_MEIPASS", None):
+        sys.path.insert(0, str(Path(sys._MEIPASS)))
+        return
+    vendor = Path(__file__).resolve().parent / "content" / "kaggle_learn"
+    if vendor.exists():
+        sys.path.insert(0, str(vendor))
+
+
+_PLACEHOLDER_RE = re.compile(
+    r"<learntools\.core\.constants\.PlaceholderValue object at 0x[0-9a-fA-F]+>"
+)
+
+
+def _clean_message(text: str) -> str:
+    """Hide internal object reprs and memory addresses from the student."""
+    text = _PLACEHOLDER_RE.sub("____", text)
+    text = re.sub(r" at 0x[0-9a-fA-F]+", "", text)
+    return text[:2000]
+
+
+def _notebook_import(
+    name: str,
+    globals_: dict[str, object] | None = None,
+    locals_: dict[str, object] | None = None,
+    fromlist: tuple[str, ...] = (),
+    level: int = 0,
+) -> object:
+    """Notebook tasks only need small stdlib modules.
+
+    pandas/sqlite3 stay available to the trusted setup code and hidden check,
+    but not to the student, so a submission cannot read files from disk.
+    """
+    del globals_, locals_, fromlist
+    if level:
+        raise PermissionError("relative imports are not allowed")
+    root = name.split(".", 1)[0]
+    if root not in ALLOWED_IMPORTS or root in {"pandas", "sqlite3"}:
+        raise PermissionError(f"import {name} is not allowed")
+    return importlib.import_module(name)
+
+
+def run_notebook(task_path: Path) -> int:
+    """Run one Kaggle Learn exercise check and print a JSON outcome."""
+    _add_learntools_path()
+    payload = json.loads(task_path.read_text(encoding="utf-8"))
+    student = str(payload.get("student", ""))
+    setup = str(payload.get("setup", ""))
+    check = str(payload.get("check", ""))
+    qname = str(payload.get("qname", "q1"))
+    try:
+        tree = ast.parse(student, filename="solution.py")
+        check_ast(tree, notebook=True)
+        compile(tree, "solution.py", "exec")
+    except (SyntaxError, PermissionError) as exc:
+        print(
+            json.dumps(
+                {
+                    "passed": False,
+                    "message": f"{type(exc).__name__}: {exc}",
+                    "stdout": "",
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    try:
+        from learntools.core import problem_view, tracking
+    except Exception as exc:  # noqa: BLE001
+        print(
+            json.dumps(
+                {
+                    "passed": False,
+                    "message": f"learntools unavailable: {type(exc).__name__}: {exc}",
+                    "stdout": "",
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    messages: list[str] = []
+    problem_view.display = lambda value: messages.append(str(value))
+    namespace: dict[str, object] = {"__name__": "__main__"}
+    output = io.StringIO()
+    limited = LimitedWriter(output, MAX_OUTPUT)
+    safe_builtins = dict(SAFE_BUILTINS)
+    safe_builtins["__import__"] = _notebook_import
+    safe_builtins["input"] = lambda prompt="": ""
+    apply_limits()
+    try:
+        with contextlib.redirect_stdout(limited):
+            exec(setup, namespace)  # noqa: S102 - trusted exercise setup
+            for name in (
+                "pd",
+                "pandas",
+                "np",
+                "numpy",
+                "builtins",
+                "os",
+                "sys",
+                "open",
+                "eval",
+                "exec",
+            ):
+                namespace.pop(name, None)
+            namespace["__builtins__"] = safe_builtins
+            exec(compile(tree, "solution.py", "exec"), namespace)  # noqa: S102
+            exec(check, namespace)  # noqa: S102 - trusted hidden check
+        question = namespace.get(qname)
+        passed = bool(
+            question is not None
+            and getattr(question, "_last_outcome", None)
+            == tracking.OutcomeType.PASS
+        )
+        result = {
+            "passed": passed,
+            "message": _clean_message(messages[-1]) if messages else "",
+            "stdout": output.getvalue()[-4000:],
+        }
+    except BaseException as exc:  # noqa: BLE001
+        result = {
+            "passed": False,
+            "message": _clean_message(f"{type(exc).__name__}: {exc}"),
+            "stdout": output.getvalue()[-4000:],
+        }
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+def _force_utf8() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
+
 def main() -> int:
+    _force_utf8()
+    if len(sys.argv) == 3 and sys.argv[1] == "--notebook":
+        return run_notebook(Path(sys.argv[2]))
     if len(sys.argv) != 3:
-        print("usage: exam-runner solution.py input.txt", file=sys.stderr)
+        print(
+            "usage: exam-runner solution.py input.txt | --notebook task.json",
+            file=sys.stderr,
+        )
         return 64
     code_path, input_path = sys.argv[1], sys.argv[2]
     try:

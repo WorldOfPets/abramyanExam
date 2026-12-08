@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -38,25 +39,14 @@ def codewars_builder():
     return _load(CONTENT / "build_codewars_pack.py", "codewars_builder")
 
 
-@pytest.fixture(scope="module")
-def kaggle_builder():
-    module = _load(CONTENT / "build_kaggle_pack.py", "kaggle_builder")
-    module.build_python()
-    module.build_pandas()
-    module.build_cleaning()
-    module.build_grouping()
-    module.build_ml()
-    return module
-
-
 def test_catalogue_has_expected_counts() -> None:
-    expected = {"abramyan": 100, "codewars": 20, "kaggle": 20}
+    expected = {"abramyan": 100, "codewars": 20, "kaggle": 113}
     assert {exam.id: len(tasks_by_exam()[exam.id]) for exam in exams()} == expected
-    assert len(all_tasks()) == 140
+    assert len(all_tasks()) == 233
     catalog = {item["id"]: item for item in exam_catalog()}
     assert catalog["abramyan"]["task_count"] == 100
     assert catalog["codewars"]["task_count"] == 20
-    assert catalog["kaggle"]["task_count"] == 20
+    assert catalog["kaggle"]["task_count"] == 113
 
 
 def test_abramyan_has_20_tasks_in_each_block() -> None:
@@ -79,6 +69,11 @@ def test_every_task_has_statement_sample_and_hidden_tests() -> None:
         assert task.title
         assert len(task.statement) > 20, task.id
         assert task.input_format and task.output_format
+        if task.mode == "notebook":
+            assert task.setup_code and task.starter_code
+            assert task.check_code and task.question_var
+            assert task.total_tests == 1
+            continue
         assert task.sample_input and task.sample_output
         assert len(task.tests) >= 5, task.id
         for case in task.tests:
@@ -116,17 +111,33 @@ def test_codewars_pack_matches_generator(codewars_builder) -> None:
         assert len(task.tests) == 6
 
 
-def test_kaggle_pack_matches_generator(kaggle_builder) -> None:
-    specs = {spec["id"]: spec for spec in kaggle_builder.SPECS}
+def test_kaggle_pack_matches_sources() -> None:
+    sources = (
+        "tasks_kaggle_learn_exact.json",
+        "tasks_kaggle_adapted_1.json",
+        "tasks_kaggle_adapted_2.json",
+        "tasks_kaggle_adapted_3.json",
+    )
+    expected: set[str] = set()
+    for name in sources:
+        items = json.loads((CONTENT / name).read_text(encoding="utf-8"))
+        expected.update(item["id"] for item in items)
     stored = {task.id: task for task in tasks_by_exam()["kaggle"]}
-    assert set(stored) == set(specs)
-    for task_id in specs:
-        task = stored[task_id]
-        solver = kaggle_builder.SOLVERS[task_id]
-        for case in task.tests:
-            assert solver(case["input"]).strip("\n") == case["output"]
-        assert task.time_limit_seconds == 8
-        assert task.budget_seconds == 30
+    assert set(stored) == expected
+    exam = next(item for item in exams() if item.id == "kaggle")
+    blocks = {task.block for task in stored.values()}
+    assert blocks == {section.id for section in exam.sections}
+    assert len(blocks) == 17
+    for task in stored.values():
+        if task.mode == "notebook":
+            assert task.setup_code and task.starter_code
+            assert task.check_code and task.question_var
+            continue
+        assert len(task.tests) == 6, task.id
+        assert task.sample_input == task.tests[0]["input"]
+        assert task.sample_output == task.tests[0]["output"]
+        assert task.time_limit_seconds
+        assert task.budget_seconds
 
 
 @pytest.mark.parametrize("exam_id", ["abramyan", "codewars", "kaggle"])
@@ -136,4 +147,8 @@ def test_block_metadata(exam_id: str) -> None:
         tasks = tasks_by_block(exam_id)[section.id]
         assert all(task.block == section.id for task in tasks)
         assert all(task.code for task in tasks)
-        assert all(task.total_tests >= 5 for task in tasks)
+        for task in tasks:
+            if task.mode == "notebook":
+                assert task.total_tests == 1
+            else:
+                assert task.total_tests >= 5

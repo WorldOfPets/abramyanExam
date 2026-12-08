@@ -171,8 +171,24 @@
 
     const summary = document.createElement("div");
     summary.className = `result-line ${data.error_kind ? "bad" : "warn"}`;
-    summary.textContent = `Пройдено ${data.passed} из ${data.total} тестов.`;
+    summary.textContent =
+      data.mode === "notebook"
+        ? "Проверка не пройдена."
+        : `Пройдено ${data.passed} из ${data.total} тестов.`;
     box.appendChild(summary);
+
+    if (data.mode === "notebook") {
+      const message =
+        data.error_message
+        || (data.first_failure && data.first_failure.actual)
+        || "Проверьте код и попробуйте ещё раз.";
+      const line = document.createElement("div");
+      line.className = "result-line bad";
+      line.textContent = message;
+      box.appendChild(line);
+      box.scrollIntoView({ block: "nearest" });
+      return;
+    }
 
     const errorText = data.error_message
       || (data.error_kind && data.error_kind !== "wrong_answer"
@@ -443,7 +459,13 @@
       updateAttempts(taskId);
       if (data.solved) {
         setSolved(taskId, true);
-        writeResult(taskId, `Задача решена: ${data.passed} из ${data.total} тестов.`, "ok");
+        writeResult(
+          taskId,
+          data.mode === "notebook"
+            ? "Проверка пройдена: ответ верный."
+            : `Задача решена: ${data.passed} из ${data.total} тестов.`,
+          "ok"
+        );
         if (Object.values(state.solved).filter(Boolean).length === cfg.totalTasks) {
           showAllSolved();
         }

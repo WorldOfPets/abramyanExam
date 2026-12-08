@@ -251,7 +251,7 @@ def test_timeout_finishes_session(settings: Settings) -> None:
         assert page.status_code == 200
         assert "Время вышло" in page.text
 
-def _start_exam(client: TestClient, exam_id: str, name: str = "????") -> tuple[str, dict]:
+def _start_exam(client: TestClient, exam_id: str, name: str = "Анна") -> tuple[str, dict]:
     response = client.post(
         "/start",
         data={"name": name, "consent": "yes", "exam": exam_id},
@@ -289,9 +289,9 @@ def test_start_codewars_exam(client: TestClient) -> None:
 def test_start_kaggle_exam(client: TestClient) -> None:
     session_id, config = _start_exam(client, "kaggle")
     assert config["examId"] == "kaggle"
-    assert len(config["tasks"]) == 5
-    assert all(task["id"].startswith("kg-") for task in config["tasks"])
-    assert config["remainingSeconds"] > 2300
+    assert len(config["tasks"]) == 10
+    assert all(task["id"].startswith("kl-") for task in config["tasks"])
+    assert config["remainingSeconds"] > 5300
     page = client.get(f"/exam/{session_id}")
     assert "Kaggle" in page.text
 
@@ -389,11 +389,19 @@ def test_landing_has_steps_and_ticket_meta(client: TestClient) -> None:
 
 
 def test_kaggle_page_renders_inline_code(client: TestClient) -> None:
-    session_id, _ = _start_exam(client, "kaggle")
+    for _ in range(10):
+        session_id, config = _start_exam(client, "kaggle")
+        if any(
+            tasks_by_id()[task["id"]].mode == "notebook"
+            for task in config["tasks"]
+        ):
+            break
+    else:
+        pytest.fail("no notebook task was selected in 10 kaggle sessions")
     page = client.get(f"/exam/{session_id}")
     assert page.status_code == 200
-    assert "<code>" in page.text
-    assert "`dataset`" not in page.text
+    assert 'class="statement statement-markdown"' in page.text
+    assert "notebook-note" in page.text
     assert 'role="timer"' in page.text
     assert 'aria-current="true"' in page.text
 

@@ -10,6 +10,8 @@
       "duration_minutes": 30,
       "attempts_per_task": 10,
       "tasks_file": "tasks.json",
+      "pick": 5,
+      "selection": "sections",
       "sections": [
         {"id": "integer", "title": "Целые числа", "description": "деление нацело, цифры, обмен значений"},
         {"id": "if", "title": "Условный оператор", "description": "сравнения, диапазоны, знаки"},
@@ -28,6 +30,8 @@
       "duration_minutes": 30,
       "attempts_per_task": 10,
       "tasks_file": "tasks_codewars.json",
+      "pick": 5,
+      "selection": "sections",
       "sections": [
         {"id": "cw-fund", "title": "Fundamentals", "description": "базовые операции и типы"},
         {"id": "cw-strings", "title": "Strings", "description": "текст, регистр, разбор строк"},
@@ -38,20 +42,34 @@
     },
     {
       "id": "kaggle",
-      "title": "Kaggle: Python и данные",
+      "title": "Kaggle Learn: 17 курсов",
       "short": "Kaggle",
       "brand_mark": "K",
-      "tagline": "Kaggle Learn, pandas",
-      "description": "Практика в стиле курсов Kaggle Learn: Python, pandas, очистка данных, группировки и основы ML.",
-      "duration_minutes": 40,
+      "tagline": "17 курсов, 10 задач, 90 минут",
+      "description": "Задания из exercise-тетрадок Kaggle Learn: Python, Pandas, Data Cleaning, ML, SQL, NLP, CV, Deep Learning и других курсов.",
+      "duration_minutes": 90,
       "attempts_per_task": 10,
-      "tasks_file": "tasks_kaggle.json",
+      "tasks_file": "tasks_kaggle_learn.json",
+      "pick": 10,
+      "selection": "random",
       "sections": [
-        {"id": "kg-python", "title": "Python", "description": "функции, списки, строки"},
-        {"id": "kg-pandas", "title": "Pandas", "description": "DataFrame, выборки, статистика"},
-        {"id": "kg-cleaning", "title": "Data Cleaning", "description": "пропуски, замена, фильтрация"},
-        {"id": "kg-grouping", "title": "Grouping", "description": "groupby, агрегаты, сортировка"},
-        {"id": "kg-ml", "title": "ML Basics", "description": "baseline, accuracy, RMSE, регрессия"}
+        {"id": "kl-python", "title": "Python", "description": "функции, строки, списки, импорты"},
+        {"id": "kl-intro", "title": "Intro to Programming", "description": "арифметика, типы, условия, списки"},
+        {"id": "kl-pandas", "title": "Pandas", "description": "DataFrame, выборки, группировки"},
+        {"id": "kl-cleaning", "title": "Data Cleaning", "description": "пропуски, типы, текст, даты"},
+        {"id": "kl-ml", "title": "Intro to Machine Learning", "description": "деревья, валидация, baseline"},
+        {"id": "kl-ml-intermediate", "title": "Intermediate Machine Learning", "description": "утечки, категории, pipelines"},
+        {"id": "kl-feature", "title": "Feature Engineering", "description": "признаки, кодирование, даты"},
+        {"id": "kl-viz", "title": "Data Visualization", "description": "line, bar, scatter, heatmap"},
+        {"id": "kl-sql", "title": "Intro to SQL", "description": "SELECT, WHERE, GROUP BY"},
+        {"id": "kl-sql-advanced", "title": "Advanced SQL", "description": "JOIN, оконные функции, CTE"},
+        {"id": "kl-geo", "title": "Geospatial Analysis", "description": "координаты, расстояния, агрегаты"},
+        {"id": "kl-time", "title": "Time Series", "description": "тренд, сезонность, лаги"},
+        {"id": "kl-nlp", "title": "Natural Language Processing", "description": "токены, TF-IDF, классификация"},
+        {"id": "kl-cv", "title": "Computer Vision", "description": "свёртки, pooling, признаки"},
+        {"id": "kl-dl", "title": "Intro to Deep Learning", "description": "нейроны, softmax, градиенты"},
+        {"id": "kl-explain", "title": "Machine Learning Explainability", "description": "importance, PDP, SHAP-идеи"},
+        {"id": "kl-ethics", "title": "Intro to AI Ethics", "description": "fairness, bias, метрики"}
       ]
     }
   ]

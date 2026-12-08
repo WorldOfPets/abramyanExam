@@ -14,11 +14,16 @@ upstream license texts.
 | Pydantic | MIT | https://github.com/pydantic/pydantic |
 | pandas | BSD-3-Clause | https://github.com/pandas-dev/pandas |
 | NumPy | BSD-3-Clause | https://github.com/numpy/numpy |
+| Kaggle learntools | Apache-2.0 | https://github.com/Kaggle/learntools |
 | psutil | BSD-3-Clause | https://github.com/giampaolo/psutil |
 | CodeMirror 5 | MIT | https://github.com/codemirror/codemirror5 |
 
-The bundled CodeMirror license text is in `LICENSES/CodeMirror.txt`.
+The bundled CodeMirror license text is in `LICENSES/CodeMirror.txt`. The
+vendored `learntools` subset and its Apache-2.0 license are in
+`app/content/kaggle_learn/`.
 
-CodeWars and Kaggle are trademarks of their respective owners. The task packs
-in this application are original offline exercises written in the style of
-those platforms; they are not copied from codewars.com or kaggle.com.
+CodeWars and Kaggle are trademarks of their respective owners. The CodeWars
+tasks and the adapted tasks for 15 Kaggle Learn courses are original offline
+exercises. The Python and Intro to Programming tasks are based on the
+Apache-2.0 Kaggle Learn exercise notebooks and are checked with the vendored
+`learntools` package.

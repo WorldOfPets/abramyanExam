@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.config import Settings
-from app.executor import execute_code, run_tests
+from app.executor import execute_code, run_notebook, run_tests
 from app.tasks import tasks_by_id
 
 
@@ -126,7 +126,7 @@ def test_typing_escape_is_rejected(settings: Settings) -> None:
 
 
 def test_pandas_proxy_blocks_file_reads(settings: Settings) -> None:
-    task = tasks_by_id()["kg-pandas-01"]
+    task = tasks_by_id()["kl-pandas-01"]
     timeout_settings = replace(
         settings, run_timeout_seconds=8, run_budget_seconds=30
     )
@@ -145,3 +145,45 @@ def test_statistics_escape_is_rejected(settings: Settings) -> None:
         "import statistics\nprint(statistics.sys)\n", task.tests, settings
     )
     assert outcome.error_kind == "not_allowed_or_syntax"
+
+
+def test_notebook_task_uses_learntools_check(settings: Settings) -> None:
+    task = tasks_by_id()["kl-intro-ex1-q4"]
+    notebook_settings = replace(settings, run_timeout_seconds=25)
+    code = (
+        "births_per_min = 250\n"
+        "births_per_day = births_per_min * mins_per_hour * hours_per_day\n"
+    )
+    outcome = run_notebook(code, task, notebook_settings)
+    assert outcome.solved
+    assert outcome.total == 1
+    assert outcome.error_kind is None
+
+
+def test_notebook_task_reports_checker_message(settings: Settings) -> None:
+    task = tasks_by_id()["kl-intro-ex1-q4"]
+    notebook_settings = replace(settings, run_timeout_seconds=25)
+    outcome = run_notebook(task.starter_code, task, notebook_settings)
+    assert not outcome.solved
+    assert outcome.error_message
+    assert "Incorrect" in outcome.error_message or "Check" in outcome.error_message
+
+
+def test_notebook_blocks_extra_imports(settings: Settings) -> None:
+    task = tasks_by_id()["kl-intro-ex1-q4"]
+    notebook_settings = replace(settings, run_timeout_seconds=25)
+    outcome = run_notebook("import pandas as pd\nprint(1)\n", task, notebook_settings)
+    assert not outcome.solved
+    assert outcome.error_message is not None
+    assert "not allowed" in outcome.error_message
+
+
+def test_notebook_blocks_dataframe_file_writes(settings: Settings) -> None:
+    task = tasks_by_id()["kl-intro-ex1-q5"]
+    notebook_settings = replace(settings, run_timeout_seconds=25)
+    outcome = run_notebook(
+        'titanic_data.to_csv("leak.csv")\n', task, notebook_settings
+    )
+    assert not outcome.solved
+    assert outcome.error_message is not None
+    assert "not allowed" in outcome.error_message

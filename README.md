@@ -4,8 +4,9 @@
 скрытыми тестами и нативным прокторингом для Windows и Linux.
 
 Студент выбирает один из трёх экзаменов, получает **5 случайных задач** (по одной
-из каждого раздела), пишет решения на Python и запускает их в sandbox. На экзамен
-даётся **30 минут** (Kaggle — 40 минут), на каждую задачу — **10 попыток**.
+из каждого раздела) или **10 случайных задач Kaggle Learn** из 17 курсов, пишет
+решения на Python и запускает их в sandbox. Абрамян и CodeWars идут **30 минут**,
+Kaggle Learn — **90 минут**, на каждую задачу — **10 попыток**.
 Проверка автоматическая: показывается количество пройденных тестов и разбор только
 первого проваленного теста.
 
@@ -15,11 +16,13 @@
 |---|---|---|---:|---:|
 | Абрамян | Целые числа, условия, циклы, процедуры, последовательности | 100 | 5 | 30 мин |
 | CodeWars-style | Fundamentals, Strings, Arrays, Algorithms, Math | 20 | 5 | 30 мин |
-| Kaggle-style | Python, Pandas, Data Cleaning, Grouping, ML Basics | 20 | 5 | 40 мин |
+| Kaggle Learn | 17 курсов: Python, Pandas, SQL, ML, NLP, CV, DL и другие | 113 | 10 | 90 мин |
 
-Задачи CodeWars и Kaggle — **оригинальные офлайн-задания в стиле платформ**, а не
-копии с codewars.com или kaggle.com. Для Kaggle в sandbox доступны `pandas` и
-`numpy`, а входные данные подаются как file-like объект `dataset`:
+Задачи CodeWars — **оригинальные офлайн-задания в стиле платформы**. Kaggle Learn
+собран из двух источников: точные exercise-задания курсов Python и Intro to
+Programming (проверяются настоящими `learntools`-чекерами Kaggle, Apache 2.0) и
+оригинальные офлайн-адаптации остальных 15 курсов. Для Kaggle в sandbox доступен
+`pandas`, а входные данные подаются как file-like объект `dataset`:
 
 ```python
 import pandas as pd
@@ -27,6 +30,10 @@ import pandas as pd
 df = pd.read_csv(dataset)
 print(df.shape[0], df.shape[1])
 ```
+
+Для заданий Python и Intro to Programming работает notebook-режим: студент
+дописывает starter-код, а скрытая проверка `q.check()` выполняется в runner через
+vendored-пакет `learntools`.
 
 ## Запуск из исходников
 
@@ -162,7 +169,7 @@ bash scripts/package_linux.sh
 - `release/abramyan-exam-linux-x86_64` — портативный ELF;
 - `release/abramyan-exam-linux-x86_64.tar.gz` — архив с `install-user.sh`,
   который ставит приложение в `~/.local` без root;
-- `release/abramyan-exam_1.0.0_amd64.deb` — системный пакет (требует root).
+- `release/abramyan-exam_1.1.0_amd64.deb` — системный пакет (требует root).
 
 Целевая машина Linux: x86_64, glibc 2.35+. Нужен установленный Chrome, Chromium,
 Edge или Firefox. Права администратора для запуска портативной версии не нужны.
@@ -182,7 +189,7 @@ bash scripts/smoke_artifact.sh
 | `EXAM_TEACHER_TOKEN` | генерируется | Токен панели преподавателя |
 | `EXAM_MINUTES` | из экзамена | Переопределить длительность |
 | `EXAM_ATTEMPTS` | `10` | Попыток на каждую задачу |
-| `EXAM_RUN_TIMEOUT` | `4` | Секунд на один тест (Kaggle: 8) |
+| `EXAM_RUN_TIMEOUT` | `4` | Секунд на один тест (Kaggle: 8, notebook: 25) |
 | `EXAM_RUN_BUDGET` | `20` | Секунд на весь запуск (Kaggle: 30) |
 | `EXAM_HEARTBEAT_GRACE` | `35` | Секунд без heartbeat до бана |
 | `EXAM_BROWSER` | автоопределение | Путь к Chrome/Chromium/Firefox |
@@ -195,13 +202,24 @@ bash scripts/smoke_artifact.sh
 
 - `app/content/tasks.json` — 100 задач Абрамяна, 800 тестов;
 - `app/content/tasks_codewars.json` — 20 задач, 120 тестов;
-- `app/content/tasks_kaggle.json` — 20 задач, 100 тестов;
+- `app/content/tasks_kaggle_learn.json` — 113 задач Kaggle Learn (38 точных и 75
+  адаптированных), 17 курсов;
 - `app/content/exams.json` — манифест трёх экзаменов.
 
 Генераторы и эталонные решения: `build_tests.py`, `build_codewars_pack.py`,
-`build_kaggle_pack.py`. В поставляемом бинарнике эталонных решений нет: только
-входы и ожидаемые выходы. Сравнение токенное, с допуском `1e-6` для чисел;
-лишний отладочный вывод считается ошибкой.
+`build_kaggle_adapted_*.py`, `scripts/import_kaggle_learn.py` и
+`scripts/build_kaggle_learn_pack.py`. В поставляемом бинарнике эталонных решений
+нет: только входы и ожидаемые выходы. Сравнение токенное, с допуском `1e-6` для
+чисел; лишний отладочный вывод считается ошибкой. Notebook-задания проверяются
+скрытым кодом `q.check()` и не содержат тестовых пар в JSON.
+
+Пересборка точных заданий Kaggle Learn требует checkout `Kaggle/learntools`:
+
+```bash
+git clone --depth 1 https://github.com/Kaggle/learntools.git /tmp/learntools
+uv run python scripts/import_kaggle_learn.py --learntools /tmp/learntools
+uv run python scripts/build_kaggle_learn_pack.py
+```
 
 ## Sandbox
 
@@ -210,9 +228,12 @@ bash scripts/smoke_artifact.sh
 - запрещены опасные builtins (`open`, `exec`, `eval`, `compile`, `globals`, …);
 - запрещены dunder-атрибуты и dunder-имена;
 - разрешены `math`, `collections`, `itertools`, `functools`, `re`, `string`,
-  `heapq`, `bisect`, `operator`, `pandas`;
+  `heapq`, `bisect`, `operator`, `pandas`, `sqlite3`, `csv`, `datetime`,
+  `decimal`, `json`, `textwrap`, `unicodedata`;
 - у `pandas` доступен только `read_csv(dataset)`; файловые `read_*`, `pd.io`,
   `pd.core`, `read_pickle` и т. п. заблокированы;
+- в notebook-режиме студент не может импортировать `pandas`/`sqlite3` и получает
+  урезанный набор builtins, чтобы не читать файлы через setup-переменные;
 - `RLIMIT_CPU`, `RLIMIT_AS` (768 МБ), `RLIMIT_FSIZE`, `RLIMIT_NPROC`;
 - на Windows runner помещается в Job Object с лимитом памяти и
   kill-on-close, поэтому завершение приложения убивает и его потомков;
@@ -238,7 +259,8 @@ node --check app/static/exam.js
 ```
 
 Покрываются API трёх экзаменов, миграции SQLite, desktop-эндпоинты, sandbox,
-pandas-задачи, правила нативного прокторинга и целостность трёх паков задач.
+pandas-задачи, notebook-проверки Kaggle Learn, правила нативного прокторинга и
+целостность трёх паков задач.
 
 ## Структура
 
@@ -265,8 +287,11 @@ tests/                 pytest
 - Задачи Абрамяна: М. Э. Абрамян, «1000 задач по программированию», часть I
   (Ростов-на-Дону, 2004), первые 20 задач групп `Integer`, `If`, `For`, `Proc`,
   `Series`.
-- CodeWars и Kaggle — товарные знаки соответствующих владельцев. Задания в
-  приложении оригинальные и офлайн.
+- CodeWars и Kaggle — товарные знаки соответствующих владельцев. Задания
+  CodeWars и адаптации 15 курсов оригинальные и офлайн; задания Python и Intro to
+  Programming основаны на exercise-тетрадках Kaggle Learn и проверяются
+  `learntools` (Apache 2.0, source commit
+  `e9ba66dc899d3e17b80d3a1b9a5d29f430d310cb`).
 - CodeMirror 5.65.18 — MIT, файлы и лицензия в `app/static/vendor/codemirror/`.
 - Сторонние компоненты перечислены в `installer/THIRD-PARTY.md`.
 

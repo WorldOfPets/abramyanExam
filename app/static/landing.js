@@ -17,9 +17,10 @@
     if (card && startButton) {
       const title = card.querySelector(".exam-title")?.textContent?.trim();
       const minutes = card.querySelector(".exam-meta b")?.textContent?.trim();
+      const pick = card.dataset.pick || "5";
       startButton.textContent = title ? `Начать: ${title}` : "Начать экзамен";
       if (startNote && minutes) {
-        startNote.textContent = `Билет из 5 задач · ${minutes} · таймер запустится сразу.`;
+        startNote.textContent = `Билет из ${pick} задач · ${minutes} · таймер запустится сразу.`;
       }
     }
   }

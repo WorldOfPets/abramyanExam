@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import signal
@@ -17,6 +18,8 @@ from pathlib import Path
 from app.config import Settings
 from app.desktop_shell.win_job import attach_kill_job, close_job
 from app.grading import compare_output
+from app.paths import resource_path
+from app.tasks import Task
 
 RUNNER_NAME = "exam-runner"
 
@@ -333,6 +336,100 @@ def run_tests(
         first_failure=first_failure,
         failed_tests=tuple(failed_tests),
         error_message=error_message,
+    )
+
+
+def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
+    """Run a Kaggle Learn exercise with its hidden learntools check."""
+    timeout = task.time_limit_seconds or 15.0
+    command = [
+        *runner_command(),
+        "--notebook",
+        "",  # replaced with the absolute task path below
+    ]
+    started = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="exam-notebook-") as tmp:
+        root = Path(tmp)
+        workdir = root / "run"
+        workdir.mkdir()
+        input_dir = root / "input"
+        assets = resource_path("app", "content", "kaggle_learn", "assets")
+        if assets.is_dir():
+            shutil.copytree(assets, input_dir, dirs_exist_ok=True)
+        task_path = workdir / "task.json"
+        task_path.write_text(
+            json.dumps(
+                {
+                    "setup": task.setup_code,
+                    "student": code,
+                    "check": task.check_code,
+                    "qname": task.question_var,
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        command[-1] = str(task_path)
+        kwargs: dict[str, object] = {}
+        if os.name == "posix":
+            kwargs["start_new_session"] = True
+        elif hasattr(subprocess, "CREATE_NEW_PROCESS_GROUP"):
+            flags = subprocess.CREATE_NEW_PROCESS_GROUP
+            flags |= getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            kwargs["creationflags"] = flags
+        process = subprocess.Popen(
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            cwd=workdir,
+            env=_minimal_env(workdir),
+            **kwargs,
+        )
+        job = attach_kill_job(process.pid, 1024) if os.name == "nt" else None
+        timed_out = False
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            _kill(process)
+            stdout, stderr = process.communicate()
+        finally:
+            close_job(job)
+        duration_ms = int((time.monotonic() - started) * 1000)
+    message = ""
+    passed = False
+    if timed_out:
+        message = "Превышено время проверки задания."
+    else:
+        try:
+            payload = json.loads(stdout.decode("utf-8", errors="replace"))
+            passed = bool(payload.get("passed"))
+            message = str(payload.get("message") or "")
+        except (ValueError, TypeError):
+            message = _brief(
+                stderr.decode("utf-8", errors="replace")
+                or stdout.decode("utf-8", errors="replace")
+                or "Проверка не вернула результат."
+            )
+    failure = None
+    if not passed:
+        failure = {
+            "number": 1,
+            "reason": "wrong_answer",
+            "input": "—",
+            "expected": "q.check() == PASS",
+            "actual": message or "Проверка не пройдена.",
+            "message": message or None,
+        }
+    return TestOutcome(
+        passed=1 if passed else 0,
+        total=1,
+        error_kind=None if passed else ("timeout" if timed_out else "wrong_answer"),
+        duration_ms=duration_ms,
+        first_failure=failure,
+        failed_tests=() if passed else (1,),
+        error_message=None if passed else message,
     )
 
 

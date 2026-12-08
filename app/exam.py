@@ -26,6 +26,17 @@ def choose_tasks(
     randomizer = rng or secrets.SystemRandom()
     exam = get_exam(exam_id)
     pools = tasks_by_block(exam.id)
+    if exam.selection == "random":
+        pool = [
+            task
+            for section in exam.sections
+            for task in pools.get(section.id, ())
+        ]
+        if len(pool) < exam.pick_count:
+            raise ValueError(
+                f"exam {exam.id!r} has {len(pool)} tasks, needs {exam.pick_count}"
+            )
+        return randomizer.sample(pool, exam.pick_count)
     selected: list[Task] = []
     for section in exam.sections:
         pool = pools.get(section.id, ())
@@ -78,6 +89,12 @@ def public_task(task: Task) -> dict[str, Any]:
         "sample_input": task.sample_input,
         "sample_output": task.sample_output,
         "total_tests": task.total_tests,
+        "mode": task.mode,
+        "starter_code": task.starter_code,
+        "statement_html": task.statement_html,
+        "source_url": task.source_url,
+        "course": task.course,
+        "lesson": task.lesson,
     }
 
 

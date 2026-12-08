@@ -24,6 +24,8 @@ uv run pyinstaller \
   --hidden-import pandas \
   --hidden-import numpy \
   --collect-data pandas \
+  --add-data "$ROOT/app/content/kaggle_learn/learntools:learntools" \
+  --add-data "$ROOT/app/content/kaggle_learn/IPython:IPython" \
   --distpath build/runner-dist \
   --workpath build/runner-work \
   --specpath build/spec \
@@ -47,7 +49,8 @@ uv run pyinstaller \
   --add-data "$ROOT/app/content/exams.json:app/content" \
   --add-data "$ROOT/app/content/tasks.json:app/content" \
   --add-data "$ROOT/app/content/tasks_codewars.json:app/content" \
-  --add-data "$ROOT/app/content/tasks_kaggle.json:app/content" \
+  --add-data "$ROOT/app/content/tasks_kaggle_learn.json:app/content" \
+  --add-data "$ROOT/app/content/kaggle_learn/assets:app/content/kaggle_learn/assets" \
   --add-data "$ROOT/build/runner-dist/exam-runner:exam-runner" \
   --distpath dist \
   --workpath build/app-work \

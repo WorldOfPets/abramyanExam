@@ -32,7 +32,7 @@ from pydantic import BaseModel, Field
 from app.config import Settings
 from app.db import Repository
 from app.exam import build_exam_view, build_result_view, start_exam
-from app.executor import find_runner, run_tests
+from app.executor import find_runner, run_notebook, run_tests
 from app.paths import resource_path
 from app.tasks import (
     DEFAULT_EXAM_ID,
@@ -228,7 +228,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Экзамен: Абрамян, CodeWars, Kaggle",
-        version="1.0.0",
+        version="1.1.0",
         lifespan=lifespan,
     )
     application.state.settings = settings
@@ -447,13 +447,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         assert attempt is not None
         repo.save_code(session_id, payload.task_id, code)
-        outcome = run_tests(
-            code,
-            task.tests,
-            settings,
-            timeout_seconds=task.time_limit_seconds,
-            budget_seconds=task.budget_seconds,
-        )
+        if task.mode == "notebook":
+            outcome = run_notebook(code, task, settings)
+        else:
+            outcome = run_tests(
+                code,
+                task.tests,
+                settings,
+                timeout_seconds=task.time_limit_seconds,
+                budget_seconds=task.budget_seconds,
+            )
         repo.record_result(
             session_id,
             payload.task_id,
@@ -478,6 +481,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "first_failure": outcome.first_failure,
                 "error_message": outcome.error_message,
                 "duration_ms": outcome.duration_ms,
+                "mode": task.mode,
                 "score": int(session["score"]) if session else 0,
                 "status": session["status"] if session else "active",
             }

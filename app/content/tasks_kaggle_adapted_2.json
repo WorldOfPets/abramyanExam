@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "kl-sql-01",
+    "block": "kl-sql",
+    "block_title": "Intro to SQL",
+    "number": 1,
+    "code": "KL-SQL-1",
+    "title": "Нулевые измерения",
+    "statement": "По мотивам Kaggle Learn: Intro to SQL.\n\nВ таблице `air_quality` собраны измерения загрязнения воздуха. Посчитайте, сколько измерений имеют значение ровно 0. Входной скрипт создаёт таблицу `air_quality(city TEXT, pollutant TEXT, value INTEGER)` и заполняет её. Подключитесь к базе в памяти через `sqlite3`, выполните скрипт и напишите запрос с условием `WHERE`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Одно целое число — количество строк со значением 0.",
+    "sample_input": "CREATE TABLE air_quality (city TEXT, pollutant TEXT, value INTEGER);\nINSERT INTO air_quality VALUES ('Moscow', 'pm25', 0), ('Moscow', 'pm10', 12), ('Kazan', 'pm25', 0), ('Kazan', 'no2', 7), ('Omsk', 'pm25', 5), ('Omsk', 'pm10', 0), ('Ufa', 'so2', 9), ('Ufa', 'no2', 0);",
+    "sample_output": "4",
+    "tests": [
+      {
+        "input": "CREATE TABLE air_quality (city TEXT, pollutant TEXT, value INTEGER);\nINSERT INTO air_quality VALUES ('Moscow', 'pm25', 0), ('Moscow', 'pm10', 12), ('Kazan', 'pm25', 0), ('Kazan', 'no2', 7), ('Omsk', 'pm25', 5), ('Omsk', 'pm10', 0), ('Ufa', 'so2', 9), ('Ufa', 'no2', 0);",
+        "output": "4"
+      },
+      {
+        "input": "CREATE TABLE air_quality (city TEXT, pollutant TEXT, value INTEGER);\nINSERT INTO air_quality VALUES ('Perm', 'pm25', 3), ('Perm', 'pm10', 0), ('Tula', 'pm25', 8), ('Tula', 'so2', 0), ('Sochi', 'no2', 0), ('Sochi', 'pm25', 14), ('Orel', 'pm10', 6), ('Orel', 'so2', 2), ('Kursk', 'pm25', 0);",
+        "output": "4"
+      },
+      {
+        "input": "CREATE TABLE air_quality (city TEXT, pollutant TEXT, value INTEGER);\nINSERT INTO air_quality VALUES ('Minsk', 'pm25', 0), ('Minsk', 'pm10', 4), ('Gomel', 'pm25', 0), ('Gomel', 'so2', 0), ('Brest', 'no2', 0), ('Brest', 'pm10', 11), ('Vitebsk', 'pm25', 0);",
+        "output": "5"
+      },
+      {
+        "input": "CREATE TABLE air_quality (city TEXT, pollutant TEXT, value INTEGER);\nINSERT INTO air_quality VALUES ('Astana', 'pm25', 12), ('Astana', 'pm10', 9), ('Almaty', 'pm25', 0), ('Almaty', 'no2', 8), ('Aktobe', 'pm25', 15), ('Aktobe', 'pm10', 3), ('Atyrau', 'so2', 6), ('Atyrau', 'pm25', 7), ('Karaganda', 'pm10', 5), ('Karaganda', 'no2', 2);",
+        "output": "1"
+      },
+      {
+        "input": "CREATE TABLE air_quality (city TEXT, pollutant TEXT, value INTEGER);\nINSERT INTO air_quality VALUES ('Tbilisi', 'pm25', 0), ('Tbilisi', 'pm10', 13), ('Batumi', 'pm25', 0), ('Batumi', 'no2', 4), ('Kutaisi', 'so2', 0), ('Kutaisi', 'pm25', 9), ('Rustavi', 'pm10', 5), ('Rustavi', 'no2', 1);",
+        "output": "3"
+      },
+      {
+        "input": "CREATE TABLE air_quality (city TEXT, pollutant TEXT, value INTEGER);\nINSERT INTO air_quality VALUES ('Baku', 'pm25', 0), ('Baku', 'pm10', 7), ('Ganja', 'pm25', 3), ('Ganja', 'so2', 0), ('Sumqayit', 'no2', 8), ('Sumqayit', 'pm10', 2);",
+        "output": "2"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-sql",
+    "course": "Intro to SQL",
+    "lesson": "ex_1"
+  },
+  {
+    "id": "kl-sql-02",
+    "block": "kl-sql",
+    "block_title": "Intro to SQL",
+    "number": 2,
+    "code": "KL-SQL-2",
+    "title": "Активные комментаторы",
+    "statement": "По мотивам Kaggle Learn: Intro to SQL.\n\nТаблица `comments(author TEXT, post_id INTEGER)` хранит комментарии пользователей. Найдите авторов, написавших не менее трёх комментариев, и выведите автора и число его комментариев в формате `author:count`. Отсортируйте строки по числу комментариев по убыванию, а при равенстве — по имени автора. Используйте `GROUP BY` и `HAVING`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Строки `author:count`, по одной на автора.",
+    "sample_input": "CREATE TABLE comments (author TEXT, post_id INTEGER);\nINSERT INTO comments VALUES ('anna', 1), ('anna', 2), ('anna', 3), ('boris', 4), ('boris', 5), ('vera', 6), ('vera', 7), ('vera', 8), ('gleb', 9);",
+    "sample_output": "anna:3\nvera:3",
+    "tests": [
+      {
+        "input": "CREATE TABLE comments (author TEXT, post_id INTEGER);\nINSERT INTO comments VALUES ('anna', 1), ('anna', 2), ('anna', 3), ('boris', 4), ('boris', 5), ('vera', 6), ('vera', 7), ('vera', 8), ('gleb', 9);",
+        "output": "anna:3\nvera:3"
+      },
+      {
+        "input": "CREATE TABLE comments (author TEXT, post_id INTEGER);\nINSERT INTO comments VALUES ('dina', 10), ('dina', 11), ('dina', 12), ('dina', 13), ('oleg', 14), ('oleg', 15), ('oleg', 16), ('marina', 17), ('marina', 18), ('marina', 19), ('marina', 20), ('marina', 21), ('pavel', 22), ('sveta', 23), ('sveta', 24);",
+        "output": "marina:5\ndina:4\noleg:3"
+      },
+      {
+        "input": "CREATE TABLE comments (author TEXT, post_id INTEGER);\nINSERT INTO comments VALUES ('igor', 1), ('igor', 2), ('igor', 3), ('igor', 4), ('igor', 5), ('igor', 6), ('timur', 7), ('timur', 8), ('timur', 9), ('zoya', 10), ('zoya', 11), ('zoya', 12), ('zoya', 13);",
+        "output": "igor:6\nzoya:4\ntimur:3"
+      },
+      {
+        "input": "CREATE TABLE comments (author TEXT, post_id INTEGER);\nINSERT INTO comments VALUES ('alex', 1), ('alex', 2), ('alex', 3), ('boris', 4), ('boris', 5), ('boris', 6), ('carl', 7), ('carl', 8), ('carl', 9), ('dina', 10), ('dina', 11), ('dina', 12), ('egor', 13), ('egor', 14);",
+        "output": "alex:3\nboris:3\ncarl:3\ndina:3"
+      },
+      {
+        "input": "CREATE TABLE comments (author TEXT, post_id INTEGER);\nINSERT INTO comments VALUES ('fedor', 1), ('fedor', 2), ('fedor', 3), ('fedor', 4), ('fedor', 5), ('fedor', 6), ('fedor', 7), ('galina', 8), ('galina', 9), ('harry', 10), ('harry', 11), ('harry', 12), ('harry', 13);",
+        "output": "fedor:7\nharry:4"
+      },
+      {
+        "input": "CREATE TABLE comments (author TEXT, post_id INTEGER);\nINSERT INTO comments VALUES ('irina', 1), ('irina', 2), ('irina', 3), ('irina', 4), ('irina', 5), ('jack', 6), ('jack', 7), ('jack', 8), ('jack', 9), ('kate', 10), ('kate', 11), ('kate', 12), ('lev', 13), ('lev', 14), ('lev', 15);",
+        "output": "irina:5\njack:4\nkate:3\nlev:3"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-sql",
+    "course": "Intro to SQL",
+    "lesson": "ex_2"
+  },
+  {
+    "id": "kl-sql-03",
+    "block": "kl-sql",
+    "block_title": "Intro to SQL",
+    "number": 3,
+    "code": "KL-SQL-3",
+    "title": "Три самых дорогих товара",
+    "statement": "По мотивам Kaggle Learn: Intro to SQL.\n\nВ таблице `products(name TEXT, category TEXT, price INTEGER)` лежит каталог товаров. Выведите названия трёх самых дорогих товаров, по одному на строке. При равной цене раньше идёт название, меньшее в алфавитном порядке. Используйте `ORDER BY` и `LIMIT`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Три строки с названиями товаров от самого дорогого к более дешёвым.",
+    "sample_input": "CREATE TABLE products (name TEXT, category TEXT, price INTEGER);\nINSERT INTO products VALUES ('Laptop', 'electronics', 90000), ('Phone', 'electronics', 60000), ('Tablet', 'electronics', 45000), ('Chair', 'furniture', 12000), ('Desk', 'furniture', 30000), ('Lamp', 'furniture', 3000), ('Monitor', 'electronics', 25000);",
+    "sample_output": "Laptop\nPhone\nTablet",
+    "tests": [
+      {
+        "input": "CREATE TABLE products (name TEXT, category TEXT, price INTEGER);\nINSERT INTO products VALUES ('Laptop', 'electronics', 90000), ('Phone', 'electronics', 60000), ('Tablet', 'electronics', 45000), ('Chair', 'furniture', 12000), ('Desk', 'furniture', 30000), ('Lamp', 'furniture', 3000), ('Monitor', 'electronics', 25000);",
+        "output": "Laptop\nPhone\nTablet"
+      },
+      {
+        "input": "CREATE TABLE products (name TEXT, category TEXT, price INTEGER);\nINSERT INTO products VALUES ('Kettle', 'kitchen', 3500), ('Toaster', 'kitchen', 2800), ('Blender', 'kitchen', 4200), ('Mixer', 'kitchen', 3900), ('Oven', 'kitchen', 15000), ('Grill', 'kitchen', 11000), ('Scale', 'kitchen', 1500);",
+        "output": "Oven\nGrill\nBlender"
+      },
+      {
+        "input": "CREATE TABLE products (name TEXT, category TEXT, price INTEGER);\nINSERT INTO products VALUES ('Boots', 'shoes', 7000), ('Sneakers', 'shoes', 8500), ('Sandals', 'shoes', 3200), ('Jacket', 'clothes', 12000), ('Jeans', 'clothes', 4500), ('Hat', 'clothes', 1800);",
+        "output": "Jacket\nSneakers\nBoots"
+      },
+      {
+        "input": "CREATE TABLE products (name TEXT, category TEXT, price INTEGER);\nINSERT INTO products VALUES ('Novel', 'books', 800), ('Atlas', 'books', 2500), ('Poems', 'books', 600), ('Guide', 'books', 1400), ('Comics', 'books', 900), ('Encyclopedia', 'books', 3200);",
+        "output": "Encyclopedia\nAtlas\nGuide"
+      },
+      {
+        "input": "CREATE TABLE products (name TEXT, category TEXT, price INTEGER);\nINSERT INTO products VALUES ('Rose', 'plants', 450), ('Tulip', 'plants', 300), ('Cactus', 'plants', 250), ('Fern', 'plants', 700), ('Palm', 'plants', 1800), ('Orchid', 'plants', 1200), ('Basil', 'plants', 150);",
+        "output": "Palm\nOrchid\nFern"
+      },
+      {
+        "input": "CREATE TABLE products (name TEXT, category TEXT, price INTEGER);\nINSERT INTO products VALUES ('Hammer', 'tools', 2200), ('Drill', 'tools', 7500), ('Saw', 'tools', 3400), ('Wrench', 'tools', 1900), ('Level', 'tools', 2600), ('Tape', 'tools', 400);",
+        "output": "Drill\nSaw\nLevel"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-sql",
+    "course": "Intro to SQL",
+    "lesson": "ex_3"
+  },
+  {
+    "id": "kl-sql-04",
+    "block": "kl-sql",
+    "block_title": "Intro to SQL",
+    "number": 4,
+    "code": "KL-SQL-4",
+    "title": "Расходы на образование",
+    "statement": "По мотивам Kaggle Learn: Intro to SQL.\n\nТаблица `education(country TEXT, year INTEGER, indicator TEXT, value REAL)` содержит показатели стран. Рассмотрите только строки с `indicator = 'SE.XPD.TOTL.GD.ZS'` и годы с 2010 по 2017 включительно. Для каждой страны найдите среднее значение `value` и выведите страну с наибольшим средним в формате `country average`, где average — с двумя знаками после точки. Используйте `WHERE`, `GROUP BY` и `AVG`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Одна строка `country average` — страна и её среднее значение.",
+    "sample_input": "CREATE TABLE education (country TEXT, year INTEGER, indicator TEXT, value REAL);\nINSERT INTO education VALUES ('Kazakhstan', 2010, 'SE.XPD.TOTL.GD.ZS', 3.0), ('Kazakhstan', 2011, 'SE.XPD.TOTL.GD.ZS', 4.0), ('Belarus', 2012, 'SE.XPD.TOTL.GD.ZS', 5.0), ('Belarus', 2013, 'SE.XPD.TOTL.GD.ZS', 6.0), ('Belarus', 2013, 'SE.PRM.ENRR', 99.0), ('Armenia', 2014, 'SE.XPD.TOTL.GD.ZS', 2.0), ('Russia', 2009, 'SE.XPD.TOTL.GD.ZS', 9.0);",
+    "sample_output": "Belarus 5.50",
+    "tests": [
+      {
+        "input": "CREATE TABLE education (country TEXT, year INTEGER, indicator TEXT, value REAL);\nINSERT INTO education VALUES ('Kazakhstan', 2010, 'SE.XPD.TOTL.GD.ZS', 3.0), ('Kazakhstan', 2011, 'SE.XPD.TOTL.GD.ZS', 4.0), ('Belarus', 2012, 'SE.XPD.TOTL.GD.ZS', 5.0), ('Belarus', 2013, 'SE.XPD.TOTL.GD.ZS', 6.0), ('Belarus', 2013, 'SE.PRM.ENRR', 99.0), ('Armenia', 2014, 'SE.XPD.TOTL.GD.ZS', 2.0), ('Russia', 2009, 'SE.XPD.TOTL.GD.ZS', 9.0);",
+        "output": "Belarus 5.50"
+      },
+      {
+        "input": "CREATE TABLE education (country TEXT, year INTEGER, indicator TEXT, value REAL);\nINSERT INTO education VALUES ('Georgia', 2010, 'SE.XPD.TOTL.GD.ZS', 4.0), ('Georgia', 2011, 'SE.XPD.TOTL.GD.ZS', 4.5), ('Moldova', 2012, 'SE.XPD.TOTL.GD.ZS', 3.5), ('Moldova', 2013, 'SE.XPD.TOTL.GD.ZS', 4.0), ('Moldova', 2013, 'SE.PRM.ENRR', 50.0), ('Ukraine', 2015, 'SE.XPD.TOTL.GD.ZS', 4.25), ('Ukraine', 2016, 'SE.XPD.TOTL.GD.ZS', 3.75), ('Ukraine', 2010, 'SE.PRM.ENRR', 7.0);",
+        "output": "Georgia 4.25"
+      },
+      {
+        "input": "CREATE TABLE education (country TEXT, year INTEGER, indicator TEXT, value REAL);\nINSERT INTO education VALUES ('Latvia', 2010, 'SE.XPD.TOTL.GD.ZS', 5.0), ('Latvia', 2014, 'SE.XPD.TOTL.GD.ZS', 5.0), ('Estonia', 2011, 'SE.XPD.TOTL.GD.ZS', 4.0), ('Estonia', 2012, 'SE.XPD.TOTL.GD.ZS', 4.0), ('Estonia', 2013, 'SE.XPD.TOTL.GD.ZS', 4.0), ('Lithuania', 2016, 'SE.XPD.TOTL.GD.ZS', 3.3), ('Lithuania', 2017, 'SE.XPD.TOTL.GD.ZS', 3.5);",
+        "output": "Latvia 5.00"
+      },
+      {
+        "input": "CREATE TABLE education (country TEXT, year INTEGER, indicator TEXT, value REAL);\nINSERT INTO education VALUES ('Poland', 2010, 'SE.XPD.TOTL.GD.ZS', 4.2), ('Poland', 2015, 'SE.XPD.TOTL.GD.ZS', 5.0), ('Poland', 2016, 'SE.XPD.TOTL.GD.ZS', 5.4), ('Czechia', 2011, 'SE.XPD.TOTL.GD.ZS', 4.4), ('Czechia', 2012, 'SE.XPD.TOTL.GD.ZS', 4.6), ('Slovakia', 2013, 'SE.XPD.TOTL.GD.ZS', 7.0), ('Slovakia', 2014, 'SE.PRM.ENRR', 20.0), ('Hungary', 2008, 'SE.XPD.TOTL.GD.ZS', 8.0);",
+        "output": "Slovakia 7.00"
+      },
+      {
+        "input": "CREATE TABLE education (country TEXT, year INTEGER, indicator TEXT, value REAL);\nINSERT INTO education VALUES ('Turkey', 2010, 'SE.XPD.TOTL.GD.ZS', 2.5), ('Turkey', 2011, 'SE.XPD.TOTL.GD.ZS', 2.5), ('Turkey', 2012, 'SE.XPD.TOTL.GD.ZS', 2.5), ('Turkey', 2013, 'SE.XPD.TOTL.GD.ZS', 3.5), ('Greece', 2014, 'SE.XPD.TOTL.GD.ZS', 4.0), ('Greece', 2015, 'SE.XPD.TOTL.GD.ZS', 4.2), ('Bulgaria', 2016, 'SE.XPD.TOTL.GD.ZS', 3.8);",
+        "output": "Greece 4.10"
+      },
+      {
+        "input": "CREATE TABLE education (country TEXT, year INTEGER, indicator TEXT, value REAL);\nINSERT INTO education VALUES ('Chile', 2010, 'SE.XPD.TOTL.GD.ZS', 4.0), ('Chile', 2017, 'SE.XPD.TOTL.GD.ZS', 5.0), ('Peru', 2012, 'SE.XPD.TOTL.GD.ZS', 3.0), ('Peru', 2013, 'SE.XPD.TOTL.GD.ZS', 3.0), ('Peru', 2014, 'SE.XPD.TOTL.GD.ZS', 3.0), ('Argentina', 2011, 'SE.XPD.TOTL.GD.ZS', 5.5), ('Argentina', 2011, 'SE.PRM.ENRR', 11.0);",
+        "output": "Argentina 5.50"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-sql",
+    "course": "Intro to SQL",
+    "lesson": "ex_4"
+  },
+  {
+    "id": "kl-sql-05",
+    "block": "kl-sql",
+    "block_title": "Intro to SQL",
+    "number": 5,
+    "code": "KL-SQL-5",
+    "title": "Оплаченные заказы",
+    "statement": "По мотивам Kaggle Learn: Intro to SQL.\n\nДаны таблицы `customers(id INTEGER, name TEXT, city TEXT)` и `orders(id INTEGER, customer_id INTEGER, amount INTEGER, status TEXT)`. Для каждого клиента сложите суммы только оплаченных заказов (`status = 'paid'`). Выведите клиентов, у которых итог не меньше 100, в формате `name:total`, отсортировав по итогу по убыванию, а при равенстве — по имени. Используйте `JOIN`, `GROUP BY` и `HAVING`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Строки `name:total`, по одной на подходящего клиента.",
+    "sample_input": "CREATE TABLE customers (id INTEGER, name TEXT, city TEXT);\nCREATE TABLE orders (id INTEGER, customer_id INTEGER, amount INTEGER, status TEXT);\nINSERT INTO customers VALUES (1, 'anna', 'Moscow'), (2, 'boris', 'Kazan'), (3, 'vera', 'Omsk'), (4, 'gleb', 'Ufa');\nINSERT INTO orders VALUES (1, 1, 60, 'paid'), (2, 1, 50, 'paid'), (3, 2, 40, 'paid'), (4, 2, 30, 'cancelled'), (5, 3, 120, 'paid'), (6, 4, 10, 'paid');",
+    "sample_output": "vera:120\nanna:110",
+    "tests": [
+      {
+        "input": "CREATE TABLE customers (id INTEGER, name TEXT, city TEXT);\nCREATE TABLE orders (id INTEGER, customer_id INTEGER, amount INTEGER, status TEXT);\nINSERT INTO customers VALUES (1, 'anna', 'Moscow'), (2, 'boris', 'Kazan'), (3, 'vera', 'Omsk'), (4, 'gleb', 'Ufa');\nINSERT INTO orders VALUES (1, 1, 60, 'paid'), (2, 1, 50, 'paid'), (3, 2, 40, 'paid'), (4, 2, 30, 'cancelled'), (5, 3, 120, 'paid'), (6, 4, 10, 'paid');",
+        "output": "vera:120\nanna:110"
+      },
+      {
+        "input": "CREATE TABLE customers (id INTEGER, name TEXT, city TEXT);\nCREATE TABLE orders (id INTEGER, customer_id INTEGER, amount INTEGER, status TEXT);\nINSERT INTO customers VALUES (1, 'dina', 'Kazan'), (2, 'oleg', 'Omsk'), (3, 'marina', 'Perm'), (4, 'pavel', 'Tula'), (5, 'sveta', 'Sochi');\nINSERT INTO orders VALUES (1, 1, 80, 'paid'), (2, 1, 70, 'paid'), (3, 2, 100, 'paid'), (4, 2, 60, 'cancelled'), (5, 3, 40, 'paid'), (6, 4, 200, 'paid'), (7, 5, 30, 'paid');",
+        "output": "pavel:200\ndina:150\noleg:100"
+      },
+      {
+        "input": "CREATE TABLE customers (id INTEGER, name TEXT, city TEXT);\nCREATE TABLE orders (id INTEGER, customer_id INTEGER, amount INTEGER, status TEXT);\nINSERT INTO customers VALUES (1, 'igor', 'Minsk'), (2, 'timur', 'Baku'), (3, 'zoya', 'Tbilisi');\nINSERT INTO orders VALUES (1, 1, 50, 'paid'), (2, 1, 49, 'paid'), (3, 2, 120, 'paid'), (4, 3, 150, 'paid'), (5, 3, 50, 'paid');",
+        "output": "zoya:200\ntimur:120"
+      },
+      {
+        "input": "CREATE TABLE customers (id INTEGER, name TEXT, city TEXT);\nCREATE TABLE orders (id INTEGER, customer_id INTEGER, amount INTEGER, status TEXT);\nINSERT INTO customers VALUES (1, 'anna', 'Moscow'), (2, 'boris', 'Kazan'), (3, 'vera', 'Omsk'), (4, 'gleb', 'Ufa'), (5, 'dina', 'Samara');\nINSERT INTO orders VALUES (1, 1, 60, 'paid'), (2, 1, 40, 'paid'), (3, 2, 100, 'paid'), (4, 3, 99, 'paid'), (5, 4, 101, 'paid'), (6, 5, 20, 'paid');",
+        "output": "gleb:101\nanna:100\nboris:100"
+      },
+      {
+        "input": "CREATE TABLE customers (id INTEGER, name TEXT, city TEXT);\nCREATE TABLE orders (id INTEGER, customer_id INTEGER, amount INTEGER, status TEXT);\nINSERT INTO customers VALUES (1, 'egor', 'Perm'), (2, 'zoya', 'Omsk');\nINSERT INTO orders VALUES (1, 1, 60, 'paid'), (2, 1, 60, 'paid'), (3, 2, 110, 'paid');",
+        "output": "egor:120\nzoya:110"
+      },
+      {
+        "input": "CREATE TABLE customers (id INTEGER, name TEXT, city TEXT);\nCREATE TABLE orders (id INTEGER, customer_id INTEGER, amount INTEGER, status TEXT);\nINSERT INTO customers VALUES (1, 'lev', 'Tula'), (2, 'nina', 'Sochi'), (3, 'pavel', 'Orel');\nINSERT INTO orders VALUES (1, 1, 150, 'paid'), (2, 2, 90, 'paid'), (3, 2, 30, 'paid'), (4, 3, 500, 'refunded'), (5, 3, 105, 'paid');",
+        "output": "lev:150\nnina:120\npavel:105"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-sql",
+    "course": "Intro to SQL",
+    "lesson": "ex_5"
+  },
+  {
+    "id": "kl-sql-advanced-01",
+    "block": "kl-sql-advanced",
+    "block_title": "Advanced SQL",
+    "number": 1,
+    "code": "KL-SQLA-1",
+    "title": "Первый ответ",
+    "statement": "По мотивам Kaggle Learn: Advanced SQL.\n\nТаблица `posts(id INTEGER, post_type TEXT, creation_date TEXT, parent_id INTEGER)` описывает вопросы и ответы форума. У вопроса `post_type = 'question'`, у ответа — `'answer'`, а `parent_id` ответа равен `id` вопроса. Для каждого вопроса, у которого есть хотя бы один ответ, найдите время до первого ответа в часах. Выведите среднее по всем таким вопросам с двумя знаками после точки. Даты заданы в формате `YYYY-MM-DD HH:MM:SS`, удобно использовать `julianday`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после точки — среднее время до первого ответа в часах.",
+    "sample_input": "CREATE TABLE posts (id INTEGER, post_type TEXT, creation_date TEXT, parent_id INTEGER);\nINSERT INTO posts VALUES (1, 'question', '2019-01-01 09:00:00', NULL), (2, 'answer', '2019-01-01 12:30:00', 1), (3, 'answer', '2019-01-01 13:00:00', 1), (4, 'question', '2019-01-02 08:00:00', NULL), (5, 'answer', '2019-01-02 20:00:00', 4), (6, 'question', '2019-01-03 10:00:00', NULL);",
+    "sample_output": "7.75",
+    "tests": [
+      {
+        "input": "CREATE TABLE posts (id INTEGER, post_type TEXT, creation_date TEXT, parent_id INTEGER);\nINSERT INTO posts VALUES (1, 'question', '2019-01-01 09:00:00', NULL), (2, 'answer', '2019-01-01 12:30:00', 1), (3, 'answer', '2019-01-01 13:00:00', 1), (4, 'question', '2019-01-02 08:00:00', NULL), (5, 'answer', '2019-01-02 20:00:00', 4), (6, 'question', '2019-01-03 10:00:00', NULL);",
+        "output": "7.75"
+      },
+      {
+        "input": "CREATE TABLE posts (id INTEGER, post_type TEXT, creation_date TEXT, parent_id INTEGER);\nINSERT INTO posts VALUES (1, 'question', '2024-02-01 08:00:00', NULL), (2, 'answer', '2024-02-01 10:00:00', 1), (3, 'question', '2024-02-01 07:00:00', NULL), (4, 'answer', '2024-02-02 09:00:00', 3), (5, 'question', '2024-02-02 11:00:00', NULL), (6, 'answer', '2024-02-02 16:00:00', 5), (7, 'question', '2024-02-02 08:00:00', NULL);",
+        "output": "11.00"
+      },
+      {
+        "input": "CREATE TABLE posts (id INTEGER, post_type TEXT, creation_date TEXT, parent_id INTEGER);\nINSERT INTO posts VALUES (1, 'question', '2024-03-10 09:15:00', NULL), (2, 'answer', '2024-03-10 13:45:00', 1);",
+        "output": "4.50"
+      },
+      {
+        "input": "CREATE TABLE posts (id INTEGER, post_type TEXT, creation_date TEXT, parent_id INTEGER);\nINSERT INTO posts VALUES (1, 'question', '2024-04-01 10:00:00', NULL), (2, 'answer', '2024-04-01 11:15:00', 1), (3, 'question', '2024-04-01 12:00:00', NULL), (4, 'answer', '2024-04-01 14:45:00', 3);",
+        "output": "2.00"
+      },
+      {
+        "input": "CREATE TABLE posts (id INTEGER, post_type TEXT, creation_date TEXT, parent_id INTEGER);\nINSERT INTO posts VALUES (1, 'question', '2024-05-01 06:00:00', NULL), (2, 'answer', '2024-05-01 06:30:00', 1), (3, 'question', '2024-05-01 08:00:00', NULL), (4, 'answer', '2024-05-01 09:30:00', 3), (5, 'question', '2024-05-01 10:00:00', NULL), (6, 'answer', '2024-05-01 17:00:00', 5), (7, 'question', '2024-05-01 20:00:00', NULL), (8, 'answer', '2024-05-02 12:00:00', 7);",
+        "output": "6.25"
+      },
+      {
+        "input": "CREATE TABLE posts (id INTEGER, post_type TEXT, creation_date TEXT, parent_id INTEGER);\nINSERT INTO posts VALUES (1, 'question', '2024-06-01 08:00:00', NULL), (2, 'answer', '2024-06-01 17:00:00', 1), (3, 'question', '2024-06-01 06:00:00', NULL), (4, 'answer', '2024-06-01 21:00:00', 3), (5, 'question', '2024-06-02 09:00:00', NULL), (6, 'answer', '2024-06-02 12:00:00', 5);",
+        "output": "9.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/advanced-sql",
+    "course": "Advanced SQL",
+    "lesson": "ex_1"
+  },
+  {
+    "id": "kl-sql-advanced-02",
+    "block": "kl-sql-advanced",
+    "block_title": "Advanced SQL",
+    "number": 2,
+    "code": "KL-SQLA-2",
+    "title": "Накопительный пробег",
+    "statement": "По мотивам Kaggle Learn: Advanced SQL.\n\nТаблица `rides(ride_id INTEGER, ride_date TEXT, distance_km INTEGER)` хранит отдельные поездки. Сначала сложите расстояние по каждой дате, а затем выведите накопительную сумму по датам в формате `date:total`, по одной строке на дату, в порядке возрастания даты. Используйте оконную функцию `SUM(...) OVER (ORDER BY ...)`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Строки `date:total` с накопительным итогом по возрастанию даты.",
+    "sample_input": "CREATE TABLE rides (ride_id INTEGER, ride_date TEXT, distance_km INTEGER);\nINSERT INTO rides VALUES (1, '2024-03-01', 10), (2, '2024-03-01', 15), (3, '2024-03-02', 5), (4, '2024-03-03', 20), (5, '2024-03-03', 10);",
+    "sample_output": "2024-03-01:25\n2024-03-02:30\n2024-03-03:60",
+    "tests": [
+      {
+        "input": "CREATE TABLE rides (ride_id INTEGER, ride_date TEXT, distance_km INTEGER);\nINSERT INTO rides VALUES (1, '2024-03-01', 10), (2, '2024-03-01', 15), (3, '2024-03-02', 5), (4, '2024-03-03', 20), (5, '2024-03-03', 10);",
+        "output": "2024-03-01:25\n2024-03-02:30\n2024-03-03:60"
+      },
+      {
+        "input": "CREATE TABLE rides (ride_id INTEGER, ride_date TEXT, distance_km INTEGER);\nINSERT INTO rides VALUES (1, '2024-04-01', 8), (2, '2024-04-01', 12), (3, '2024-04-02', 7), (4, '2024-04-03', 3), (5, '2024-04-03', 10), (6, '2024-04-04', 5);",
+        "output": "2024-04-01:20\n2024-04-02:27\n2024-04-03:40\n2024-04-04:45"
+      },
+      {
+        "input": "CREATE TABLE rides (ride_id INTEGER, ride_date TEXT, distance_km INTEGER);\nINSERT INTO rides VALUES (1, '2024-05-01', 30), (2, '2024-05-02', 20), (3, '2024-05-02', 20), (4, '2024-05-03', 10);",
+        "output": "2024-05-01:30\n2024-05-02:70\n2024-05-03:80"
+      },
+      {
+        "input": "CREATE TABLE rides (ride_id INTEGER, ride_date TEXT, distance_km INTEGER);\nINSERT INTO rides VALUES (1, '2024-06-01', 5), (2, '2024-06-01', 5), (3, '2024-06-01', 5), (4, '2024-06-02', 1), (5, '2024-06-03', 14), (6, '2024-06-04', 10), (7, '2024-06-05', 2), (8, '2024-06-05', 8);",
+        "output": "2024-06-01:15\n2024-06-02:16\n2024-06-03:30\n2024-06-04:40\n2024-06-05:50"
+      },
+      {
+        "input": "CREATE TABLE rides (ride_id INTEGER, ride_date TEXT, distance_km INTEGER);\nINSERT INTO rides VALUES (1, '2024-07-01', 100), (2, '2024-07-02', 50), (3, '2024-07-03', 25), (4, '2024-07-04', 12), (5, '2024-07-04', 13);",
+        "output": "2024-07-01:100\n2024-07-02:150\n2024-07-03:175\n2024-07-04:200"
+      },
+      {
+        "input": "CREATE TABLE rides (ride_id INTEGER, ride_date TEXT, distance_km INTEGER);\nINSERT INTO rides VALUES (1, '2024-08-01', 9), (2, '2024-08-01', 1), (3, '2024-08-02', 15), (4, '2024-08-03', 10), (5, '2024-08-03', 5);",
+        "output": "2024-08-01:10\n2024-08-02:25\n2024-08-03:40"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/advanced-sql",
+    "course": "Advanced SQL",
+    "lesson": "ex_2"
+  },
+  {
+    "id": "kl-sql-advanced-03",
+    "block": "kl-sql-advanced",
+    "block_title": "Advanced SQL",
+    "number": 3,
+    "code": "KL-SQLA-3",
+    "title": "Главный язык репозитория",
+    "statement": "По мотивам Kaggle Learn: Advanced SQL.\n\nТаблица `repo_languages(repo TEXT, language TEXT, bytes INTEGER)` показывает, сколько байтов кода написано на каждом языке в репозитории. Для каждого репозитория выберите язык с наибольшим `bytes`; при равенстве выбирайте меньший по алфавиту. Выведите `repo:language`, отсортировав строки по имени репозитория. Удобно применить `ROW_NUMBER()` с `PARTITION BY repo`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Строки `repo:language`, по одной на репозиторий.",
+    "sample_input": "CREATE TABLE repo_languages (repo TEXT, language TEXT, bytes INTEGER);\nINSERT INTO repo_languages VALUES ('alpha', 'Python', 5000), ('alpha', 'C++', 1200), ('alpha', 'Rust', 900), ('beta', 'JavaScript', 3000), ('beta', 'TypeScript', 2800), ('gamma', 'Go', 700), ('gamma', 'C', 700);",
+    "sample_output": "alpha:Python\nbeta:JavaScript\ngamma:C",
+    "tests": [
+      {
+        "input": "CREATE TABLE repo_languages (repo TEXT, language TEXT, bytes INTEGER);\nINSERT INTO repo_languages VALUES ('alpha', 'Python', 5000), ('alpha', 'C++', 1200), ('alpha', 'Rust', 900), ('beta', 'JavaScript', 3000), ('beta', 'TypeScript', 2800), ('gamma', 'Go', 700), ('gamma', 'C', 700);",
+        "output": "alpha:Python\nbeta:JavaScript\ngamma:C"
+      },
+      {
+        "input": "CREATE TABLE repo_languages (repo TEXT, language TEXT, bytes INTEGER);\nINSERT INTO repo_languages VALUES ('web', 'Python', 4000), ('web', 'Ruby', 1500), ('web', 'Go', 1500), ('cli', 'Rust', 2200), ('cli', 'C', 2200), ('ml', 'Python', 9000), ('ml', 'R', 800), ('ml', 'Julia', 300);",
+        "output": "cli:C\nml:Python\nweb:Python"
+      },
+      {
+        "input": "CREATE TABLE repo_languages (repo TEXT, language TEXT, bytes INTEGER);\nINSERT INTO repo_languages VALUES ('core', 'C++', 10000), ('core', 'C', 15000), ('core', 'Rust', 9000), ('docs', 'Markdown', 5000), ('docs', 'HTML', 7000), ('tools', 'Python', 3000), ('tools', 'Bash', 3000), ('tools', 'Go', 1000);",
+        "output": "core:C\ndocs:HTML\ntools:Bash"
+      },
+      {
+        "input": "CREATE TABLE repo_languages (repo TEXT, language TEXT, bytes INTEGER);\nINSERT INTO repo_languages VALUES ('api', 'Java', 6000), ('api', 'Kotlin', 6000), ('ui', 'TypeScript', 8000), ('ui', 'JavaScript', 12000), ('ui', 'CSS', 2000), ('db', 'SQL', 4000), ('db', 'PLpgSQL', 5000);",
+        "output": "api:Java\ndb:PLpgSQL\nui:JavaScript"
+      },
+      {
+        "input": "CREATE TABLE repo_languages (repo TEXT, language TEXT, bytes INTEGER);\nINSERT INTO repo_languages VALUES ('mobile', 'Swift', 7000), ('mobile', 'Kotlin', 9000), ('desktop', 'C#', 5000), ('desktop', 'C++', 5000), ('desktop', 'Rust', 3000), ('games', 'C++', 9000), ('games', 'C#', 4000);",
+        "output": "desktop:C#\ngames:C++\nmobile:Kotlin"
+      },
+      {
+        "input": "CREATE TABLE repo_languages (repo TEXT, language TEXT, bytes INTEGER);\nINSERT INTO repo_languages VALUES ('a', 'Go', 1000), ('a', 'Rust', 2000), ('b', 'Python', 500), ('b', 'C', 800), ('c', 'SQL', 300), ('c', 'R', 300);",
+        "output": "a:Rust\nb:C\nc:R"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/advanced-sql",
+    "course": "Advanced SQL",
+    "lesson": "ex_3"
+  },
+  {
+    "id": "kl-sql-advanced-04",
+    "block": "kl-sql-advanced",
+    "block_title": "Advanced SQL",
+    "number": 4,
+    "code": "KL-SQLA-4",
+    "title": "Интервал между поездками",
+    "statement": "По мотивам Kaggle Learn: Advanced SQL.\n\nТаблица `taxi_trips(taxi_id INTEGER, trip_id INTEGER, start_time TEXT)` содержит поездки такси. Для каждого такси, совершившего хотя бы две поездки, найдите минимальный интервал в минутах между началами соседних по времени поездок. Выведите `taxi_id:minutes`, отсортировав по `taxi_id` по возрастанию. Используйте `LAG(...) OVER (PARTITION BY ... ORDER BY ...)`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Строки `taxi_id:minutes` по возрастанию идентификатора такси.",
+    "sample_input": "CREATE TABLE taxi_trips (taxi_id INTEGER, trip_id INTEGER, start_time TEXT);\nINSERT INTO taxi_trips VALUES (1, 1, '2024-01-05 08:00:00'), (1, 2, '2024-01-05 08:25:00'), (1, 3, '2024-01-05 10:00:00'), (2, 4, '2024-01-05 09:00:00'), (2, 5, '2024-01-05 09:40:00');",
+    "sample_output": "1:25\n2:40",
+    "tests": [
+      {
+        "input": "CREATE TABLE taxi_trips (taxi_id INTEGER, trip_id INTEGER, start_time TEXT);\nINSERT INTO taxi_trips VALUES (1, 1, '2024-01-05 08:00:00'), (1, 2, '2024-01-05 08:25:00'), (1, 3, '2024-01-05 10:00:00'), (2, 4, '2024-01-05 09:00:00'), (2, 5, '2024-01-05 09:40:00');",
+        "output": "1:25\n2:40"
+      },
+      {
+        "input": "CREATE TABLE taxi_trips (taxi_id INTEGER, trip_id INTEGER, start_time TEXT);\nINSERT INTO taxi_trips VALUES (1, 1, '2024-02-01 07:00:00'), (1, 2, '2024-02-01 07:15:00'), (1, 3, '2024-02-01 07:45:00'), (2, 4, '2024-02-01 08:00:00'), (2, 5, '2024-02-01 10:00:00'), (3, 6, '2024-02-01 09:00:00'), (3, 7, '2024-02-01 09:05:00'), (3, 8, '2024-02-01 12:00:00');",
+        "output": "1:15\n2:120\n3:5"
+      },
+      {
+        "input": "CREATE TABLE taxi_trips (taxi_id INTEGER, trip_id INTEGER, start_time TEXT);\nINSERT INTO taxi_trips VALUES (5, 1, '2024-03-01 10:00:00'), (5, 2, '2024-03-01 10:50:00'), (6, 3, '2024-03-01 11:00:00'), (6, 4, '2024-03-01 11:20:00'), (6, 5, '2024-03-01 11:40:00');",
+        "output": "5:50\n6:20"
+      },
+      {
+        "input": "CREATE TABLE taxi_trips (taxi_id INTEGER, trip_id INTEGER, start_time TEXT);\nINSERT INTO taxi_trips VALUES (2, 1, '2024-04-01 06:00:00'), (2, 2, '2024-04-01 06:45:00'), (2, 3, '2024-04-01 07:00:00'), (2, 4, '2024-04-01 09:00:00'), (4, 5, '2024-04-01 06:30:00'), (4, 6, '2024-04-01 07:30:00');",
+        "output": "2:15\n4:60"
+      },
+      {
+        "input": "CREATE TABLE taxi_trips (taxi_id INTEGER, trip_id INTEGER, start_time TEXT);\nINSERT INTO taxi_trips VALUES (1, 1, '2024-05-01 12:00:00'), (1, 2, '2024-05-01 12:10:00'), (1, 3, '2024-05-01 12:11:00'), (1, 4, '2024-05-01 12:40:00'), (3, 5, '2024-05-01 13:00:00'), (3, 6, '2024-05-01 13:30:00'), (7, 7, '2024-05-01 14:00:00'), (7, 8, '2024-05-01 15:00:00');",
+        "output": "1:1\n3:30\n7:60"
+      },
+      {
+        "input": "CREATE TABLE taxi_trips (taxi_id INTEGER, trip_id INTEGER, start_time TEXT);\nINSERT INTO taxi_trips VALUES (8, 1, '2024-06-01 15:00:00'), (8, 2, '2024-06-01 15:05:00'), (9, 3, '2024-06-01 16:00:00'), (9, 4, '2024-06-01 16:40:00'), (9, 5, '2024-06-01 16:45:00');",
+        "output": "8:5\n9:5"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/advanced-sql",
+    "course": "Advanced SQL",
+    "lesson": "ex_4"
+  },
+  {
+    "id": "kl-sql-advanced-05",
+    "block": "kl-sql-advanced",
+    "block_title": "Advanced SQL",
+    "number": 5,
+    "code": "KL-SQLA-5",
+    "title": "Лучшая категория",
+    "statement": "По мотивам Kaggle Learn: Advanced SQL.\n\nВ таблице `products(id INTEGER, category TEXT, price INTEGER)` лежит каталог товаров. Рассмотрите только категории, в которых не меньше пяти товаров, и найдите категорию с наибольшей средней ценой. Выведите `category:average` с двумя знаками после точки. Используйте `GROUP BY` и `HAVING COUNT(*) >= 5`.",
+    "input_format": "SQL-скрипт для SQLite (CREATE TABLE и INSERT); доступен как файловый объект `dataset`.",
+    "output_format": "Одна строка `category:average` — лучшая категория и её средняя цена.",
+    "sample_input": "CREATE TABLE products (id INTEGER, category TEXT, price INTEGER);\nINSERT INTO products VALUES (1, 'books', 120), (2, 'books', 130), (3, 'books', 140), (4, 'books', 150), (5, 'books', 160), (6, 'games', 200), (7, 'games', 220), (8, 'games', 240), (9, 'games', 260), (10, 'games', 280), (11, 'tools', 90), (12, 'tools', 100), (13, 'tools', 110), (14, 'tools', 120), (15, 'tools', 130), (16, 'food', 999), (17, 'food', 999), (18, 'food', 999);",
+    "sample_output": "games:240.00",
+    "tests": [
+      {
+        "input": "CREATE TABLE products (id INTEGER, category TEXT, price INTEGER);\nINSERT INTO products VALUES (1, 'books', 120), (2, 'books', 130), (3, 'books', 140), (4, 'books', 150), (5, 'books', 160), (6, 'games', 200), (7, 'games', 220), (8, 'games', 240), (9, 'games', 260), (10, 'games', 280), (11, 'tools', 90), (12, 'tools', 100), (13, 'tools', 110), (14, 'tools', 120), (15, 'tools', 130), (16, 'food', 999), (17, 'food', 999), (18, 'food', 999);",
+        "output": "games:240.00"
+      },
+      {
+        "input": "CREATE TABLE products (id INTEGER, category TEXT, price INTEGER);\nINSERT INTO products VALUES (1, 'A', 50), (2, 'A', 60), (3, 'A', 70), (4, 'A', 80), (5, 'A', 90), (6, 'B', 100), (7, 'B', 110), (8, 'B', 120), (9, 'B', 130), (10, 'B', 140), (11, 'C', 30), (12, 'C', 40), (13, 'C', 50), (14, 'C', 60), (15, 'C', 70), (16, 'D', 500), (17, 'D', 500);",
+        "output": "B:120.00"
+      },
+      {
+        "input": "CREATE TABLE products (id INTEGER, category TEXT, price INTEGER);\nINSERT INTO products VALUES (1, 'x', 10), (2, 'x', 20), (3, 'x', 30), (4, 'x', 40), (5, 'x', 50), (6, 'y', 15), (7, 'y', 25), (8, 'y', 35), (9, 'y', 45), (10, 'y', 55), (11, 'z', 5), (12, 'z', 5), (13, 'z', 5), (14, 'z', 5), (15, 'z', 5), (16, 'w', 100), (17, 'w', 100), (18, 'w', 100), (19, 'w', 100);",
+        "output": "y:35.00"
+      },
+      {
+        "input": "CREATE TABLE products (id INTEGER, category TEXT, price INTEGER);\nINSERT INTO products VALUES (1, 'basic', 300), (2, 'basic', 300), (3, 'basic', 300), (4, 'basic', 300), (5, 'basic', 300), (6, 'pro', 400), (7, 'pro', 400), (8, 'pro', 400), (9, 'pro', 400), (10, 'pro', 400), (11, 'max', 500), (12, 'max', 500), (13, 'max', 500), (14, 'max', 500), (15, 'max', 500), (16, 'trial', 1000), (17, 'trial', 1000);",
+        "output": "max:500.00"
+      },
+      {
+        "input": "CREATE TABLE products (id INTEGER, category TEXT, price INTEGER);\nINSERT INTO products VALUES (1, 'north', 70), (2, 'north', 80), (3, 'north', 90), (4, 'north', 100), (5, 'north', 110), (6, 'south', 110), (7, 'south', 120), (8, 'south', 130), (9, 'south', 140), (10, 'south', 150), (11, 'west', 60), (12, 'west', 70), (13, 'west', 80), (14, 'west', 90), (15, 'west', 100);",
+        "output": "south:130.00"
+      },
+      {
+        "input": "CREATE TABLE products (id INTEGER, category TEXT, price INTEGER);\nINSERT INTO products VALUES (1, 'small', 10), (2, 'small', 20), (3, 'small', 30), (4, 'small', 40), (5, 'small', 50), (6, 'medium', 60), (7, 'medium', 70), (8, 'medium', 80), (9, 'medium', 90), (10, 'medium', 100), (11, 'large', 110), (12, 'large', 120), (13, 'large', 130), (14, 'large', 140), (15, 'large', 150), (16, 'huge', 999), (17, 'huge', 999), (18, 'huge', 999), (19, 'huge', 999);",
+        "output": "large:130.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/advanced-sql",
+    "course": "Advanced SQL",
+    "lesson": "ex_5"
+  },
+  {
+    "id": "kl-geo-01",
+    "block": "kl-geo",
+    "block_title": "Geospatial Analysis",
+    "number": 1,
+    "code": "KL-GEO-1",
+    "title": "Расстояние по гаверсинусу",
+    "statement": "По мотивам Kaggle Learn: Geospatial Analysis.\n\nCSV-файл содержит одну строку с координатами двух точек: `from_lat,from_lon,to_lat,to_lon`. Вычислите расстояние между ними по формуле гаверсинусов с радиусом Земли 6371 км:\n\n`a = sin^2(dphi/2) + cos(phi1) * cos(phi2) * sin^2(dlambda/2)`, `d = 2 * R * asin(sqrt(a))`,\n\nгде phi — широта, lambda — долгота в радианах. Выведите расстояние в километрах с двумя знаками после точки.",
+    "input_format": "CSV-таблица с заголовком `from_lat,from_lon,to_lat,to_lon`; доступна как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после точки — расстояние в километрах.",
+    "sample_input": "from_lat,from_lon,to_lat,to_lon\n55.75,37.62,55.79,49.12",
+    "sample_output": "718.50",
+    "tests": [
+      {
+        "input": "from_lat,from_lon,to_lat,to_lon\n55.75,37.62,55.79,49.12",
+        "output": "718.50"
+      },
+      {
+        "input": "from_lat,from_lon,to_lat,to_lon\n59.93,30.36,55.75,37.62",
+        "output": "632.29"
+      },
+      {
+        "input": "from_lat,from_lon,to_lat,to_lon\n43.12,131.89,55.03,82.92",
+        "output": "3715.05"
+      },
+      {
+        "input": "from_lat,from_lon,to_lat,to_lon\n48.71,44.51,47.24,39.71",
+        "output": "392.83"
+      },
+      {
+        "input": "from_lat,from_lon,to_lat,to_lon\n56.84,60.61,54.99,73.37",
+        "output": "819.99"
+      },
+      {
+        "input": "from_lat,from_lon,to_lat,to_lon\n68.97,33.08,69.35,88.20",
+        "output": "2107.28"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/geospatial-analysis",
+    "course": "Geospatial Analysis",
+    "lesson": "ex_1"
+  },
+  {
+    "id": "kl-geo-02",
+    "block": "kl-geo",
+    "block_title": "Geospatial Analysis",
+    "number": 2,
+    "code": "KL-GEO-2",
+    "title": "Границы координат",
+    "statement": "По мотивам Kaggle Learn: Geospatial Analysis.\n\nCSV-таблица `city,lat,lon` содержит координаты городов. Найдите минимальную и максимальную широту, а также минимальную и максимальную долготу. Выведите четыре числа через пробел в порядке `min_lat max_lat min_lon max_lon`, каждое с двумя знаками после точки.",
+    "input_format": "CSV-таблица с заголовком `city,lat,lon`; доступна как файловый объект `dataset`.",
+    "output_format": "Четыре числа через пробел: min_lat max_lat min_lon max_lon.",
+    "sample_input": "city,lat,lon\nMoscow,55.75,37.62\nKazan,55.79,49.12\nOmsk,54.99,73.37\nSochi,43.60,39.73\nMurmansk,68.97,33.08\nVladivostok,43.12,131.89",
+    "sample_output": "43.12 68.97 33.08 131.89",
+    "tests": [
+      {
+        "input": "city,lat,lon\nMoscow,55.75,37.62\nKazan,55.79,49.12\nOmsk,54.99,73.37\nSochi,43.60,39.73\nMurmansk,68.97,33.08\nVladivostok,43.12,131.89",
+        "output": "43.12 68.97 33.08 131.89"
+      },
+      {
+        "input": "city,lat,lon\nUfa,54.74,55.97\nSamara,53.20,50.15\nPerm,58.01,56.24\nOrenburg,51.77,55.10\nChelyabinsk,55.16,61.40",
+        "output": "51.77 58.01 50.15 61.40"
+      },
+      {
+        "input": "city,lat,lon\nTula,54.19,37.62\nOrel,52.97,36.07\nKursk,51.73,36.19\nLipetsk,52.61,39.60\nVoronezh,51.66,39.20",
+        "output": "51.66 54.19 36.07 39.60"
+      },
+      {
+        "input": "city,lat,lon\nMinsk,53.90,27.57\nBrest,52.10,23.73\nVitebsk,55.19,30.20\nGomel,52.44,30.98",
+        "output": "52.10 55.19 23.73 30.98"
+      },
+      {
+        "input": "city,lat,lon\nTbilisi,41.72,44.79\nBatumi,41.64,41.64\nKutaisi,42.27,42.70\nYerevan,40.18,44.51",
+        "output": "40.18 42.27 41.64 44.79"
+      },
+      {
+        "input": "city,lat,lon\nAstana,51.17,71.45\nAlmaty,43.24,76.95\nAktobe,50.28,57.17\nAtyrau,47.09,51.92\nKaraganda,49.80,73.10",
+        "output": "43.24 51.17 51.92 76.95"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/geospatial-analysis",
+    "course": "Geospatial Analysis",
+    "lesson": "ex_2"
+  },
+  {
+    "id": "kl-geo-03",
+    "block": "kl-geo",
+    "block_title": "Geospatial Analysis",
+    "number": 3,
+    "code": "KL-GEO-3",
+    "title": "Ближайший город",
+    "statement": "По мотивам Kaggle Learn: Geospatial Analysis.\n\nCSV-таблица `city,lat,lon` содержит координаты городов. Для каждой строки вычислите расстояние до точки с координатами 55.75, 37.62 по формуле гаверсинусов с радиусом Земли 6371 км. Выведите ближайший город и расстояние в формате `city:km`, где km — с двумя знаками после точки. Ближайший город определён однозначно.",
+    "input_format": "CSV-таблица с заголовком `city,lat,lon`; доступна как файловый объект `dataset`.",
+    "output_format": "Одна строка `city:km` — ближайший город и расстояние до него.",
+    "sample_input": "city,lat,lon\nKazan,55.79,49.12\nOmsk,54.99,73.37\nUfa,54.74,55.97\nSamara,53.20,50.15\nPerm,58.01,56.24",
+    "sample_output": "Kazan:718.50",
+    "tests": [
+      {
+        "input": "city,lat,lon\nKazan,55.79,49.12\nOmsk,54.99,73.37\nUfa,54.74,55.97\nSamara,53.20,50.15\nPerm,58.01,56.24",
+        "output": "Kazan:718.50"
+      },
+      {
+        "input": "city,lat,lon\nTula,54.19,37.62\nOrel,52.97,36.07\nKursk,51.73,36.19\nLipetsk,52.61,39.60",
+        "output": "Tula:173.46"
+      },
+      {
+        "input": "city,lat,lon\nSaint Petersburg,59.93,30.36\nNovgorod,58.52,31.27\nPskov,57.82,28.33\nTver,56.86,35.90",
+        "output": "Tver:162.75"
+      },
+      {
+        "input": "city,lat,lon\nNizhny Novgorod,56.33,44.00\nKazan,55.79,49.12\nRyazan,54.63,39.74\nYaroslavl,57.63,39.87",
+        "output": "Ryazan:183.34"
+      },
+      {
+        "input": "city,lat,lon\nSochi,43.60,39.73\nVolgograd,48.71,44.51\nRostov,47.24,39.71\nKrasnodar,45.04,38.98",
+        "output": "Volgograd:911.68"
+      },
+      {
+        "input": "city,lat,lon\nMurmansk,68.97,33.08\nArkhangelsk,64.54,40.54\nVologda,59.22,39.90\nPetrozavodsk,61.79,34.35",
+        "output": "Vologda:409.14"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/geospatial-analysis",
+    "course": "Geospatial Analysis",
+    "lesson": "ex_3"
+  },
+  {
+    "id": "kl-geo-04",
+    "block": "kl-geo",
+    "block_title": "Geospatial Analysis",
+    "number": 4,
+    "code": "KL-GEO-4",
+    "title": "Широтные полосы",
+    "statement": "По мотивам Kaggle Learn: Geospatial Analysis.\n\nCSV-таблица `station,lat,lon` содержит координаты станций. Разбейте станции на полосы по широте шириной 10 градусов: `band = floor(lat / 10) * 10`, где `floor` — округление вниз. Выведите `band:count` для всех непустых полос в порядке возрастания номера полосы. Например, широта 55.7 попадает в полосу 50.",
+    "input_format": "CSV-таблица с заголовком `station,lat,lon`; доступна как файловый объект `dataset`.",
+    "output_format": "Строки `band:count` по возрастанию полосы.",
+    "sample_input": "station,lat,lon\nS1,55.7,37.6\nS2,59.9,30.3\nS3,43.1,131.9\nS4,55.2,49.1\nS5,61.0,73.4",
+    "sample_output": "40:1\n50:3\n60:1",
+    "tests": [
+      {
+        "input": "station,lat,lon\nS1,55.7,37.6\nS2,59.9,30.3\nS3,43.1,131.9\nS4,55.2,49.1\nS5,61.0,73.4",
+        "output": "40:1\n50:3\n60:1"
+      },
+      {
+        "input": "station,lat,lon\nS1,10.5,10.0\nS2,12.0,20.0\nS3,25.4,30.0\nS4,9.9,40.0\nS5,30.1,50.0",
+        "output": "0:1\n10:2\n20:1\n30:1"
+      },
+      {
+        "input": "station,lat,lon\nS1,-5.5,10.0\nS2,-12.3,20.0\nS3,3.2,30.0\nS4,0.4,40.0",
+        "output": "-20:1\n-10:1\n0:2"
+      },
+      {
+        "input": "station,lat,lon\nS1,47.2,10.0\nS2,48.9,20.0\nS3,50.1,30.0\nS4,51.0,40.0\nS5,52.5,50.0\nS6,53.9,60.0",
+        "output": "40:2\n50:4"
+      },
+      {
+        "input": "station,lat,lon\nS1,66.1,10.0\nS2,67.2,20.0\nS3,68.3,30.0\nS4,69.4,40.0\nS5,70.5,50.0",
+        "output": "60:4\n70:1"
+      },
+      {
+        "input": "station,lat,lon\nS1,33.3,10.0\nS2,35.5,20.0\nS3,39.9,30.0\nS4,40.0,40.0\nS5,41.2,50.0",
+        "output": "30:3\n40:2"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/geospatial-analysis",
+    "course": "Geospatial Analysis",
+    "lesson": "ex_4"
+  },
+  {
+    "id": "kl-geo-05",
+    "block": "kl-geo",
+    "block_title": "Geospatial Analysis",
+    "number": 5,
+    "code": "KL-GEO-5",
+    "title": "Самая дальняя пара",
+    "statement": "По мотивам Kaggle Learn: Geospatial Analysis.\n\nCSV-таблица `city,lat,lon` содержит координаты городов. Найдите пару городов с максимальным расстоянием между ними по формуле гаверсинусов с радиусом Земли 6371 км. Выведите два названия в алфавитном порядке и расстояние через пробел: `city1 city2 km`, где km — с двумя знаками после точки. Пара с максимальным расстоянием единственна.",
+    "input_format": "CSV-таблица с заголовком `city,lat,lon`; доступна как файловый объект `dataset`.",
+    "output_format": "Одна строка `city1 city2 km` — названия в алфавитном порядке и расстояние.",
+    "sample_input": "city,lat,lon\nMoscow,55.75,37.62\nNovosibirsk,55.03,82.92\nVladivostok,43.12,131.89\nSochi,43.60,39.73\nMurmansk,68.97,33.08",
+    "sample_output": "Sochi Vladivostok 7023.42",
+    "tests": [
+      {
+        "input": "city,lat,lon\nMoscow,55.75,37.62\nNovosibirsk,55.03,82.92\nVladivostok,43.12,131.89\nSochi,43.60,39.73\nMurmansk,68.97,33.08",
+        "output": "Sochi Vladivostok 7023.42"
+      },
+      {
+        "input": "city,lat,lon\nKazan,55.79,49.12\nOmsk,54.99,73.37\nUfa,54.74,55.97\nSamara,53.20,50.15\nPerm,58.01,56.24",
+        "output": "Kazan Omsk 1526.29"
+      },
+      {
+        "input": "city,lat,lon\nMinsk,53.90,27.57\nBrest,52.10,23.73\nVitebsk,55.19,30.20\nGomel,52.44,30.98\nGrodno,53.67,23.83",
+        "output": "Brest Vitebsk 547.28"
+      },
+      {
+        "input": "city,lat,lon\nTbilisi,41.72,44.79\nBatumi,41.64,41.64\nKutaisi,42.27,42.70\nYerevan,40.18,44.51\nBaku,40.41,49.87",
+        "output": "Baku Batumi 703.52"
+      },
+      {
+        "input": "city,lat,lon\nAstana,51.17,71.45\nAlmaty,43.24,76.95\nAktobe,50.28,57.17\nAtyrau,47.09,51.92\nKaraganda,49.80,73.10",
+        "output": "Almaty Atyrau 1999.31"
+      },
+      {
+        "input": "city,lat,lon\nSaint Petersburg,59.93,30.36\nMurmansk,68.97,33.08\nArkhangelsk,64.54,40.54\nVologda,59.22,39.90\nPetrozavodsk,61.79,34.35",
+        "output": "Murmansk Vologda 1131.99"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/geospatial-analysis",
+    "course": "Geospatial Analysis",
+    "lesson": "ex_5"
+  },
+  {
+    "id": "kl-time-01",
+    "block": "kl-time",
+    "block_title": "Time Series",
+    "number": 1,
+    "code": "KL-TS-1",
+    "title": "Наивный прогноз",
+    "statement": "По мотивам Kaggle Learn: Time Series.\n\nCSV-таблица `date,value` содержит ежедневные значения. Прогноз на день `t` — это значение предыдущего дня (лаг 1). Найдите среднюю абсолютную ошибку (MAE) такого прогноза по всем дням, где прогноз определён. Выведите одно число с двумя знаками после точки.",
+    "input_format": "CSV-таблица с заголовком `date,value`; доступна как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после точки — MAE наивного прогноза.",
+    "sample_input": "date,value\n2024-01-01,100\n2024-01-02,110\n2024-01-03,105\n2024-01-04,120\n2024-01-05,115\n2024-01-06,130\n2024-01-07,125",
+    "sample_output": "9.17",
+    "tests": [
+      {
+        "input": "date,value\n2024-01-01,100\n2024-01-02,110\n2024-01-03,105\n2024-01-04,120\n2024-01-05,115\n2024-01-06,130\n2024-01-07,125",
+        "output": "9.17"
+      },
+      {
+        "input": "date,value\n2024-02-01,50\n2024-02-02,55\n2024-02-03,53\n2024-02-04,60\n2024-02-05,58\n2024-02-06,64\n2024-02-07,62\n2024-02-08,70",
+        "output": "4.57"
+      },
+      {
+        "input": "date,value\n2024-03-01,200\n2024-03-02,190\n2024-03-03,195\n2024-03-04,180\n2024-03-05,185\n2024-03-06,170",
+        "output": "10.00"
+      },
+      {
+        "input": "date,value\n2024-04-01,10\n2024-04-02,12\n2024-04-03,11\n2024-04-04,15\n2024-04-05,14\n2024-04-06,18\n2024-04-07,17\n2024-04-08,20\n2024-04-09,22",
+        "output": "2.25"
+      },
+      {
+        "input": "date,value\n2024-05-01,300\n2024-05-02,310\n2024-05-03,305\n2024-05-04,315\n2024-05-05,310\n2024-05-06,320\n2024-05-07,315",
+        "output": "7.50"
+      },
+      {
+        "input": "date,value\n2024-06-01,5\n2024-06-02,9\n2024-06-03,6\n2024-06-04,10\n2024-06-05,7\n2024-06-06,12\n2024-06-07,8\n2024-06-08,13\n2024-06-09,9\n2024-06-10,14",
+        "output": "4.11"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/time-series",
+    "course": "Time Series",
+    "lesson": "ex_1"
+  },
+  {
+    "id": "kl-time-02",
+    "block": "kl-time",
+    "block_title": "Time Series",
+    "number": 2,
+    "code": "KL-TS-2",
+    "title": "Скользящее среднее",
+    "statement": "По мотивам Kaggle Learn: Time Series.\n\nCSV-таблица `date,value` содержит ежедневные значения. Постройте 3-дневное скользящее среднее: для каждой даты, начиная с третьей, усредните значение этой даты и двух предыдущих. Выведите `date:average` для всех таких дат в порядке возрастания даты, average — с двумя знаками после точки.",
+    "input_format": "CSV-таблица с заголовком `date,value`; доступна как файловый объект `dataset`.",
+    "output_format": "Строки `date:average` — 3-дневное скользящее среднее по датам.",
+    "sample_input": "date,value\n2024-01-01,100\n2024-01-02,110\n2024-01-03,120\n2024-01-04,130\n2024-01-05,140\n2024-01-06,150\n2024-01-07,160",
+    "sample_output": "2024-01-03:110.00\n2024-01-04:120.00\n2024-01-05:130.00\n2024-01-06:140.00\n2024-01-07:150.00",
+    "tests": [
+      {
+        "input": "date,value\n2024-01-01,100\n2024-01-02,110\n2024-01-03,120\n2024-01-04,130\n2024-01-05,140\n2024-01-06,150\n2024-01-07,160",
+        "output": "2024-01-03:110.00\n2024-01-04:120.00\n2024-01-05:130.00\n2024-01-06:140.00\n2024-01-07:150.00"
+      },
+      {
+        "input": "date,value\n2024-02-01,10\n2024-02-02,20\n2024-02-03,40\n2024-02-04,30\n2024-02-05,50\n2024-02-06,60",
+        "output": "2024-02-03:23.33\n2024-02-04:30.00\n2024-02-05:40.00\n2024-02-06:46.67"
+      },
+      {
+        "input": "date,value\n2024-03-01,5\n2024-03-02,15\n2024-03-03,10\n2024-03-04,20\n2024-03-05,25",
+        "output": "2024-03-03:10.00\n2024-03-04:15.00\n2024-03-05:18.33"
+      },
+      {
+        "input": "date,value\n2024-04-01,200\n2024-04-02,180\n2024-04-03,160\n2024-04-04,140\n2024-04-05,120\n2024-04-06,100\n2024-04-07,80",
+        "output": "2024-04-03:180.00\n2024-04-04:160.00\n2024-04-05:140.00\n2024-04-06:120.00\n2024-04-07:100.00"
+      },
+      {
+        "input": "date,value\n2024-05-01,3\n2024-05-02,6\n2024-05-03,9\n2024-05-04,12\n2024-05-05,15\n2024-05-06,18\n2024-05-07,21\n2024-05-08,24",
+        "output": "2024-05-03:6.00\n2024-05-04:9.00\n2024-05-05:12.00\n2024-05-06:15.00\n2024-05-07:18.00\n2024-05-08:21.00"
+      },
+      {
+        "input": "date,value\n2024-06-01,50\n2024-06-02,40\n2024-06-03,60\n2024-06-04,55\n2024-06-05,45\n2024-06-06,65\n2024-06-07,70\n2024-06-08,60\n2024-06-09,80",
+        "output": "2024-06-03:50.00\n2024-06-04:51.67\n2024-06-05:53.33\n2024-06-06:55.00\n2024-06-07:60.00\n2024-06-08:65.00\n2024-06-09:70.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/time-series",
+    "course": "Time Series",
+    "lesson": "ex_2"
+  },
+  {
+    "id": "kl-time-03",
+    "block": "kl-time",
+    "block_title": "Time Series",
+    "number": 3,
+    "code": "KL-TS-3",
+    "title": "Линейный тренд",
+    "statement": "По мотивам Kaggle Learn: Time Series.\n\nCSV-таблица `date,value` содержит ежедневные значения. Постройте линейный тренд `value = a + b * t`, где `t = 1, 2, ..., n` — номер дня по порядку. Найдите наклон `b` методом наименьших квадратов и выведите его с двумя знаками после точки. Даты можно не разбирать: важен только порядок строк.",
+    "input_format": "CSV-таблица с заголовком `date,value`; доступна как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после точки — наклон тренда за день.",
+    "sample_input": "date,value\n2024-01-01,10\n2024-01-02,13\n2024-01-03,16\n2024-01-04,19\n2024-01-05,22\n2024-01-06,25\n2024-01-07,28",
+    "sample_output": "3.00",
+    "tests": [
+      {
+        "input": "date,value\n2024-01-01,10\n2024-01-02,13\n2024-01-03,16\n2024-01-04,19\n2024-01-05,22\n2024-01-06,25\n2024-01-07,28",
+        "output": "3.00"
+      },
+      {
+        "input": "date,value\n2024-02-01,20\n2024-02-02,18\n2024-02-03,16\n2024-02-04,14\n2024-02-05,12\n2024-02-06,10",
+        "output": "-2.00"
+      },
+      {
+        "input": "date,value\n2024-03-01,100\n2024-03-02,102\n2024-03-03,101\n2024-03-04,104\n2024-03-05,103\n2024-03-06,106\n2024-03-07,105",
+        "output": "0.89"
+      },
+      {
+        "input": "date,value\n2024-04-01,2\n2024-04-02,5\n2024-04-03,9\n2024-04-04,12\n2024-04-05,16\n2024-04-06,19\n2024-04-07,23\n2024-04-08,26",
+        "output": "3.48"
+      },
+      {
+        "input": "date,value\n2024-05-01,50\n2024-05-02,47\n2024-05-03,44\n2024-05-04,41\n2024-05-05,38\n2024-05-06,35",
+        "output": "-3.00"
+      },
+      {
+        "input": "date,value\n2024-06-01,0\n2024-06-02,2\n2024-06-03,3\n2024-06-04,5\n2024-06-05,6\n2024-06-06,8\n2024-06-07,9\n2024-06-08,11\n2024-06-09,12\n2024-06-10,14",
+        "output": "1.52"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/time-series",
+    "course": "Time Series",
+    "lesson": "ex_3"
+  },
+  {
+    "id": "kl-time-04",
+    "block": "kl-time",
+    "block_title": "Time Series",
+    "number": 4,
+    "code": "KL-TS-4",
+    "title": "Лучший месяц",
+    "statement": "По мотивам Kaggle Learn: Time Series.\n\nCSV-таблица `date,value` содержит ежедневные значения за несколько месяцев. Для каждого номера месяца (1–12) найдите среднее `value`. Выведите номер месяца с наибольшим средним и само среднее в формате `month:average`, где average — с двумя знаками после точки. Если максимум достигается в нескольких месяцах, выберите меньший номер.",
+    "input_format": "CSV-таблица с заголовком `date,value`; доступна как файловый объект `dataset`.",
+    "output_format": "Одна строка `month:average` — лучший месяц и его среднее значение.",
+    "sample_input": "date,value\n2024-01-05,100\n2024-01-10,120\n2024-01-15,110\n2024-02-03,130\n2024-02-07,150\n2024-02-12,140",
+    "sample_output": "2:140.00",
+    "tests": [
+      {
+        "input": "date,value\n2024-01-05,100\n2024-01-10,120\n2024-01-15,110\n2024-02-03,130\n2024-02-07,150\n2024-02-12,140",
+        "output": "2:140.00"
+      },
+      {
+        "input": "date,value\n2024-03-01,80\n2024-03-10,100\n2024-03-20,90\n2024-04-02,110\n2024-04-11,130\n2024-04-25,120",
+        "output": "4:120.00"
+      },
+      {
+        "input": "date,value\n2024-05-03,50\n2024-05-15,70\n2024-06-05,60\n2024-06-20,80",
+        "output": "6:70.00"
+      },
+      {
+        "input": "date,value\n2024-07-02,210\n2024-07-12,230\n2024-07-22,220\n2024-08-05,200\n2024-08-15,190\n2024-08-25,210",
+        "output": "7:220.00"
+      },
+      {
+        "input": "date,value\n2024-09-01,10\n2024-09-10,20\n2024-09-20,30\n2024-10-03,40\n2024-10-17,35\n2024-11-05,25\n2024-11-19,25",
+        "output": "10:37.50"
+      },
+      {
+        "input": "date,value\n2024-01-09,500\n2024-01-22,520\n2024-02-04,480\n2024-02-14,500\n2024-02-24,520\n2024-03-06,450\n2024-03-18,470",
+        "output": "1:510.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/time-series",
+    "course": "Time Series",
+    "lesson": "ex_4"
+  },
+  {
+    "id": "kl-time-05",
+    "block": "kl-time",
+    "block_title": "Time Series",
+    "number": 5,
+    "code": "KL-TS-5",
+    "title": "Сезонный прогноз",
+    "statement": "По мотивам Kaggle Learn: Time Series.\n\nCSV-таблица `date,value` содержит ровно 14 ежедневных значений. Проверьте сезонный наивный прогноз: для каждого из последних семи дней прогноз равен значению ровно за 7 дней до него. Найдите среднюю абсолютную ошибку (MAE) на этих семи днях и выведите её с двумя знаками после точки.",
+    "input_format": "CSV-таблица с заголовком `date,value`, ровно 14 строк; доступна как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после точки — MAE сезонного прогноза.",
+    "sample_input": "date,value\n2024-01-01,10\n2024-01-02,20\n2024-01-03,30\n2024-01-04,40\n2024-01-05,50\n2024-01-06,60\n2024-01-07,70\n2024-01-08,12\n2024-01-09,18\n2024-01-10,33\n2024-01-11,38\n2024-01-12,55\n2024-01-13,62\n2024-01-14,80",
+    "sample_output": "3.71",
+    "tests": [
+      {
+        "input": "date,value\n2024-01-01,10\n2024-01-02,20\n2024-01-03,30\n2024-01-04,40\n2024-01-05,50\n2024-01-06,60\n2024-01-07,70\n2024-01-08,12\n2024-01-09,18\n2024-01-10,33\n2024-01-11,38\n2024-01-12,55\n2024-01-13,62\n2024-01-14,80",
+        "output": "3.71"
+      },
+      {
+        "input": "date,value\n2024-02-01,5\n2024-02-02,5\n2024-02-03,5\n2024-02-04,5\n2024-02-05,5\n2024-02-06,5\n2024-02-07,5\n2024-02-08,6\n2024-02-09,7\n2024-02-10,8\n2024-02-11,9\n2024-02-12,10\n2024-02-13,11\n2024-02-14,12",
+        "output": "4.00"
+      },
+      {
+        "input": "date,value\n2024-03-01,100\n2024-03-02,90\n2024-03-03,80\n2024-03-04,70\n2024-03-05,60\n2024-03-06,50\n2024-03-07,40\n2024-03-08,110\n2024-03-09,95\n2024-03-10,75\n2024-03-11,65\n2024-03-12,55\n2024-03-13,45\n2024-03-14,35",
+        "output": "5.71"
+      },
+      {
+        "input": "date,value\n2024-04-01,20\n2024-04-02,25\n2024-04-03,30\n2024-04-04,35\n2024-04-05,40\n2024-04-06,45\n2024-04-07,50\n2024-04-08,22\n2024-04-09,27\n2024-04-10,32\n2024-04-11,37\n2024-04-12,42\n2024-04-13,47\n2024-04-14,52",
+        "output": "2.00"
+      },
+      {
+        "input": "date,value\n2024-05-01,30\n2024-05-02,45\n2024-05-03,25\n2024-05-04,60\n2024-05-05,35\n2024-05-06,70\n2024-05-07,50\n2024-05-08,32\n2024-05-09,40\n2024-05-10,30\n2024-05-11,55\n2024-05-12,40\n2024-05-13,65\n2024-05-14,60",
+        "output": "5.29"
+      },
+      {
+        "input": "date,value\n2024-06-01,10\n2024-06-02,15\n2024-06-03,20\n2024-06-04,25\n2024-06-05,30\n2024-06-06,35\n2024-06-07,40\n2024-06-08,8\n2024-06-09,20\n2024-06-10,18\n2024-06-11,30\n2024-06-12,28\n2024-06-13,40\n2024-06-14,38",
+        "output": "3.29"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/time-series",
+    "course": "Time Series",
+    "lesson": "ex_5"
+  },
+  {
+    "id": "kl-ethics-01",
+    "block": "kl-ethics",
+    "block_title": "Intro to AI Ethics",
+    "number": 1,
+    "code": "KL-ETH-1",
+    "title": "Доля одобренных",
+    "statement": "По мотивам Kaggle Learn: Intro to AI Ethics.\n\nCSV-таблица `applicant,group,score` описывает заявки на кредит. Заявка считается одобренной, если `score >= 60`. Для каждой группы найдите долю одобренных заявок (selection rate). Выведите `group:rate` для каждой группы, отсортировав группы по алфавиту; rate — с двумя знаками после точки.",
+    "input_format": "CSV-таблица с заголовком `applicant,group,score`; доступна как файловый объект `dataset`.",
+    "output_format": "Строки `group:rate` по алфавиту, rate — доля одобренных.",
+    "sample_input": "applicant,group,score\n1,urban,75\n2,urban,45\n3,urban,80\n4,urban,55\n5,urban,90\n6,urban,65\n7,rural,65\n8,rural,50\n9,rural,40\n10,rural,55\n11,rural,85",
+    "sample_output": "rural:0.40\nurban:0.67",
+    "tests": [
+      {
+        "input": "applicant,group,score\n1,urban,75\n2,urban,45\n3,urban,80\n4,urban,55\n5,urban,90\n6,urban,65\n7,rural,65\n8,rural,50\n9,rural,40\n10,rural,55\n11,rural,85",
+        "output": "rural:0.40\nurban:0.67"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,60\n2,urban,60\n3,urban,59\n4,urban,80\n5,urban,40\n6,rural,70\n7,rural,75\n8,rural,65\n9,rural,90",
+        "output": "rural:1.00\nurban:0.60"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,50\n2,urban,55\n3,urban,45\n4,urban,70\n5,rural,30\n6,rural,40\n7,rural,35\n8,rural,45\n9,rural,50\n10,rural,65",
+        "output": "rural:0.17\nurban:0.25"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,62\n2,urban,68\n3,urban,55\n4,urban,71\n5,urban,58\n6,urban,64\n7,urban,60\n8,rural,60\n9,rural,61\n10,rural,59\n11,rural,62\n12,rural,58\n13,rural,63\n14,rural,57",
+        "output": "rural:0.57\nurban:0.71"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,90\n2,urban,95\n3,urban,85\n4,rural,80\n5,rural,70\n6,rural,60\n7,rural,50\n8,rural,40",
+        "output": "rural:0.60\nurban:1.00"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,61\n2,urban,63\n3,urban,59\n4,urban,57\n5,urban,65\n6,rural,62\n7,rural,64\n8,rural,58\n9,rural,56\n10,rural,60",
+        "output": "rural:0.60\nurban:0.60"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-ai-ethics",
+    "course": "Intro to AI Ethics",
+    "lesson": "ex_1"
+  },
+  {
+    "id": "kl-ethics-02",
+    "block": "kl-ethics",
+    "block_title": "Intro to AI Ethics",
+    "number": 2,
+    "code": "KL-ETH-2",
+    "title": "Точность по группам",
+    "statement": "По мотивам Kaggle Learn: Intro to AI Ethics.\n\nCSV-таблица `applicant,group,label,pred` содержит истинные метки `label` и прогнозы модели `pred`. Для каждой группы найдите долю верных прогнозов (accuracy). Выведите `group:accuracy` для каждой группы, отсортировав группы по алфавиту; accuracy — с двумя знаками после точки.",
+    "input_format": "CSV-таблица с заголовком `applicant,group,label,pred`; доступна как файловый объект `dataset`.",
+    "output_format": "Строки `group:accuracy` по алфавиту.",
+    "sample_input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,0,0\n3,urban,1,0\n4,urban,0,1\n5,rural,1,1\n6,rural,0,0\n7,rural,1,1\n8,rural,0,0",
+    "sample_output": "rural:1.00\nurban:0.50",
+    "tests": [
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,0,0\n3,urban,1,0\n4,urban,0,1\n5,rural,1,1\n6,rural,0,0\n7,rural,1,1\n8,rural,0,0",
+        "output": "rural:1.00\nurban:0.50"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,0,0\n3,urban,1,0\n4,urban,0,0\n5,urban,1,1\n6,urban,0,1\n7,rural,1,0\n8,rural,0,0\n9,rural,1,1\n10,rural,0,1\n11,rural,1,1",
+        "output": "rural:0.60\nurban:0.67"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,0,0\n3,urban,1,1\n4,urban,0,0\n5,urban,1,1\n6,rural,1,1\n7,rural,1,0\n8,rural,0,0\n9,rural,1,1\n10,rural,0,1\n11,rural,1,1\n12,rural,0,0",
+        "output": "rural:0.71\nurban:1.00"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,0\n2,urban,0,1\n3,urban,1,0\n4,urban,0,0\n5,rural,1,1\n6,rural,0,0\n7,rural,1,1\n8,rural,0,1",
+        "output": "rural:0.75\nurban:0.25"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,0,0\n3,urban,1,1\n4,urban,0,0\n5,urban,1,1\n6,urban,0,1\n7,rural,1,1\n8,rural,0,0\n9,rural,1,0\n10,rural,0,0\n11,rural,1,1\n12,rural,0,1",
+        "output": "rural:0.67\nurban:0.83"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,0,0\n3,urban,1,0\n4,rural,1,0\n5,rural,0,0\n6,rural,1,1",
+        "output": "rural:0.67\nurban:0.67"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-ai-ethics",
+    "course": "Intro to AI Ethics",
+    "lesson": "ex_2"
+  },
+  {
+    "id": "kl-ethics-03",
+    "block": "kl-ethics",
+    "block_title": "Intro to AI Ethics",
+    "number": 3,
+    "code": "KL-ETH-3",
+    "title": "Полнота по группам",
+    "statement": "По мотивам Kaggle Learn: Intro to AI Ethics.\n\nCSV-таблица `applicant,group,label,pred` содержит истинные метки и прогнозы модели. Для каждой группы найдите true positive rate: среди заявок с `label = 1` долю тех, у которых `pred = 1`. Выведите `group:tpr` для каждой группы, отсортировав группы по алфавиту; tpr — с двумя знаками после точки.",
+    "input_format": "CSV-таблица с заголовком `applicant,group,label,pred`; доступна как файловый объект `dataset`.",
+    "output_format": "Строки `group:tpr` по алфавиту.",
+    "sample_input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,1,0\n3,urban,1,1\n4,urban,0,1\n5,urban,0,0\n6,rural,1,0\n7,rural,1,0\n8,rural,1,1\n9,rural,1,1\n10,rural,0,1",
+    "sample_output": "rural:0.50\nurban:0.67",
+    "tests": [
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,1,0\n3,urban,1,1\n4,urban,0,1\n5,urban,0,0\n6,rural,1,0\n7,rural,1,0\n8,rural,1,1\n9,rural,1,1\n10,rural,0,1",
+        "output": "rural:0.50\nurban:0.67"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,1,1\n3,urban,1,0\n4,urban,1,1\n5,urban,0,1\n6,urban,0,0\n7,rural,1,0\n8,rural,1,0\n9,rural,1,0\n10,rural,1,1\n11,rural,1,1\n12,rural,0,0",
+        "output": "rural:0.40\nurban:0.75"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,1,1\n3,urban,1,1\n4,urban,0,0\n5,rural,1,0\n6,rural,1,0\n7,rural,1,1\n8,rural,0,1",
+        "output": "rural:0.33\nurban:1.00"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,1,1\n3,urban,1,1\n4,urban,1,1\n5,urban,1,0\n6,urban,0,1\n7,rural,1,1\n8,rural,1,1\n9,rural,1,1\n10,rural,1,1\n11,rural,0,0",
+        "output": "rural:1.00\nurban:0.80"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,0\n2,urban,1,0\n3,urban,1,1\n4,urban,0,0\n5,rural,1,1\n6,rural,1,1\n7,rural,1,1\n8,rural,1,0\n9,rural,0,1",
+        "output": "rural:0.75\nurban:0.33"
+      },
+      {
+        "input": "applicant,group,label,pred\n1,urban,1,1\n2,urban,1,1\n3,urban,1,0\n4,urban,1,1\n5,urban,0,0\n6,rural,1,0\n7,rural,1,0\n8,rural,1,1\n9,rural,1,1\n10,rural,0,1",
+        "output": "rural:0.50\nurban:0.75"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-ai-ethics",
+    "course": "Intro to AI Ethics",
+    "lesson": "ex_3"
+  },
+  {
+    "id": "kl-ethics-04",
+    "block": "kl-ethics",
+    "block_title": "Intro to AI Ethics",
+    "number": 4,
+    "code": "KL-ETH-4",
+    "title": "Precision и recall",
+    "statement": "По мотивам Kaggle Learn: Intro to AI Ethics.\n\nCSV-таблица `applicant,label,pred` содержит истинные метки и прогнозы бинарного классификатора. Вычислите precision = TP / (TP + FP) и recall = TP / (TP + FN), где TP — верно предсказанные единицы, FP — ложные единицы, FN — пропущенные единицы. Выведите два числа через пробел в порядке `precision recall`, каждое с двумя знаками после точки.",
+    "input_format": "CSV-таблица с заголовком `applicant,label,pred`; доступна как файловый объект `dataset`.",
+    "output_format": "Два числа через пробел: precision recall.",
+    "sample_input": "applicant,label,pred\n1,1,1\n2,1,1\n3,1,0\n4,0,1\n5,0,0\n6,0,0\n7,1,0\n8,0,0\n9,1,1\n10,0,0",
+    "sample_output": "0.75 0.60",
+    "tests": [
+      {
+        "input": "applicant,label,pred\n1,1,1\n2,1,1\n3,1,0\n4,0,1\n5,0,0\n6,0,0\n7,1,0\n8,0,0\n9,1,1\n10,0,0",
+        "output": "0.75 0.60"
+      },
+      {
+        "input": "applicant,label,pred\n1,1,1\n2,1,1\n3,1,1\n4,1,1\n5,1,0\n6,0,1\n7,0,1\n8,0,0\n9,0,0\n10,0,0\n11,0,0",
+        "output": "0.67 0.80"
+      },
+      {
+        "input": "applicant,label,pred\n1,1,1\n2,1,1\n3,1,0\n4,1,0\n5,1,0\n6,0,0\n7,0,0\n8,0,0",
+        "output": "1.00 0.40"
+      },
+      {
+        "input": "applicant,label,pred\n1,1,1\n2,1,1\n3,1,1\n4,1,1\n5,1,1\n6,1,0\n7,0,1\n8,0,0\n9,0,0\n10,0,0",
+        "output": "0.83 0.83"
+      },
+      {
+        "input": "applicant,label,pred\n1,1,1\n2,1,0\n3,1,0\n4,1,0\n5,1,0\n6,0,1\n7,0,1\n8,0,1\n9,0,0\n10,0,0",
+        "output": "0.25 0.20"
+      },
+      {
+        "input": "applicant,label,pred\n1,1,1\n2,1,1\n3,1,1\n4,1,1\n5,1,1\n6,1,1\n7,1,0\n8,1,0\n9,0,1\n10,0,1\n11,0,0\n12,0,0\n13,0,0",
+        "output": "0.75 0.75"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-ai-ethics",
+    "course": "Intro to AI Ethics",
+    "lesson": "ex_4"
+  },
+  {
+    "id": "kl-ethics-05",
+    "block": "kl-ethics",
+    "block_title": "Intro to AI Ethics",
+    "number": 5,
+    "code": "KL-ETH-5",
+    "title": "Disparate impact",
+    "statement": "По мотивам Kaggle Learn: Intro to AI Ethics.\n\nCSV-таблица `applicant,group,score` описывает заявки, одобренные при `score >= 60`. Найдите долю одобренных для каждой группы, затем вычислите отношение меньшей доли к большей (disparate impact ratio). Выведите одно число с двумя знаками после точки. Если доли равны, отношение равно 1.",
+    "input_format": "CSV-таблица с заголовком `applicant,group,score`; доступна как файловый объект `dataset`.",
+    "output_format": "Одно число с двумя знаками после точки — отношение долей.",
+    "sample_input": "applicant,group,score\n1,urban,75\n2,urban,45\n3,urban,80\n4,urban,55\n5,urban,90\n6,urban,65\n7,rural,65\n8,rural,50\n9,rural,40\n10,rural,55\n11,rural,85",
+    "sample_output": "0.60",
+    "tests": [
+      {
+        "input": "applicant,group,score\n1,urban,75\n2,urban,45\n3,urban,80\n4,urban,55\n5,urban,90\n6,urban,65\n7,rural,65\n8,rural,50\n9,rural,40\n10,rural,55\n11,rural,85",
+        "output": "0.60"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,60\n2,urban,70\n3,urban,55\n4,urban,80\n5,urban,45\n6,rural,50\n7,rural,65\n8,rural,40\n9,rural,70",
+        "output": "0.83"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,70\n2,urban,50\n3,urban,40\n4,urban,55\n5,rural,65\n6,rural,70\n7,rural,80\n8,rural,60\n9,rural,55",
+        "output": "0.31"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,62\n2,urban,75\n3,urban,58\n4,urban,90\n5,urban,66\n6,urban,61\n7,rural,60\n8,rural,55\n9,rural,65\n10,rural,45\n11,rural,70\n12,rural,50",
+        "output": "0.60"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,80\n2,urban,85\n3,urban,60\n4,urban,90\n5,urban,70\n6,rural,65\n7,rural,50\n8,rural,40\n9,rural,55\n10,rural,45",
+        "output": "0.20"
+      },
+      {
+        "input": "applicant,group,score\n1,urban,60\n2,urban,70\n3,urban,50\n4,urban,40\n5,rural,65\n6,rural,60\n7,rural,75\n8,rural,55\n9,rural,45\n10,rural,50",
+        "output": "1.00"
+      }
+    ],
+    "source_url": "https://www.kaggle.com/learn/intro-to-ai-ethics",
+    "course": "Intro to AI Ethics",
+    "lesson": "ex_5"
+  }
+]

@@ -42,6 +42,8 @@ class Exam:
     attempts_per_task: int
     tasks_file: str
     sections: tuple[Section, ...]
+    pick_count: int = 5
+    selection: str = "sections"
 
     def section(self, section_id: str) -> Section | None:
         return next((item for item in self.sections if item.id == section_id), None)
@@ -64,10 +66,19 @@ class Task:
     tests: tuple[dict[str, str], ...]
     time_limit_seconds: float | None = None
     budget_seconds: float | None = None
+    mode: str = "stdin"
+    setup_code: str = ""
+    starter_code: str = ""
+    statement_html: str = ""
+    check_code: str = ""
+    question_var: str = "q1"
+    source_url: str = ""
+    course: str = ""
+    lesson: str = ""
 
     @property
     def total_tests(self) -> int:
-        return len(self.tests)
+        return 1 if self.mode == "notebook" else len(self.tests)
 
 
 @lru_cache(maxsize=1)
@@ -87,6 +98,8 @@ def exams() -> tuple[Exam, ...]:
                 duration_minutes=float(item.get("duration_minutes", 30)),
                 attempts_per_task=int(item.get("attempts_per_task", 10)),
                 tasks_file=item["tasks_file"],
+                pick_count=int(item.get("pick", 5)),
+                selection=item.get("selection", "sections"),
                 sections=tuple(
                     Section(
                         id=section["id"],
@@ -139,9 +152,18 @@ def all_tasks() -> tuple[Task, ...]:
                     output_format=item["output_format"],
                     sample_input=item["sample_input"],
                     sample_output=item["sample_output"],
-                    tests=tuple(item["tests"]),
+                    tests=tuple(item.get("tests", ())),
                     time_limit_seconds=item.get("time_limit_seconds"),
                     budget_seconds=item.get("budget_seconds"),
+                    mode=item.get("mode", "stdin"),
+                    setup_code=item.get("setup_code", ""),
+                    starter_code=item.get("starter_code", ""),
+                    statement_html=item.get("statement_html", ""),
+                    check_code=item.get("check_code", ""),
+                    question_var=item.get("question_var", "q1"),
+                    source_url=item.get("source_url", ""),
+                    course=item.get("course", ""),
+                    lesson=item.get("lesson", ""),
                 )
             )
     return tuple(tasks)
@@ -194,6 +216,7 @@ def exam_catalog() -> tuple[dict[str, Any], ...]:
                 "description": exam.description,
                 "duration_minutes": int(exam.duration_minutes),
                 "attempts_per_task": exam.attempts_per_task,
+                "pick_count": exam.pick_count,
                 "task_count": sum(section_counts.values()),
                 "sections": [
                     {
