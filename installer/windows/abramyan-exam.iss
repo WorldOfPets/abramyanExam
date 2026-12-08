@@ -1,5 +1,5 @@
 #define MyAppName "Abramyan Exam"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "abramyanExam"
 #define MyAppExeName "abramyan-exam.exe"
 

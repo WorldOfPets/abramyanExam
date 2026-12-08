@@ -222,7 +222,11 @@
       caption.textContent = `Тест ${failure.number}: ${reasons[failure.reason] || "провал"}`;
       const body = document.createElement("div");
       body.className = "failure-body";
-      addFailureField(body, "Ввод", failure.input);
+      addFailureField(
+        body,
+        data.mode === "function" ? "Аргументы" : "Ввод",
+        failure.input
+      );
       addFailureField(body, "Ожидалось", failure.expected, "expected");
       addFailureField(body, "Получено", failure.actual, "actual");
       const note = document.createElement("p");

@@ -339,6 +339,33 @@ def run_tests(
     )
 
 
+def function_harness(code: str, entry_point: str) -> str:
+    """Append a hidden caller for a CodeWars-style return-value task."""
+    if not entry_point.isidentifier():
+        raise ValueError(f"invalid entry point: {entry_point!r}")
+    return (
+        f"{code.rstrip()}\n\n"
+        "import json as _exam_json\n"
+        "_exam_args = _exam_json.loads(dataset.read())\n"
+        f"_exam_result = {entry_point}(*_exam_args)\n"
+        "print(_exam_json.dumps("
+        "_exam_result, ensure_ascii=False, sort_keys=True, separators=(',', ':')))\n"
+    )
+
+
+def run_function_tests(
+    code: str, task: Task, settings: Settings
+) -> TestOutcome:
+    """Run hidden calls against a function that must return a value."""
+    return run_tests(
+        function_harness(code, task.entry_point),
+        task.tests,
+        settings,
+        timeout_seconds=task.time_limit_seconds,
+        budget_seconds=task.budget_seconds,
+    )
+
+
 def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
     """Run a Kaggle Learn exercise with its hidden learntools check."""
     timeout = task.time_limit_seconds or 15.0

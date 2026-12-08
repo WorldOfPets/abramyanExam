@@ -277,13 +277,24 @@ def test_index_lists_three_exams(client: TestClient) -> None:
 
 
 def test_start_codewars_exam(client: TestClient) -> None:
-    _, config = _start_exam(client, "codewars")
+    session_id, config = _start_exam(client, "codewars")
     assert config["examId"] == "codewars"
-    assert len(config["tasks"]) == 5
+    assert len(config["tasks"]) == 10
+    assert config["remainingSeconds"] > 3500
     assert all(task["id"].startswith("cw-") for task in config["tasks"])
     assert {task["id"].split("-")[1] for task in config["tasks"]} == {
-        "fund", "strings", "arrays", "algo", "math"
+        "8kyu",
+        "7kyu",
+        "6kyu",
+        "5kyu",
     }
+    assert all(
+        tasks_by_id()[task["id"]].mode == "function"
+        for task in config["tasks"]
+    )
+    page = client.get(f"/exam/{session_id}")
+    assert page.status_code == 200
+    assert "Не печатайте ответ" in page.text
 
 
 def test_start_kaggle_exam(client: TestClient) -> None:

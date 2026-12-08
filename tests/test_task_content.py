@@ -40,12 +40,12 @@ def codewars_builder():
 
 
 def test_catalogue_has_expected_counts() -> None:
-    expected = {"abramyan": 100, "codewars": 20, "kaggle": 113}
+    expected = {"abramyan": 100, "codewars": 10, "kaggle": 113}
     assert {exam.id: len(tasks_by_exam()[exam.id]) for exam in exams()} == expected
-    assert len(all_tasks()) == 233
+    assert len(all_tasks()) == 223
     catalog = {item["id"]: item for item in exam_catalog()}
     assert catalog["abramyan"]["task_count"] == 100
-    assert catalog["codewars"]["task_count"] == 20
+    assert catalog["codewars"]["task_count"] == 10
     assert catalog["kaggle"]["task_count"] == 113
 
 
@@ -74,6 +74,9 @@ def test_every_task_has_statement_sample_and_hidden_tests() -> None:
             assert task.check_code and task.question_var
             assert task.total_tests == 1
             continue
+        if task.mode == "function":
+            assert task.entry_point and task.starter_code
+            assert task.entry_point.isidentifier()
         assert task.sample_input and task.sample_output
         assert len(task.tests) >= 5, task.id
         for case in task.tests:
@@ -104,8 +107,18 @@ def test_codewars_pack_matches_generator(codewars_builder) -> None:
     tasks, solvers = codewars_builder.build_tasks()
     stored = {task.id: task for task in tasks_by_exam()["codewars"]}
     assert set(stored) == {task["id"] for task in tasks}
+    assert len(tasks) == 10
+    assert {task["block"] for task in tasks} == {
+        "cw-8kyu",
+        "cw-7kyu",
+        "cw-6kyu",
+        "cw-5kyu",
+    }
     for item in tasks:
         task = stored[item["id"]]
+        assert task.mode == "function"
+        assert task.entry_point
+        assert task.starter_code
         for case in task.tests:
             assert solvers[task.id](case["input"]).strip("\n") == case["output"]
         assert len(task.tests) == 6

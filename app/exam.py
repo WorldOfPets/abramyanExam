@@ -92,6 +92,7 @@ def public_task(task: Task) -> dict[str, Any]:
         "mode": task.mode,
         "starter_code": task.starter_code,
         "statement_html": task.statement_html,
+        "entry_point": task.entry_point,
         "source_url": task.source_url,
         "course": task.course,
         "lesson": task.lesson,

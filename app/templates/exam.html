@@ -85,24 +85,33 @@
               <div class="statement">{{ task.statement|inline_code }}</div>
               <div class="io-grid">
                 <div class="io-card">
-                  <span>Формат ввода</span>
+                  <span>{% if task.mode == "function" %}Аргументы{% else %}Формат ввода{% endif %}</span>
                   <p>{{ task.input_format|inline_code }}</p>
                 </div>
                 <div class="io-card">
-                  <span>Формат вывода</span>
+                  <span>{% if task.mode == "function" %}Возвращаемое значение{% else %}Формат вывода{% endif %}</span>
                   <p>{{ task.output_format|inline_code }}</p>
                 </div>
               </div>
               <div class="sample-grid">
                 <div class="sample">
-                  <span>Пример ввода</span>
+                  <span>{% if task.mode == "function" %}Пример вызова{% else %}Пример ввода{% endif %}</span>
                   <pre>{{ task.sample_input }}</pre>
                 </div>
                 <div class="sample">
-                  <span>Пример вывода</span>
+                  <span>{% if task.mode == "function" %}Ожидаемый результат{% else %}Пример вывода{% endif %}</span>
                   <pre>{{ task.sample_output }}</pre>
                 </div>
               </div>
+              {% if task.mode == "function" %}
+                <div class="notebook-note">
+                  <b>CodeWars</b>
+                  <span>Напишите функцию <code>{{ task.entry_point }}(...)</code> и верните результат через <code>return</code>. Не печатайте ответ через <code>print()</code>.</span>
+                  {% if task.source_url %}
+                    <span class="source-url">Источник: {{ task.source_url }}</span>
+                  {% endif %}
+                </div>
+              {% endif %}
             {% endif %}
           </section>
 
@@ -117,7 +126,7 @@
             <textarea class="code-editor" data-code="{{ task.id }}" spellcheck="false"
                       autocomplete="off" autocapitalize="off" wrap="off"
                       maxlength="{{ config.maxCodeChars }}"
-                      aria-label="Код решения {{ task.code }}">{% if task.saved_code %}{{ task.saved_code }}{% elif task.mode == "notebook" %}{{ task.starter_code }}{% elif view.exam.id == "kaggle" %}# dataset: входной CSV уже открыт как файловый объект
+                      aria-label="Код решения {{ task.code }}">{% if task.saved_code %}{{ task.saved_code }}{% elif task.mode == "notebook" %}{{ task.starter_code }}{% elif task.mode == "function" %}{{ task.starter_code }}{% elif view.exam.id == "kaggle" %}# dataset: входной CSV уже открыт как файловый объект
 # import pandas as pd
 # df = pd.read_csv(dataset)
 # Выведите ответ через print(){% else %}# {{ task.code }}

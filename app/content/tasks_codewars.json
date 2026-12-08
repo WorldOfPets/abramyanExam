@@ -1,782 +1,472 @@
 [
   {
-    "id": "cw-fund-01",
-    "block": "cw-fund",
-    "block_title": "Fundamentals",
+    "id": "cw-8kyu-01",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
     "number": 1,
-    "code": "CW1",
-    "title": "Сумма положительных чисел",
-    "statement": "На вход подаётся строка с целыми числами. Сложите только положительные числа, а отрицательные значения и нули пропустите.",
-    "input_format": "Одна строка целых чисел, разделённых пробелами.",
-    "output_format": "Одно целое число — сумма всех положительных значений.",
-    "sample_input": "1 -4 7 0 3",
+    "code": "CW8-1",
+    "title": "Сумма положительных",
+    "statement": "По мотивам CodeWars 8 kyu: Sum of Positive.\n\nДан список целых чисел `numbers`. Верните сумму только положительных чисел. Если положительных нет, верните 0.",
+    "input_format": "`numbers` — список целых чисел; список может быть пустым.",
+    "output_format": "Целое число — сумма положительных элементов.",
+    "sample_input": "positive_sum([1, -4, 7, 0, 3])",
     "sample_output": "11",
     "tests": [
       {
-        "input": "1 -4 7 0 3",
+        "input": "[[1,-4,7,0,3]]",
         "output": "11"
       },
       {
-        "input": "5",
-        "output": "5"
+        "input": "[[1,2,3,4,5]]",
+        "output": "15"
       },
       {
-        "input": "-1 -2 -3",
+        "input": "[[-1,-2,-3]]",
         "output": "0"
       },
       {
-        "input": "10 20 30",
-        "output": "60"
-      },
-      {
-        "input": "-5 5",
-        "output": "5"
-      },
-      {
-        "input": "0 0 0",
+        "input": "[[]]",
         "output": "0"
+      },
+      {
+        "input": "[[0,0,0]]",
+        "output": "0"
+      },
+      {
+        "input": "[[5,-5,5]]",
+        "output": "10"
       }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "positive_sum",
+    "starter_code": "def positive_sum(numbers):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5715eaedb436cf5606000381",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
   },
   {
-    "id": "cw-fund-02",
-    "block": "cw-fund",
-    "block_title": "Fundamentals",
+    "id": "cw-8kyu-02",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
     "number": 2,
-    "code": "CW2",
-    "title": "Чётность числа",
-    "statement": "Определите, является ли целое число чётным. Число 0 считается чётным.",
-    "input_format": "Одно целое число n.",
-    "output_format": "True, если число чётное, иначе False.",
-    "sample_input": "4",
-    "sample_output": "True",
+    "code": "CW8-2",
+    "title": "Чётное или нечётное",
+    "statement": "По мотивам CodeWars 8 kyu: Even or Odd.\n\nДано целое число `number`. Верните строку `Even`, если число чётное, и `Odd`, если нечётное. Ноль считается чётным.",
+    "input_format": "`number` — целое число.",
+    "output_format": "Строка `Even` или `Odd`.",
+    "sample_input": "even_or_odd(7)",
+    "sample_output": "Odd",
     "tests": [
       {
-        "input": "4",
-        "output": "True"
+        "input": "[7]",
+        "output": "\"Odd\""
       },
       {
-        "input": "7",
-        "output": "False"
+        "input": "[2]",
+        "output": "\"Even\""
       },
       {
-        "input": "0",
-        "output": "True"
+        "input": "[0]",
+        "output": "\"Even\""
       },
       {
-        "input": "-2",
-        "output": "True"
+        "input": "[-4]",
+        "output": "\"Even\""
       },
       {
-        "input": "-3",
-        "output": "False"
+        "input": "[-3]",
+        "output": "\"Odd\""
       },
       {
-        "input": "1",
-        "output": "False"
+        "input": "[1]",
+        "output": "\"Odd\""
       }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "even_or_odd",
+    "starter_code": "def even_or_odd(number):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/53da3dbb4a5168369a0000fe",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
   },
   {
-    "id": "cw-fund-03",
-    "block": "cw-fund",
-    "block_title": "Fundamentals",
+    "id": "cw-8kyu-03",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
     "number": 3,
-    "code": "CW3",
-    "title": "Обратный порядок",
-    "statement": "Прочитайте строку и выведите её символы в обратном порядке. Пробелы и знаки тоже меняют свои позиции.",
-    "input_format": "Одна строка, возможно содержащая пробелы.",
-    "output_format": "Та же строка, записанная задом наперёд.",
-    "sample_input": "Codewars",
-    "sample_output": "srawedoC",
+    "code": "CW8-3",
+    "title": "Убрать пробелы",
+    "statement": "По мотивам CodeWars 8 kyu: Remove String Spaces.\n\nДана строка `text`. Верните новую строку, из которой удалены все обычные пробелы. Остальные символы сохраните в прежнем порядке.",
+    "input_format": "`text` — строка, возможно с пробелами.",
+    "output_format": "Строка без пробелов.",
+    "sample_input": "no_space(\"8 j 8   mBliB8g  imjB8B8  jl  B\")",
+    "sample_output": "8j8mBliB8gimjB8B8jlB",
     "tests": [
       {
-        "input": "Codewars",
-        "output": "srawedoC"
+        "input": "[\"8 j 8   mBliB8g  imjB8B8  jl  B\"]",
+        "output": "\"8j8mBliB8gimjB8B8jlB\""
       },
       {
-        "input": "hello world",
-        "output": "dlrow olleh"
+        "input": "[\"8 8 Bi fk8h B 8 BB8B B B  B888 c hl8 BhB fd\"]",
+        "output": "\"88Bifk8hB8BB8BBBB888chl8BhBfd\""
       },
       {
-        "input": "abc",
-        "output": "cba"
+        "input": "[\"8aaaaa dddd r     \"]",
+        "output": "\"8aaaaaddddr\""
       },
       {
-        "input": "a",
-        "output": "a"
+        "input": "[\"JfBmgkl aRAVf iAAw kDj kUZuCk\"]",
+        "output": "\"JfBmgklaRAVfiAAwkDjkUZuCk\""
       },
       {
-        "input": "12345",
-        "output": "54321"
+        "input": "[\"wS gSMV HhJF nJg\"]",
+        "output": "\"wSgSMVHhJFnJg\""
       },
       {
-        "input": "Python",
-        "output": "nohtyP"
+        "input": "[\"a b c\"]",
+        "output": "\"abc\""
       }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "no_space",
+    "starter_code": "def no_space(text):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/57eae20f5500ad98e50002c5",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
   },
   {
-    "id": "cw-fund-04",
-    "block": "cw-fund",
-    "block_title": "Fundamentals",
-    "number": 4,
-    "code": "CW4",
-    "title": "Без пробелов",
-    "statement": "Удалите из строки все обычные пробелы. Остальные символы сохраните в прежнем порядке.",
-    "input_format": "Одна строка, возможно содержащая пробелы.",
-    "output_format": "Строка без символов пробела.",
-    "sample_input": "a b c d",
-    "sample_output": "abcd",
-    "tests": [
-      {
-        "input": "a b c d",
-        "output": "abcd"
-      },
-      {
-        "input": "hello world",
-        "output": "helloworld"
-      },
-      {
-        "input": "no-spaces-here",
-        "output": "no-spaces-here"
-      },
-      {
-        "input": "  lead and trail  ",
-        "output": "leadandtrail"
-      },
-      {
-        "input": "1 2 3",
-        "output": "123"
-      },
-      {
-        "input": "много   пробелов",
-        "output": "многопробелов"
-      }
-    ]
-  },
-  {
-    "id": "cw-strings-01",
-    "block": "cw-strings",
-    "block_title": "Strings",
+    "id": "cw-7kyu-01",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
     "number": 1,
-    "code": "CW5",
-    "title": "Гласные буквы",
-    "statement": "Посчитайте, сколько раз в строке встречаются гласные латинские буквы a, e, i, o, u. Заглавные и строчные буквы считаются одинаковыми, буква y гласной не является.",
-    "input_format": "Одна строка.",
-    "output_format": "Одно целое число — количество гласных букв.",
-    "sample_input": "Codewars",
-    "sample_output": "3",
+    "code": "CW7-1",
+    "title": "Середина строки",
+    "statement": "По мотивам CodeWars 7 kyu: Get the Middle Character.\n\nДана строка `text`. Если её длина нечётная, верните средний символ. Если чётная — верните два средних символа.",
+    "input_format": "`text` — непустая строка.",
+    "output_format": "Строка из одного или двух символов.",
+    "sample_input": "get_middle(\"test\")",
+    "sample_output": "es",
     "tests": [
       {
-        "input": "Codewars",
-        "output": "3"
+        "input": "[\"test\"]",
+        "output": "\"es\""
       },
       {
-        "input": "Hello World",
-        "output": "3"
+        "input": "[\"testing\"]",
+        "output": "\"t\""
       },
       {
-        "input": "rhythms",
-        "output": "0"
+        "input": "[\"middle\"]",
+        "output": "\"dd\""
       },
       {
-        "input": "AEIOU",
-        "output": "5"
+        "input": "[\"A\"]",
+        "output": "\"A\""
       },
       {
-        "input": "Python",
-        "output": "1"
+        "input": "[\"of\"]",
+        "output": "\"of\""
       },
       {
-        "input": "The quick brown fox",
-        "output": "5"
+        "input": "[\"12345\"]",
+        "output": "\"3\""
       }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "get_middle",
+    "starter_code": "def get_middle(text):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/56747fd5cb988479af000028",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
   },
   {
-    "id": "cw-strings-02",
-    "block": "cw-strings",
-    "block_title": "Strings",
+    "id": "cw-7kyu-02",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
     "number": 2,
-    "code": "CW6",
+    "code": "CW7-2",
     "title": "Изограмма",
-    "statement": "Слово называется изограммой, если в нём нет повторяющихся букв (регистр не важен). Выведите True или False.",
-    "input_format": "Одно слово из латинских букв.",
-    "output_format": "True, если слово является изограммой, иначе False.",
-    "sample_input": "Dermatoglyphics",
+    "statement": "По мотивам CodeWars 7 kyu: Isograms.\n\nИзограмма — слово, в котором нет повторяющихся букв, даже если они стоят не рядом. Регистр не важен. Верните `True`, если `text` — изограмма, иначе `False`.",
+    "input_format": "`text` — строка только из букв.",
+    "output_format": "Логическое значение `True` или `False`.",
+    "sample_input": "is_isogram(\"Dermatoglyphics\")",
     "sample_output": "True",
     "tests": [
       {
-        "input": "Dermatoglyphics",
-        "output": "True"
+        "input": "[\"Dermatoglyphics\"]",
+        "output": "true"
       },
       {
-        "input": "aba",
-        "output": "False"
+        "input": "[\"isogram\"]",
+        "output": "true"
       },
       {
-        "input": "moOse",
-        "output": "False"
+        "input": "[\"aba\"]",
+        "output": "false"
       },
       {
-        "input": "isogram",
-        "output": "True"
+        "input": "[\"moOse\"]",
+        "output": "false"
       },
       {
-        "input": "a",
-        "output": "True"
+        "input": "[\"\"]",
+        "output": "true"
       },
       {
-        "input": "background",
-        "output": "True"
+        "input": "[\"Password\"]",
+        "output": "false"
       }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "is_isogram",
+    "starter_code": "def is_isogram(text):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/54ba84be607a92aa900000f1",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
   },
   {
-    "id": "cw-strings-03",
-    "block": "cw-strings",
-    "block_title": "Strings",
+    "id": "cw-7kyu-03",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
     "number": 3,
-    "code": "CW7",
-    "title": "Инициалы",
-    "statement": "Даны имя и фамилия, разделённые пробелом. Составьте инициалы: первая буква имени, точка, первая буква фамилии. Сокращение записывается без точки в конце, например S.H.",
-    "input_format": "Одна строка: имя и фамилия через пробел.",
-    "output_format": "Инициалы в формате И.Ф без завершающей точки.",
-    "sample_input": "Sam Harris",
-    "sample_output": "S.H",
+    "code": "CW7-3",
+    "title": "Гласные",
+    "statement": "По мотивам CodeWars 7 kyu: Vowel Count.\n\nВерните количество гласных латинских букв `a, e, i, o, u` в строке `sentence`. Заглавные и строчные буквы считаются одинаковыми; буква `y` гласной не является.",
+    "input_format": "`sentence` — строка.",
+    "output_format": "Целое число — количество гласных.",
+    "sample_input": "get_count(\"abracadabra\")",
+    "sample_output": "5",
     "tests": [
       {
-        "input": "Sam Harris",
-        "output": "S.H"
-      },
-      {
-        "input": "Patrick Feeney",
-        "output": "P.F"
-      },
-      {
-        "input": "Ada Lovelace",
-        "output": "A.L"
-      },
-      {
-        "input": "Grace Hopper",
-        "output": "G.H"
-      },
-      {
-        "input": "Alan Turing",
-        "output": "A.T"
-      },
-      {
-        "input": "Edsger Dijkstra",
-        "output": "E.D"
-      }
-    ]
-  },
-  {
-    "id": "cw-strings-04",
-    "block": "cw-strings",
-    "block_title": "Strings",
-    "number": 4,
-    "code": "CW8",
-    "title": "CamelCase",
-    "statement": "Дана строка из слов, разделённых дефисами или подчёркиваниями. Преобразуйте её в camelCase: первое слово записывается строчными буквами, каждое следующее начинается с заглавной, разделители исчезают.",
-    "input_format": "Одна строка со словами, разделёнными символами - или _.",
-    "output_format": "Строка в camelCase без разделителей.",
-    "sample_input": "the-stealth-warrior",
-    "sample_output": "theStealthWarrior",
-    "tests": [
-      {
-        "input": "the-stealth-warrior",
-        "output": "theStealthWarrior"
-      },
-      {
-        "input": "The_Stealth_Warrior",
-        "output": "theStealthWarrior"
-      },
-      {
-        "input": "hello-world",
-        "output": "helloWorld"
-      },
-      {
-        "input": "a_b-c",
-        "output": "aBC"
-      },
-      {
-        "input": "one",
-        "output": "one"
-      },
-      {
-        "input": "foo_bar-baz",
-        "output": "fooBarBaz"
-      }
-    ]
-  },
-  {
-    "id": "cw-arrays-01",
-    "block": "cw-arrays",
-    "block_title": "Arrays",
-    "number": 1,
-    "code": "CW9",
-    "title": "Минимальное число",
-    "statement": "Найдите наименьшее число в списке.",
-    "input_format": "Одна строка целых чисел, разделённых пробелами.",
-    "output_format": "Одно целое число — минимум списка.",
-    "sample_input": "34 15 88 2 7",
-    "sample_output": "2",
-    "tests": [
-      {
-        "input": "34 15 88 2 7",
-        "output": "2"
-      },
-      {
-        "input": "5 3 9 1",
-        "output": "1"
-      },
-      {
-        "input": "-7 -2 -9",
-        "output": "-9"
-      },
-      {
-        "input": "42",
-        "output": "42"
-      },
-      {
-        "input": "0 -1 1",
-        "output": "-1"
-      },
-      {
-        "input": "100 50 75",
-        "output": "50"
-      }
-    ]
-  },
-  {
-    "id": "cw-arrays-02",
-    "block": "cw-arrays",
-    "block_title": "Arrays",
-    "number": 2,
-    "code": "CW10",
-    "title": "Сумма двух минимумов",
-    "statement": "Дан список целых чисел, в котором не меньше двух элементов. Найдите сумму двух наименьших чисел; каждое число учитывается столько раз, сколько оно встречается.",
-    "input_format": "Одна строка целых чисел, разделённых пробелами.",
-    "output_format": "Одно целое число — сумма двух минимальных элементов.",
-    "sample_input": "19 5 42 77 2 8",
-    "sample_output": "7",
-    "tests": [
-      {
-        "input": "19 5 42 77 2 8",
-        "output": "7"
-      },
-      {
-        "input": "10 20 30",
-        "output": "30"
-      },
-      {
-        "input": "1 1 1 1",
-        "output": "2"
-      },
-      {
-        "input": "-5 3 0 10",
-        "output": "-5"
-      },
-      {
-        "input": "7 7",
-        "output": "14"
-      },
-      {
-        "input": "100 4 1 4",
+        "input": "[\"abracadabra\"]",
         "output": "5"
+      },
+      {
+        "input": "[\"aeiou\"]",
+        "output": "5"
+      },
+      {
+        "input": "[\"bcdfghjklmnpqrstvwxyz\"]",
+        "output": "0"
+      },
+      {
+        "input": "[\"AEIOU\"]",
+        "output": "5"
+      },
+      {
+        "input": "[\"abcde\"]",
+        "output": "2"
+      },
+      {
+        "input": "[\"y\"]",
+        "output": "0"
       }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "get_count",
+    "starter_code": "def get_count(sentence):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/54ff3102c1bad923760001f3",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
   },
   {
-    "id": "cw-arrays-03",
-    "block": "cw-arrays",
-    "block_title": "Arrays",
-    "number": 3,
-    "code": "CW11",
-    "title": "Частоты элементов",
-    "statement": "Подсчитайте, сколько раз встречается каждое слово, и выведите результат по одному слову на строку в формате слово:количество. Строки расположите в лексикографическом порядке по слову.",
-    "input_format": "Одна строка слов, разделённых пробелами.",
-    "output_format": "Несколько строк вида слово:количество, отсортированных по слову.",
-    "sample_input": "apple banana apple cherry banana apple",
-    "sample_output": "apple:3\nbanana:2\ncherry:1",
-    "tests": [
-      {
-        "input": "apple banana apple cherry banana apple",
-        "output": "apple:3\nbanana:2\ncherry:1"
-      },
-      {
-        "input": "a b a",
-        "output": "a:2\nb:1"
-      },
-      {
-        "input": "one",
-        "output": "one:1"
-      },
-      {
-        "input": "x y z",
-        "output": "x:1\ny:1\nz:1"
-      },
-      {
-        "input": "b a b a c",
-        "output": "a:2\nb:2\nc:1"
-      },
-      {
-        "input": "z z y y x",
-        "output": "x:1\ny:2\nz:2"
-      }
-    ]
-  },
-  {
-    "id": "cw-arrays-04",
-    "block": "cw-arrays",
-    "block_title": "Arrays",
-    "number": 4,
-    "code": "CW12",
-    "title": "Разность списков",
-    "statement": "Даны два списка. Удалите из первого все значения, которые встречаются во втором. Исходный порядок оставшихся элементов сохраните.",
-    "input_format": "Две строки: первый и второй списки, элементы разделены пробелами.",
-    "output_format": "Одна строка — оставшиеся элементы первого списка через пробел.",
-    "sample_input": "1 2 2 3 4 5\n2 5",
-    "sample_output": "1 3 4",
-    "tests": [
-      {
-        "input": "1 2 2 3 4 5\n2 5",
-        "output": "1 3 4"
-      },
-      {
-        "input": "10 20 30 40\n20",
-        "output": "10 30 40"
-      },
-      {
-        "input": "5 5 5 6\n5",
-        "output": "6"
-      },
-      {
-        "input": "1 2 3\n9",
-        "output": "1 2 3"
-      },
-      {
-        "input": "a b c a\nb",
-        "output": "a c a"
-      },
-      {
-        "input": "-1 0 1 -1\n0",
-        "output": "-1 1 -1"
-      }
-    ]
-  },
-  {
-    "id": "cw-algo-01",
-    "block": "cw-algo",
-    "block_title": "Algorithms",
+    "id": "cw-6kyu-01",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
     "number": 1,
-    "code": "CW13",
+    "code": "CW6-1",
     "title": "Цифровой корень",
-    "statement": "Цифровой корень числа получается повторным сложением его цифр, пока не останется одна цифра. Найдите цифровой корень неотрицательного целого числа.",
-    "input_format": "Одно целое число n (n ≥ 0).",
-    "output_format": "Одна цифра — цифровой корень числа.",
-    "sample_input": "942",
+    "statement": "По мотивам CodeWars 6 kyu: Sum of Digits / Digital Root.\n\nДано неотрицательное целое число `n`. Складывайте его цифры, пока не получится одна цифра, и верните её.",
+    "input_format": "`n` — неотрицательное целое число.",
+    "output_format": "Одна цифра от 0 до 9.",
+    "sample_input": "digital_root(942)",
     "sample_output": "6",
     "tests": [
       {
-        "input": "942",
+        "input": "[942]",
         "output": "6"
       },
       {
-        "input": "0",
+        "input": "[16]",
+        "output": "7"
+      },
+      {
+        "input": "[132189]",
+        "output": "6"
+      },
+      {
+        "input": "[493193]",
+        "output": "2"
+      },
+      {
+        "input": "[0]",
         "output": "0"
       },
       {
-        "input": "9",
+        "input": "[999999999999]",
         "output": "9"
-      },
-      {
-        "input": "10",
-        "output": "1"
-      },
-      {
-        "input": "999",
-        "output": "9"
-      },
-      {
-        "input": "12345",
-        "output": "6"
       }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "digital_root",
+    "starter_code": "def digital_root(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/541c8630095125aba6000c00",
+    "course": "CodeWars",
+    "lesson": "6 kyu"
   },
   {
-    "id": "cw-algo-02",
-    "block": "cw-algo",
-    "block_title": "Algorithms",
+    "id": "cw-6kyu-02",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
     "number": 2,
-    "code": "CW14",
-    "title": "Панграмма",
-    "statement": "Панграмма содержит все 26 букв латинского алфавита хотя бы по одному разу. Проверьте строку без учёта регистра; остальные символы не важны.",
-    "input_format": "Одна строка.",
-    "output_format": "True, если это панграмма, иначе False.",
-    "sample_input": "the quick brown fox jumps over the lazy dog",
-    "sample_output": "True",
+    "code": "CW6-2",
+    "title": "Нечётное число",
+    "statement": "По мотивам CodeWars 6 kyu: Find the Odd Int.\n\nВ списке `seq` ровно одно число встречается нечётное число раз. Верните это число. Все остальные числа встречаются чётное число раз.",
+    "input_format": "`seq` — непустой список целых чисел.",
+    "output_format": "Целое число, встречающееся нечётное число раз.",
+    "sample_input": "find_it([20, 1, -1, 2, -2, 3, 3, 5, 5, 1, 2, 4, 20, 4, -1, -2, 5])",
+    "sample_output": "5",
     "tests": [
       {
-        "input": "the quick brown fox jumps over the lazy dog",
-        "output": "True"
+        "input": "[[20,1,-1,2,-2,3,3,5,5,1,2,4,20,4,-1,-2,5]]",
+        "output": "5"
       },
       {
-        "input": "abcdefghijklmnopqrstuvwxyz",
-        "output": "True"
+        "input": "[[7]]",
+        "output": "7"
       },
       {
-        "input": "the quick brown fox",
-        "output": "False"
-      },
-      {
-        "input": "pack my box with five dozen liquor jugs",
-        "output": "True"
-      },
-      {
-        "input": "hello world",
-        "output": "False"
-      },
-      {
-        "input": "sphinx of black quartz judge my vow",
-        "output": "True"
-      }
-    ]
-  },
-  {
-    "id": "cw-algo-03",
-    "block": "cw-algo",
-    "block_title": "Algorithms",
-    "number": 3,
-    "code": "CW15",
-    "title": "Длинные слова наоборот",
-    "statement": "Разделите строку на слова по пробелам. Каждое слово длиной 5 и больше переверните, короткие оставьте без изменений. Соберите предложение обратно через один пробел.",
-    "input_format": "Одна строка слов, разделённых пробелами.",
-    "output_format": "Строка с перевёрнутыми длинными словами.",
-    "sample_input": "This is a test sentence with words",
-    "sample_output": "This is a test ecnetnes with sdrow",
-    "tests": [
-      {
-        "input": "This is a test sentence with words",
-        "output": "This is a test ecnetnes with sdrow"
-      },
-      {
-        "input": "Welcome to the jungle",
-        "output": "emocleW to the elgnuj"
-      },
-      {
-        "input": "abcde fgh ijklm no",
-        "output": "edcba fgh mlkji no"
-      },
-      {
-        "input": "one two three four",
-        "output": "one two eerht four"
-      },
-      {
-        "input": "Python code",
-        "output": "nohtyP code"
-      },
-      {
-        "input": "hello world",
-        "output": "olleh dlrow"
-      }
-    ]
-  },
-  {
-    "id": "cw-algo-04",
-    "block": "cw-algo",
-    "block_title": "Algorithms",
-    "number": 4,
-    "code": "CW16",
-    "title": "Кратные 3 или 5",
-    "statement": "Найдите сумму всех натуральных чисел, которые меньше n и делятся на 3 или на 5. Число, кратное и 3, и 5, учитывается только один раз.",
-    "input_format": "Одно целое число n (n ≥ 0).",
-    "output_format": "Одно целое число — искомая сумма.",
-    "sample_input": "10",
-    "sample_output": "23",
-    "tests": [
-      {
-        "input": "10",
-        "output": "23"
-      },
-      {
-        "input": "0",
+        "input": "[[0]]",
         "output": "0"
       },
       {
-        "input": "1",
+        "input": "[[1,1,2]]",
+        "output": "2"
+      },
+      {
+        "input": "[[0,1,0,1,0]]",
         "output": "0"
       },
       {
-        "input": "5",
-        "output": "3"
-      },
-      {
-        "input": "15",
-        "output": "45"
-      },
-      {
-        "input": "20",
-        "output": "78"
+        "input": "[[1,2,2,3,3,3,4,3,3,3,2,2,1]]",
+        "output": "4"
       }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "find_it",
+    "starter_code": "def find_it(seq):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/54da5a58ea159efa38000836",
+    "course": "CodeWars",
+    "lesson": "6 kyu"
   },
   {
-    "id": "cw-math-01",
-    "block": "cw-math",
-    "block_title": "Math",
+    "id": "cw-5kyu-01",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
     "number": 1,
-    "code": "CW17",
-    "title": "Число Фибоначчи",
-    "statement": "Последовательность Фибоначчи начинается так: 0, 1, 1, 2, 3, 5, 8, ... Каждый следующий член равен сумме двух предыдущих. Найдите n-й член, считая F(0) = 0.",
-    "input_format": "Одно целое число n (n ≥ 0).",
-    "output_format": "Одно целое число F(n).",
-    "sample_input": "7",
-    "sample_output": "13",
+    "code": "CW5-1",
+    "title": "Человеческое время",
+    "statement": "По мотивам CodeWars 5 kyu: Human Readable Time.\n\nДано неотрицательное число секунд `seconds` (не больше 359999). Верните время в формате `HH:MM:SS`. Часы могут быть больше 23, но не больше 99.",
+    "input_format": "`seconds` — целое число от 0 до 359999.",
+    "output_format": "Строка строго в формате `HH:MM:SS`.",
+    "sample_input": "make_readable(359999)",
+    "sample_output": "99:59:59",
     "tests": [
       {
-        "input": "7",
-        "output": "13"
+        "input": "[359999]",
+        "output": "\"99:59:59\""
       },
       {
-        "input": "0",
-        "output": "0"
+        "input": "[0]",
+        "output": "\"00:00:00\""
       },
       {
-        "input": "1",
-        "output": "1"
+        "input": "[5]",
+        "output": "\"00:00:05\""
       },
       {
-        "input": "2",
-        "output": "1"
+        "input": "[60]",
+        "output": "\"00:01:00\""
       },
       {
-        "input": "10",
-        "output": "55"
+        "input": "[3599]",
+        "output": "\"00:59:59\""
       },
       {
-        "input": "20",
-        "output": "6765"
+        "input": "[3600]",
+        "output": "\"01:00:00\""
       }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "make_readable",
+    "starter_code": "def make_readable(seconds):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/52685f7382004e774f0001f7",
+    "course": "CodeWars",
+    "lesson": "5 kyu"
   },
   {
-    "id": "cw-math-02",
-    "block": "cw-math",
-    "block_title": "Math",
+    "id": "cw-5kyu-02",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
     "number": 2,
-    "code": "CW18",
-    "title": "Простое число",
-    "statement": "Простое число больше 1 и делится только на 1 и на себя. Проверьте, является ли заданное число простым.",
-    "input_format": "Одно целое число n (n ≥ 2).",
-    "output_format": "True, если число простое, иначе False.",
-    "sample_input": "29",
-    "sample_output": "True",
+    "code": "CW5-2",
+    "title": "RGB в HEX",
+    "statement": "По мотивам CodeWars 5 kyu: RGB To Hex Conversion.\n\nДаны компоненты цвета `red`, `green`, `blue`. Ограничьте каждое значение диапазоном от 0 до 255 и верните строку из шести заглавных hex-цифр в формате `RRGGBB`.",
+    "input_format": "Три целых числа `red`, `green`, `blue`.",
+    "output_format": "Строка из шести заглавных hex-цифр.",
+    "sample_input": "rgb(148, 0, 211)",
+    "sample_output": "9400D3",
     "tests": [
       {
-        "input": "29",
-        "output": "True"
+        "input": "[148,0,211]",
+        "output": "\"9400D3\""
       },
       {
-        "input": "2",
-        "output": "True"
+        "input": "[255,255,255]",
+        "output": "\"FFFFFF\""
       },
       {
-        "input": "3",
-        "output": "True"
+        "input": "[255,255,300]",
+        "output": "\"FFFFFF\""
       },
       {
-        "input": "4",
-        "output": "False"
+        "input": "[0,0,0]",
+        "output": "\"000000\""
       },
       {
-        "input": "17",
-        "output": "True"
+        "input": "[-20,275,125]",
+        "output": "\"00FF7D\""
       },
       {
-        "input": "100",
-        "output": "False"
+        "input": "[1,2,3]",
+        "output": "\"010203\""
       }
-    ]
-  },
-  {
-    "id": "cw-math-03",
-    "block": "cw-math",
-    "block_title": "Math",
-    "number": 3,
-    "code": "CW19",
-    "title": "НОД и НОК",
-    "statement": "Для двух положительных целых чисел найдите наибольший общий делитель и наименьшее общее кратное.",
-    "input_format": "Два целых числа через пробел.",
-    "output_format": "Два числа через пробел: сначала НОД, затем НОК.",
-    "sample_input": "12 18",
-    "sample_output": "6 36",
-    "tests": [
-      {
-        "input": "12 18",
-        "output": "6 36"
-      },
-      {
-        "input": "7 13",
-        "output": "1 91"
-      },
-      {
-        "input": "5 5",
-        "output": "5 5"
-      },
-      {
-        "input": "24 36",
-        "output": "12 72"
-      },
-      {
-        "input": "1 100",
-        "output": "1 100"
-      },
-      {
-        "input": "14 21",
-        "output": "7 42"
-      }
-    ]
-  },
-  {
-    "id": "cw-math-04",
-    "block": "cw-math",
-    "block_title": "Math",
-    "number": 4,
-    "code": "CW20",
-    "title": "Единицы в двоичной записи",
-    "statement": "Переведите неотрицательное целое число в двоичную систему и посчитайте, сколько в записи единиц.",
-    "input_format": "Одно целое число n (n ≥ 0).",
-    "output_format": "Одно целое число — количество единичных битов.",
-    "sample_input": "13",
-    "sample_output": "3",
-    "tests": [
-      {
-        "input": "13",
-        "output": "3"
-      },
-      {
-        "input": "0",
-        "output": "0"
-      },
-      {
-        "input": "1",
-        "output": "1"
-      },
-      {
-        "input": "255",
-        "output": "8"
-      },
-      {
-        "input": "1024",
-        "output": "1"
-      },
-      {
-        "input": "999",
-        "output": "8"
-      }
-    ]
+    ],
+    "mode": "function",
+    "entry_point": "rgb",
+    "starter_code": "def rgb(red, green, blue):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/513e08acc600c94f01000001",
+    "course": "CodeWars",
+    "lesson": "5 kyu"
   }
 ]

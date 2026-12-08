@@ -136,7 +136,11 @@ def test_output_comparison() -> None:
     assert not compare_output("1", "1\nподсказка")
 
 def test_exam_durations_and_task_sets(repo: Repository, settings: Settings) -> None:
-    for exam_id, minutes in (("abramyan", 30), ("codewars", 30), ("kaggle", 90)):
+    for exam_id, minutes, count in (
+        ("abramyan", 30, 5),
+        ("codewars", 60, 10),
+        ("kaggle", 90, 10),
+    ):
         session_id, _ = start_exam(
             repo, settings, f"Student {exam_id}", None, at=1000.0, exam_id=exam_id
         )
@@ -145,8 +149,9 @@ def test_exam_durations_and_task_sets(repo: Repository, settings: Settings) -> N
         assert session["exam_id"] == exam_id
         assert int(session["deadline"] - session["started_at"]) == minutes * 60
         rows = repo.get_session_tasks(session_id)
-        expected = 10 if exam_id == "kaggle" else 5
-        assert len(rows) == expected
-        if exam_id != "kaggle":
+        assert len(rows) == count
+        if exam_id == "abramyan":
             assert len({row["block"] for row in rows}) == 5
+        if exam_id == "codewars":
+            assert len({row["block"] for row in rows}) == 4
 

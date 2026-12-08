@@ -32,7 +32,12 @@ from pydantic import BaseModel, Field
 from app.config import Settings
 from app.db import Repository
 from app.exam import build_exam_view, build_result_view, start_exam
-from app.executor import find_runner, run_notebook, run_tests
+from app.executor import (
+    find_runner,
+    run_function_tests,
+    run_notebook,
+    run_tests,
+)
 from app.paths import resource_path
 from app.tasks import (
     DEFAULT_EXAM_ID,
@@ -228,7 +233,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Экзамен: Абрамян, CodeWars, Kaggle",
-        version="1.1.0",
+        version="1.2.0",
         lifespan=lifespan,
     )
     application.state.settings = settings
@@ -449,6 +454,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         repo.save_code(session_id, payload.task_id, code)
         if task.mode == "notebook":
             outcome = run_notebook(code, task, settings)
+        elif task.mode == "function":
+            outcome = run_function_tests(code, task, settings)
         else:
             outcome = run_tests(
                 code,

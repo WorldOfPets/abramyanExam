@@ -6,7 +6,12 @@ from pathlib import Path
 import pytest
 
 from app.config import Settings
-from app.executor import execute_code, run_notebook, run_tests
+from app.executor import (
+    execute_code,
+    run_function_tests,
+    run_notebook,
+    run_tests,
+)
 from app.tasks import tasks_by_id
 
 
@@ -112,13 +117,13 @@ def test_main_guard_is_allowed(settings: Settings) -> None:
     assert run_tests(code, task.tests, settings).solved
 
 def test_forbidden_module_is_rejected(settings: Settings) -> None:
-    task = tasks_by_id()["cw-fund-01"]
+    task = tasks_by_id()["cw-8kyu-01"]
     outcome = run_tests("import numpy\nprint(1)\n", task.tests, settings)
     assert outcome.error_kind == "not_allowed_or_syntax"
 
 
 def test_typing_escape_is_rejected(settings: Settings) -> None:
-    task = tasks_by_id()["cw-fund-01"]
+    task = tasks_by_id()["cw-8kyu-01"]
     outcome = run_tests(
         "from typing import sys\nprint(sys)\n", task.tests, settings
     )
@@ -140,11 +145,36 @@ def test_pandas_proxy_blocks_file_reads(settings: Settings) -> None:
 
 
 def test_statistics_escape_is_rejected(settings: Settings) -> None:
-    task = tasks_by_id()["cw-fund-01"]
+    task = tasks_by_id()["cw-8kyu-01"]
     outcome = run_tests(
         "import statistics\nprint(statistics.sys)\n", task.tests, settings
     )
     assert outcome.error_kind == "not_allowed_or_syntax"
+
+
+def test_function_task_returns_value(settings: Settings) -> None:
+    task = tasks_by_id()["cw-8kyu-01"]
+    outcome = run_function_tests(
+        "def positive_sum(numbers):\n"
+        "    return sum(number for number in numbers if number > 0)\n",
+        task,
+        settings,
+    )
+    assert outcome.solved
+    assert outcome.passed == 6
+
+
+def test_function_task_rejects_print_instead_of_return(settings: Settings) -> None:
+    task = tasks_by_id()["cw-8kyu-01"]
+    outcome = run_function_tests(
+        "def positive_sum(numbers):\n"
+        "    print(sum(number for number in numbers if number > 0))\n",
+        task,
+        settings,
+    )
+    assert not outcome.solved
+    assert outcome.first_failure is not None
+    assert outcome.first_failure["expected"] == "11"
 
 
 def test_notebook_task_uses_learntools_check(settings: Settings) -> None:

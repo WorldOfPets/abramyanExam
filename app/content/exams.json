@@ -25,19 +25,18 @@
       "title": "CodeWars: ката",
       "short": "CodeWars",
       "brand_mark": "C",
-      "tagline": "kata, 8–6 kyu",
-      "description": "Короткие алгоритмические ката в стиле CodeWars: строки, массивы, алгоритмы и математика.",
-      "duration_minutes": 30,
+      "tagline": "kata, 8–5 kyu",
+      "description": "10 задач CodeWars: 3 × 8 kyu, 3 × 7 kyu, 2 × 6 kyu и 2 × 5 kyu. Функции возвращают результат.",
+      "duration_minutes": 60,
       "attempts_per_task": 10,
       "tasks_file": "tasks_codewars.json",
-      "pick": 5,
-      "selection": "sections",
+      "pick": 10,
+      "selection": "random",
       "sections": [
-        {"id": "cw-fund", "title": "Fundamentals", "description": "базовые операции и типы"},
-        {"id": "cw-strings", "title": "Strings", "description": "текст, регистр, разбор строк"},
-        {"id": "cw-arrays", "title": "Arrays", "description": "списки, сортировка, подсчёты"},
-        {"id": "cw-algo", "title": "Algorithms", "description": "цифры, слова, делители"},
-        {"id": "cw-math", "title": "Math", "description": "числа Фибоначчи, простые, НОД и НОК"}
+        {"id": "cw-8kyu", "title": "8 kyu", "description": "базовые функции, строки и массивы"},
+        {"id": "cw-7kyu", "title": "7 kyu", "description": "строки, регистр, подсчёты"},
+        {"id": "cw-6kyu", "title": "6 kyu", "description": "алгоритмы и работа со списками"},
+        {"id": "cw-5kyu", "title": "5 kyu", "description": "форматирование и преобразования"}
       ]
     },
     {

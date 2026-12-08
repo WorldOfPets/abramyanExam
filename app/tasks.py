@@ -72,6 +72,7 @@ class Task:
     statement_html: str = ""
     check_code: str = ""
     question_var: str = "q1"
+    entry_point: str = ""
     source_url: str = ""
     course: str = ""
     lesson: str = ""
@@ -161,6 +162,7 @@ def all_tasks() -> tuple[Task, ...]:
                     statement_html=item.get("statement_html", ""),
                     check_code=item.get("check_code", ""),
                     question_var=item.get("question_var", "q1"),
+                    entry_point=item.get("entry_point", ""),
                     source_url=item.get("source_url", ""),
                     course=item.get("course", ""),
                     lesson=item.get("lesson", ""),

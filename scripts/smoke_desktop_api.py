@@ -37,7 +37,7 @@ def start_exam(client: httpx.Client, exam_id: str) -> tuple[str, dict]:
     response.raise_for_status()
     config = parse_config(response.text)
     assert config["examId"] == exam_id, config
-    expected = 10 if exam_id == "kaggle" else 5
+    expected = 10 if exam_id in {"kaggle", "codewars"} else 5
     assert len(config["tasks"]) == expected, config
     return config["sessionId"], config
 
@@ -60,7 +60,9 @@ def main() -> int:
         )
         data = run.json()
         assert run.status_code == 200, (exam_id, run.status_code, data)
-        assert data["error_kind"] in {None, "wrong_answer"}, (exam_id, data)
+        # CodeWars submissions are functions; a generic print() submission
+        # reaches the harness with a missing entry point and reports runtime.
+        assert data["error_kind"] in {None, "wrong_answer", "runtime"}, (exam_id, data)
         finish = client.post(f"/api/exam/{session_id}/finish", json={}, timeout=30)
         assert finish.status_code == 200, (exam_id, finish.text)
         result = client.get(f"/result/{session_id}", timeout=30)
