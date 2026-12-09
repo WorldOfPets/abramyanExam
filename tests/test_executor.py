@@ -34,6 +34,14 @@ def test_correct_solution_passes_all_tests(settings: Settings) -> None:
     assert outcome.solved
 
 
+def test_debug_print_is_ignored_and_returned(settings: Settings) -> None:
+    task = tasks_by_id()["integer-01"]
+    code = "l = int(input())\nprint('DEBUG:', l)\nprint(l // 100)\n"
+    outcome = run_tests(code, task.tests, settings)
+    assert outcome.solved
+    assert "DEBUG:" in outcome.stdout
+
+
 def test_wrong_solution_fails(settings: Settings) -> None:
     task = tasks_by_id()["integer-01"]
     outcome = run_tests("print(1)\n", task.tests, settings)
@@ -164,6 +172,19 @@ def test_function_task_returns_value(settings: Settings) -> None:
     assert outcome.passed == 6
 
 
+def test_function_task_allows_debug_prints(settings: Settings) -> None:
+    task = tasks_by_id()["cw-8kyu-01"]
+    outcome = run_function_tests(
+        "def positive_sum(numbers):\n"
+        "    print('DEBUG:', numbers)\n"
+        "    return sum(number for number in numbers if number > 0)\n",
+        task,
+        settings,
+    )
+    assert outcome.solved
+    assert "DEBUG:" in outcome.stdout
+
+
 def test_function_task_rejects_print_instead_of_return(settings: Settings) -> None:
     task = tasks_by_id()["cw-8kyu-01"]
     outcome = run_function_tests(
@@ -188,6 +209,19 @@ def test_notebook_task_uses_learntools_check(settings: Settings) -> None:
     assert outcome.solved
     assert outcome.total == 1
     assert outcome.error_kind is None
+
+
+def test_notebook_returns_student_print_output(settings: Settings) -> None:
+    task = tasks_by_id()["kl-intro-ex1-q4"]
+    notebook_settings = replace(settings, run_timeout_seconds=25)
+    code = (
+        "print('DEBUG: start')\n"
+        "births_per_min = 250\n"
+        "births_per_day = births_per_min * mins_per_hour * hours_per_day\n"
+    )
+    outcome = run_notebook(code, task, notebook_settings)
+    assert outcome.solved
+    assert "DEBUG: start" in outcome.stdout
 
 
 def test_notebook_task_reports_checker_message(settings: Settings) -> None:

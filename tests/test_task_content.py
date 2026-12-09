@@ -163,7 +163,8 @@ def test_kaggle_exact_translations_are_complete() -> None:
     assert {task["id"] for task in exact} == set(translations)
     for task in exact:
         translation = translations[task["id"]]
-        assert "Вопрос" in translation["title"]
+        assert "Задача" in translation["title"]
+        assert "## Что нужно сделать" in translation["statement"]
         assert any("А" <= char <= "я" or char in "Ёё" for char in translation["statement"])
 
 
@@ -172,7 +173,8 @@ def test_task_statements_are_russian() -> None:
         if task.exam == "codewars":
             assert "По мотивам ката CodeWars" in task.statement, task.id
         if task.block in {"kl-python", "kl-intro"}:
-            assert "Вопрос" in task.title, task.id
+            assert "Задача" in task.title, task.id
+            assert "## Что нужно сделать" in task.statement, task.id
             assert any("А" <= char <= "я" or char in "Ёё" for char in task.statement)
 
 

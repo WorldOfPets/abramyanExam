@@ -76,7 +76,7 @@
               <div class="statement statement-markdown">{{ task.statement_html|safe }}</div>
               <div class="notebook-note">
                 <b>Kaggle Learn</b>
-                <span>Заполните код в редакторе: замените <code>____</code> своим решением и не удаляйте строку <code>q.check()</code>. Скрытая проверка запустится автоматически.</span>
+                <span>Заполните код в редакторе: замените <code>____</code> своим решением и не удаляйте строку <code>q.check()</code>. Скрытая проверка запустится автоматически. Для отладки печатайте через <code>print()</code> — вывод появится под задачей и не повлияет на проверку.</span>
                 {% if task.source_url %}
                   <span class="source-url">Источник: {{ task.source_url }}</span>
                 {% endif %}
@@ -106,10 +106,15 @@
               {% if task.mode == "function" %}
                 <div class="notebook-note">
                   <b>CodeWars</b>
-                  <span>Напишите функцию <code>{{ task.entry_point }}(...)</code> и верните результат через <code>return</code>. Не печатайте ответ через <code>print()</code>.</span>
+                  <span>Напишите функцию <code>{{ task.entry_point }}(...)</code> и верните результат через <code>return</code>. Не печатайте ответ через <code>print()</code>; для отладки можно печатать промежуточные значения.</span>
                   {% if task.source_url %}
                     <span class="source-url">Источник: {{ task.source_url }}</span>
                   {% endif %}
+                </div>
+              {% else %}
+                <div class="notebook-note">
+                  <b>Отладка</b>
+                  <span>Печатайте отладочные строки в формате <code>print("DEBUG:", значение)</code> — они не учитываются при проверке ответа.</span>
                 </div>
               {% endif %}
             {% endif %}

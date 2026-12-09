@@ -47,7 +47,7 @@
       "tagline": "17 курсов, 10 задач, 90 минут",
       "description": "Задания из exercise-тетрадок Kaggle Learn: Python, Pandas, Data Cleaning, ML, SQL, NLP, CV, Deep Learning и других курсов.",
       "duration_minutes": 90,
-      "attempts_per_task": 10,
+      "attempts_per_task": 15,
       "tasks_file": "tasks_kaggle_learn.json",
       "pick": 10,
       "selection": "random",

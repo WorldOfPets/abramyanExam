@@ -32,7 +32,7 @@ foreach ($LnkPath in @(
 $UninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AbramyanExam"
 New-Item -Path $UninstallKey -Force | Out-Null
 Set-ItemProperty $UninstallKey -Name "DisplayName" -Value "Abramyan Exam"
-Set-ItemProperty $UninstallKey -Name "DisplayVersion" -Value "1.3.0"
+Set-ItemProperty $UninstallKey -Name "DisplayVersion" -Value "1.4.0"
 Set-ItemProperty $UninstallKey -Name "Publisher" -Value "abramyanExam"
 Set-ItemProperty $UninstallKey -Name "InstallLocation" -Value $InstallDir
 Set-ItemProperty $UninstallKey -Name "DisplayIcon" -Value $Target

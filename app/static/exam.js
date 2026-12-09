@@ -164,6 +164,20 @@
     parent.appendChild(field);
   }
 
+  function addDebugOutput(parent, text, open = true) {
+    if (!text) return;
+    const details = document.createElement("details");
+    details.className = "failure-details debug-output";
+    details.open = open;
+    const caption = document.createElement("summary");
+    caption.textContent = "Вывод print()";
+    const pre = document.createElement("pre");
+    pre.className = "debug-pre";
+    pre.textContent = text;
+    details.append(caption, pre);
+    parent.appendChild(details);
+  }
+
   function renderRunResult(taskId, data) {
     const box = document.querySelector(`[data-result="${taskId}"]`);
     if (!box) return;
@@ -186,6 +200,7 @@
       line.className = "result-line bad";
       line.textContent = message;
       box.appendChild(line);
+      addDebugOutput(box, data.stdout);
       box.scrollIntoView({ block: "nearest" });
       return;
     }
@@ -236,6 +251,8 @@
       details.append(caption, body);
       box.appendChild(details);
     }
+
+    addDebugOutput(box, data.stdout);
 
     if (Number(data.attempts_left) <= 0 && !data.solved) {
       const empty = document.createElement("div");
@@ -470,6 +487,10 @@
             : `Задача решена: ${data.passed} из ${data.total} тестов.`,
           "ok"
         );
+        if (data.stdout) {
+          const box = document.querySelector(`[data-result="${taskId}"]`);
+          if (box) addDebugOutput(box, data.stdout);
+        }
         if (Object.values(state.solved).filter(Boolean).length === cfg.totalTasks) {
           showAllSolved();
         }

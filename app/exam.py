@@ -18,6 +18,13 @@ def section_icons(exam: Exam) -> dict[str, str]:
     }
 
 
+def attempts_limit(exam_id: str, settings: Settings) -> int:
+    """Per-exam attempt limit, unless Settings explicitly overrides it."""
+    if settings.attempts_per_task != 10:
+        return settings.attempts_per_task
+    return get_exam(exam_id).attempts_per_task
+
+
 def choose_tasks(
     exam_id: str = DEFAULT_EXAM_ID,
     rng: random.Random | None = None,
@@ -116,6 +123,7 @@ def build_exam_view(
     exam = _exam_info(session)
     catalogue = tasks_by_id()
     icons = section_icons(exam)
+    limit = attempts_limit(exam.id, settings)
     tasks = []
     for row in session_tasks:
         task = catalogue[row["task_id"]]
@@ -124,7 +132,7 @@ def build_exam_view(
                 **public_task(task),
                 "position": row["position"],
                 "attempts_used": row["attempts_used"],
-                "attempts_left": max(0, settings.attempts_per_task - row["attempts_used"]),
+                "attempts_left": max(0, limit - row["attempts_used"]),
                 "best_passed": row["best_passed"],
                 "solved": bool(row["solved"]),
                 "saved_code": row["code"],
@@ -144,7 +152,7 @@ def build_exam_view(
         },
         "tasks": tasks,
         "remaining_seconds": remaining,
-        "attempts_per_task": settings.attempts_per_task,
+        "attempts_per_task": limit,
         "exam_seconds": int(settings.exam_seconds),
         "solved_count": sum(1 for task in tasks if task["solved"]),
     }

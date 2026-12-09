@@ -31,7 +31,12 @@ from pydantic import BaseModel, Field
 
 from app.config import Settings
 from app.db import Repository
-from app.exam import build_exam_view, build_result_view, start_exam
+from app.exam import (
+    attempts_limit,
+    build_exam_view,
+    build_result_view,
+    start_exam,
+)
 from app.executor import (
     find_runner,
     run_function_tests,
@@ -181,6 +186,7 @@ def _desktop_request_allowed(request: Request) -> bool:
 def _json_state(repo: Repository, session: dict[str, Any], settings: Settings) -> dict[str, Any]:
     session_tasks = repo.get_session_tasks(session["id"])
     remaining = max(0, int(session["deadline"] - time.time()))
+    limit = attempts_limit(session["exam_id"], settings)
     return {
         "status": session["status"],
         "remaining_seconds": remaining,
@@ -190,7 +196,7 @@ def _json_state(repo: Repository, session: dict[str, Any], settings: Settings) -
             {
                 "id": row["task_id"],
                 "attempts_used": row["attempts_used"],
-                "attempts_left": max(0, settings.attempts_per_task - row["attempts_used"]),
+                "attempts_left": max(0, limit - row["attempts_used"]),
                 "best_passed": row["best_passed"],
                 "solved": bool(row["solved"]),
             }
@@ -233,7 +239,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Экзамен: Абрамян, CodeWars, Kaggle",
-        version="1.3.0",
+        version="1.4.0",
         lifespan=lifespan,
     )
     application.state.settings = settings
@@ -341,7 +347,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         config = {
             "sessionId": session_id,
             "remainingSeconds": view["remaining_seconds"],
-            "attemptsPerTask": settings.attempts_per_task,
+            "attemptsPerTask": view["attempts_per_task"],
             "maxCodeChars": settings.max_code_chars,
             "desktopMode": settings.desktop_mode,
             "examId": exam.id,
@@ -440,8 +446,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 {"error": "infrastructure", "error_message": "Sandbox helper is missing."},
                 status_code=503,
             )
+        limit = attempts_limit(session["exam_id"], settings)
         attempt, error = repo.consume_attempt(
-            session_id, payload.task_id, time.time(), settings.attempts_per_task
+            session_id, payload.task_id, time.time(), limit
         )
         if error is not None:
             if error == "timeout":
@@ -481,12 +488,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "passed": outcome.passed,
                 "total": outcome.total,
                 "solved": outcome.solved,
-                "attempts_left": max(0, settings.attempts_per_task - int(task_row["attempts_used"])),
+                "attempts_left": max(0, limit - int(task_row["attempts_used"])),
                 "attempts_used": int(task_row["attempts_used"]),
                 "error_kind": outcome.error_kind,
                 "failed_tests": list(outcome.failed_tests),
                 "first_failure": outcome.first_failure,
                 "error_message": outcome.error_message,
+                "stdout": outcome.stdout,
                 "duration_ms": outcome.duration_ms,
                 "mode": task.mode,
                 "score": int(session["score"]) if session else 0,
@@ -610,7 +618,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "view": view,
                 "student_name": session["student_name"],
                 "finish_reason": session["finish_reason"],
-                "attempts_per_task": settings.attempts_per_task,
+                "attempts_per_task": attempts_limit(
+                    session["exam_id"], settings
+                ),
                 "desktop_mode": settings.desktop_mode,
             },
         )

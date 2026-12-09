@@ -44,5 +44,12 @@ def tokens_match(expected: str, actual: str) -> bool:
     return True
 
 
+def _without_debug(text: str) -> str:
+    """Ignore explicitly marked debug lines printed by the student."""
+    return "\n".join(
+        line for line in text.splitlines() if not line.lstrip().startswith("DEBUG:")
+    )
+
+
 def compare_output(expected: str, actual: str) -> bool:
-    return tokens_match(expected, actual)
+    return tokens_match(expected, _without_debug(actual))

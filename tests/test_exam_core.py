@@ -6,7 +6,7 @@ import pytest
 
 from app.config import Settings
 from app.db import Repository
-from app.exam import build_exam_view, choose_tasks, start_exam
+from app.exam import attempts_limit, build_exam_view, choose_tasks, start_exam
 from app.grading import compare_output
 from app.tasks import BLOCK_ORDER
 
@@ -126,10 +126,17 @@ def test_sweep_expires_and_bans(repo: Repository, settings: Settings) -> None:
     assert repo.get_session(stale_id)["ban_reason"] == "browser_closed"
 
 
+def test_per_exam_attempt_limits(settings: Settings) -> None:
+    assert attempts_limit("kaggle", settings) == 15
+    assert attempts_limit("abramyan", settings) == 10
+    assert attempts_limit("codewars", settings) == 10
+
+
 def test_output_comparison() -> None:
     assert compare_output("1 2 3", "1\n2 3\n")
     assert compare_output("1.0 2.5", "1 2.500000")
     assert compare_output("True", "True")
+    assert compare_output("42", "DEBUG: value=42\n42")
     assert not compare_output("True", "False")
     assert not compare_output("1 2", "1 2 3")
     assert not compare_output("1.0", "1.1")

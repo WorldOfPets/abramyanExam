@@ -1065,6 +1065,19 @@ li.CodeMirror-hint-active {
   font-size: 10px;
 }
 
+.debug-output summary { color: #9ccfb2; }
+
+.debug-pre {
+  margin: 0;
+  max-height: 180px;
+  overflow: auto;
+  padding: 0 11px 11px;
+  color: #d9e6df;
+  font: 11.5px/1.45 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ---------------------------------------------------------------- fullscreen gate */
 .fullscreen-gate {
   position: fixed;

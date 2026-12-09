@@ -390,6 +390,10 @@ def run_notebook(task_path: Path) -> int:
     try:
         with contextlib.redirect_stdout(limited):
             exec(setup, namespace)  # noqa: S102 - trusted exercise setup
+            # Setup output is noise; keep only what the student prints.
+            output.seek(0)
+            output.truncate(0)
+            limited.written = 0
             for name in (
                 "pd",
                 "pandas",

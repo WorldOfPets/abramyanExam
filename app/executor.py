@@ -10,8 +10,8 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Iterable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -54,6 +54,7 @@ class TestOutcome:
     first_failure: dict[str, object] | None = None
     failed_tests: tuple[int, ...] = ()
     error_message: str | None = None
+    stdout: str = ""
 
     @property
     def solved(self) -> bool:
@@ -276,6 +277,7 @@ def run_tests(
     settings: Settings,
     timeout_seconds: float | None = None,
     budget_seconds: float | None = None,
+    extract_result: Callable[[str], str] | None = None,
 ) -> TestOutcome:
     cases = list(tests)
     total = len(cases)
@@ -284,6 +286,7 @@ def run_tests(
     error_message: str | None = None
     first_failure: dict[str, object] | None = None
     failed_tests: list[int] = []
+    last_stdout = ""
     per_test_timeout = timeout_seconds or settings.run_timeout_seconds
     budget = budget_seconds or settings.run_budget_seconds
     started = time.monotonic()
@@ -311,6 +314,7 @@ def run_tests(
                 index, "timeout", case, result.stdout, error_message
             )
             break
+        last_stdout = result.stdout
         if result.returncode != 0:
             error_kind = result.error_kind
             error_message = _error_line(result.stderr)
@@ -319,13 +323,18 @@ def run_tests(
                 index, "error", case, result.stdout, error_message
             )
             break
-        if compare_output(case["output"], result.stdout):
+        actual = (
+            extract_result(result.stdout)
+            if extract_result is not None
+            else result.stdout
+        )
+        if compare_output(case["output"], actual):
             passed += 1
         else:
             error_kind = error_kind or "wrong_answer"
             failed_tests.append(index)
             first_failure = first_failure or _failure(
-                index, "wrong_answer", case, result.stdout
+                index, "wrong_answer", case, actual
             )
     duration_ms = int((time.monotonic() - started) * 1000)
     return TestOutcome(
@@ -336,6 +345,7 @@ def run_tests(
         first_failure=first_failure,
         failed_tests=tuple(failed_tests),
         error_message=error_message,
+        stdout=last_stdout,
     )
 
 
@@ -348,22 +358,40 @@ def function_harness(code: str, entry_point: str) -> str:
         "import json as _exam_json\n"
         "_exam_args = _exam_json.loads(dataset.read())\n"
         f"_exam_result = {entry_point}(*_exam_args)\n"
-        "print(_exam_json.dumps("
+        "print('__EXAM_RESULT__' + _exam_json.dumps("
         "_exam_result, ensure_ascii=False, sort_keys=True, separators=(',', ':')))\n"
     )
+
+
+def _extract_function_result(stdout: str) -> str:
+    marker = "__EXAM_RESULT__"
+    position = stdout.rfind(marker)
+    if position < 0:
+        return stdout
+    return stdout[position + len(marker) :].strip()
+
+
+def _function_debug_output(stdout: str) -> str:
+    marker = "__EXAM_RESULT__"
+    position = stdout.rfind(marker)
+    if position < 0:
+        return stdout
+    return stdout[:position].rstrip()
 
 
 def run_function_tests(
     code: str, task: Task, settings: Settings
 ) -> TestOutcome:
     """Run hidden calls against a function that must return a value."""
-    return run_tests(
+    outcome = run_tests(
         function_harness(code, task.entry_point),
         task.tests,
         settings,
         timeout_seconds=task.time_limit_seconds,
         budget_seconds=task.budget_seconds,
+        extract_result=_extract_function_result,
     )
+    return replace(outcome, stdout=_function_debug_output(outcome.stdout))
 
 
 def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
@@ -426,6 +454,7 @@ def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
         duration_ms = int((time.monotonic() - started) * 1000)
     message = ""
     passed = False
+    debug_output = ""
     if timed_out:
         message = "Превышено время проверки задания."
     else:
@@ -433,6 +462,7 @@ def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
             payload = json.loads(stdout.decode("utf-8", errors="replace"))
             passed = bool(payload.get("passed"))
             message = str(payload.get("message") or "")
+            debug_output = str(payload.get("stdout") or "")[-4000:]
         except (ValueError, TypeError):
             message = _brief(
                 stderr.decode("utf-8", errors="replace")
@@ -457,6 +487,7 @@ def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
         first_failure=failure,
         failed_tests=() if passed else (1,),
         error_message=None if passed else message,
+        stdout=debug_output,
     )
 
 
