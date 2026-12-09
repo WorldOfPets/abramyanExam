@@ -25,13 +25,19 @@
       "title": "CodeWars: ката",
       "short": "CodeWars",
       "brand_mark": "C",
-      "tagline": "kata, 8–5 kyu",
-      "description": "10 задач CodeWars: 3 × 8 kyu, 3 × 7 kyu, 2 × 6 kyu и 2 × 5 kyu. Функции возвращают результат.",
+      "tagline": "50 katas, 8–5 kyu",
+      "description": "Пул из 50 задач CodeWars. В билете 3 × 8 kyu, 3 × 7 kyu, 2 × 6 kyu и 2 × 5 kyu. Функции возвращают результат.",
       "duration_minutes": 60,
       "attempts_per_task": 10,
       "tasks_file": "tasks_codewars.json",
       "pick": 10,
-      "selection": "random",
+      "selection": "sections",
+      "picks": {
+        "cw-8kyu": 3,
+        "cw-7kyu": 3,
+        "cw-6kyu": 2,
+        "cw-5kyu": 2
+      },
       "sections": [
         {"id": "cw-8kyu", "title": "8 kyu", "description": "базовые функции, строки и массивы"},
         {"id": "cw-7kyu", "title": "7 kyu", "description": "строки, регистр, подсчёты"},

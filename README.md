@@ -4,8 +4,9 @@
 скрытыми тестами и нативным прокторингом для Windows и Linux.
 
 Студент выбирает один из трёх экзаменов. Абрамян — **5 задач / 30 минут**,
-CodeWars — **10 задач / 60 минут** (3 × 8 kyu, 3 × 7 kyu, 2 × 6 kyu, 2 × 5 kyu),
-Kaggle Learn — **10 задач / 90 минут** из 17 курсов. На каждую задачу даётся
+CodeWars — **билет из 10 задач / 60 минут** из пула 50 задач
+(3 × 8 kyu, 3 × 7 kyu, 2 × 6 kyu, 2 × 5 kyu), Kaggle Learn — **10 задач / 90 минут**
+из 17 курсов. На каждую задачу даётся
 **10 попыток**, в Kaggle Learn — **15 попыток**.
 Проверка автоматическая: показывается количество пройденных тестов и разбор только
 первого проваленного теста. Для отладки можно печатать значения: строки
@@ -20,7 +21,7 @@ Kaggle Learn — **10 задач / 90 минут** из 17 курсов. На к
 | Экзамен | Разделы | Задач | Билет | Время |
 |---|---|---|---:|---:|
 | Абрамян | Целые числа, условия, циклы, процедуры, последовательности | 100 | 5 | 30 мин |
-| CodeWars-style | 8 kyu, 7 kyu, 6 kyu, 5 kyu | 10 | 10 | 60 мин |
+| CodeWars-style | 8 kyu, 7 kyu, 6 kyu, 5 kyu | 50 | 10 | 60 мин |
 | Kaggle Learn | 17 курсов: Python, Pandas, SQL, ML, NLP, CV, DL и другие | 113 | 10 | 90 мин |
 
 Задачи CodeWars — **адаптации реальных кат**: студент пишет функцию, которая
@@ -176,7 +177,7 @@ bash scripts/package_linux.sh
 - `release/abramyan-exam-linux-x86_64` — портативный ELF;
 - `release/abramyan-exam-linux-x86_64.tar.gz` — архив с `install-user.sh`,
   который ставит приложение в `~/.local` без root;
-- `release/abramyan-exam_1.4.0_amd64.deb` — системный пакет (требует root).
+- `release/abramyan-exam_1.5.0_amd64.deb` — системный пакет (требует root).
 
 Целевая машина Linux: x86_64, glibc 2.35+. Нужен установленный Chrome, Chromium,
 Edge или Firefox. Права администратора для запуска портативной версии не нужны.
@@ -208,12 +209,13 @@ bash scripts/smoke_artifact.sh
 Каталоги:
 
 - `app/content/tasks.json` — 100 задач Абрамяна, 800 тестов;
-- `app/content/tasks_codewars.json` — 10 задач CodeWars, 60 тестов;
+- `app/content/tasks_codewars.json` — 50 задач CodeWars, 300 тестов;
 - `app/content/tasks_kaggle_learn.json` — 113 задач Kaggle Learn (38 точных и 75
   адаптированных), 17 курсов;
 - `app/content/exams.json` — манифест трёх экзаменов.
 
 Генераторы и эталонные решения: `build_tests.py`, `build_codewars_pack.py`,
+`build_codewars_{8,7,6,5}kyu.py`, `scripts/build_codewars_pool.py`,
 `build_kaggle_adapted_*.py`, `scripts/import_kaggle_learn.py` и
 `scripts/build_kaggle_learn_pack.py`. В поставляемом бинарнике эталонных решений
 нет: только входы и ожидаемые выходы. Сравнение токенное, с допуском `1e-6` для

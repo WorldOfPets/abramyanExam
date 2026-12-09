@@ -47,9 +47,13 @@ def choose_tasks(
     selected: list[Task] = []
     for section in exam.sections:
         pool = pools.get(section.id, ())
-        if not pool:
-            raise ValueError(f"section {section.id!r} has no tasks in exam {exam.id!r}")
-        selected.append(randomizer.choice(pool))
+        count = exam.picks.get(section.id, 1)
+        if len(pool) < count:
+            raise ValueError(
+                f"section {section.id!r} has {len(pool)} tasks, needs {count} "
+                f"in exam {exam.id!r}"
+            )
+        selected.extend(randomizer.sample(pool, count))
     return selected
 
 

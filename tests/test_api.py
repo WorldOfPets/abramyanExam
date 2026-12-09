@@ -282,11 +282,18 @@ def test_start_codewars_exam(client: TestClient) -> None:
     assert len(config["tasks"]) == 10
     assert config["remainingSeconds"] > 3500
     assert all(task["id"].startswith("cw-") for task in config["tasks"])
-    assert {task["id"].split("-")[1] for task in config["tasks"]} == {
-        "8kyu",
-        "7kyu",
-        "6kyu",
-        "5kyu",
+    blocks = [tasks_by_id()[task["id"]].block for task in config["tasks"]]
+    assert {block for block in blocks} == {
+        "cw-8kyu",
+        "cw-7kyu",
+        "cw-6kyu",
+        "cw-5kyu",
+    }
+    assert {block: blocks.count(block) for block in set(blocks)} == {
+        "cw-8kyu": 3,
+        "cw-7kyu": 3,
+        "cw-6kyu": 2,
+        "cw-5kyu": 2,
     }
     assert all(
         tasks_by_id()[task["id"]].mode == "function"

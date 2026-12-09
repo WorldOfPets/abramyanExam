@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -36,16 +37,19 @@ def abramyan_builder():
 
 @pytest.fixture(scope="module")
 def codewars_builder():
-    return _load(CONTENT / "build_codewars_pack.py", "codewars_builder")
+    return _load(
+        Path(__file__).resolve().parents[1] / "scripts" / "build_codewars_pool.py",
+        "codewars_builder",
+    )
 
 
 def test_catalogue_has_expected_counts() -> None:
-    expected = {"abramyan": 100, "codewars": 10, "kaggle": 113}
+    expected = {"abramyan": 100, "codewars": 50, "kaggle": 113}
     assert {exam.id: len(tasks_by_exam()[exam.id]) for exam in exams()} == expected
-    assert len(all_tasks()) == 223
+    assert len(all_tasks()) == 263
     catalog = {item["id"]: item for item in exam_catalog()}
     assert catalog["abramyan"]["task_count"] == 100
-    assert catalog["codewars"]["task_count"] == 10
+    assert catalog["codewars"]["task_count"] == 50
     assert catalog["kaggle"]["task_count"] == 113
 
 
@@ -107,12 +111,12 @@ def test_codewars_pack_matches_generator(codewars_builder) -> None:
     tasks, solvers = codewars_builder.build_tasks()
     stored = {task.id: task for task in tasks_by_exam()["codewars"]}
     assert set(stored) == {task["id"] for task in tasks}
-    assert len(tasks) == 10
-    assert {task["block"] for task in tasks} == {
-        "cw-8kyu",
-        "cw-7kyu",
-        "cw-6kyu",
-        "cw-5kyu",
+    assert len(tasks) == 50
+    assert Counter(task["block"] for task in tasks) == {
+        "cw-8kyu": 15,
+        "cw-7kyu": 15,
+        "cw-6kyu": 10,
+        "cw-5kyu": 10,
     }
     for item in tasks:
         task = stored[item["id"]]

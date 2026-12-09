@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import random
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -25,6 +27,17 @@ def test_choose_tasks_one_per_block() -> None:
     tasks = choose_tasks()
     assert len(tasks) == 5
     assert {task.block for task in tasks} == set(BLOCK_ORDER)
+
+
+def test_codewars_ticket_has_requested_kyu_distribution() -> None:
+    tasks = choose_tasks("codewars", rng=random.Random(7))
+    assert len(tasks) == 10
+    assert Counter(task.block for task in tasks) == {
+        "cw-8kyu": 3,
+        "cw-7kyu": 3,
+        "cw-6kyu": 2,
+        "cw-5kyu": 2,
+    }
 
 
 def test_session_authentication_and_view(repo: Repository, settings: Settings) -> None:

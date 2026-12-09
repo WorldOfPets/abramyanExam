@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache, lru_cache
 from typing import Any
 
@@ -44,6 +44,7 @@ class Exam:
     sections: tuple[Section, ...]
     pick_count: int = 5
     selection: str = "sections"
+    picks: dict[str, int] = field(default_factory=dict)
 
     def section(self, section_id: str) -> Section | None:
         return next((item for item in self.sections if item.id == section_id), None)
@@ -101,6 +102,10 @@ def exams() -> tuple[Exam, ...]:
                 tasks_file=item["tasks_file"],
                 pick_count=int(item.get("pick", 5)),
                 selection=item.get("selection", "sections"),
+                picks={
+                    str(section): int(count)
+                    for section, count in item.get("picks", {}).items()
+                },
                 sections=tuple(
                     Section(
                         id=section["id"],
