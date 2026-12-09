@@ -19,3 +19,5 @@ IPython runtime.
 Exact task JSON is written to `app/content/tasks_kaggle_learn_exact.json` by
 `scripts/import_kaggle_learn.py`; the final merged pack is
 `app/content/tasks_kaggle_learn.json` built by `scripts/build_kaggle_learn_pack.py`.
+Russian translations of the exact exercise statements live in
+`app/content/kaggle_learn_translations.json` and are applied by the importer.

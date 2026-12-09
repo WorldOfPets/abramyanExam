@@ -153,6 +153,29 @@ def test_kaggle_pack_matches_sources() -> None:
         assert task.budget_seconds
 
 
+def test_kaggle_exact_translations_are_complete() -> None:
+    exact = json.loads(
+        (CONTENT / "tasks_kaggle_learn_exact.json").read_text(encoding="utf-8")
+    )
+    translations = json.loads(
+        (CONTENT / "kaggle_learn_translations.json").read_text(encoding="utf-8")
+    )
+    assert {task["id"] for task in exact} == set(translations)
+    for task in exact:
+        translation = translations[task["id"]]
+        assert "Вопрос" in translation["title"]
+        assert any("А" <= char <= "я" or char in "Ёё" for char in translation["statement"])
+
+
+def test_task_statements_are_russian() -> None:
+    for task in all_tasks():
+        if task.exam == "codewars":
+            assert "По мотивам ката CodeWars" in task.statement, task.id
+        if task.block in {"kl-python", "kl-intro"}:
+            assert "Вопрос" in task.title, task.id
+            assert any("А" <= char <= "я" or char in "Ёё" for char in task.statement)
+
+
 @pytest.mark.parametrize("exam_id", ["abramyan", "codewars", "kaggle"])
 def test_block_metadata(exam_id: str) -> None:
     exam = next(item for item in exams() if item.id == exam_id)

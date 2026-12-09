@@ -23,6 +23,7 @@ import markdown
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "app" / "content" / "kaggle_learn"
 OUT = ROOT / "app" / "content" / "tasks_kaggle_learn_exact.json"
+TRANSLATIONS = ROOT / "app" / "content" / "kaggle_learn_translations.json"
 
 COURSES = [
     {
@@ -66,6 +67,26 @@ SKIP_QS = {
 
 def cell_source(cell: dict) -> str:
     return "".join(cell.get("source", []))
+
+
+def render_statement(markdown_text: str) -> str:
+    """Render trusted exercise markdown for the offline kiosk."""
+    html = markdown.markdown(
+        markdown_text,
+        extensions=["fenced_code", "tables", "sane_lists"],
+    )
+    html = re.sub(
+        r"<(script|iframe)\b.*?</\1>",
+        "",
+        html,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    return re.sub(
+        r"<a\b[^>]*>(.*?)</a>",
+        r"\1",
+        html,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
 
 
 def find_heading(cells: list[dict], index: int) -> int | None:
@@ -156,23 +177,7 @@ def import_notebook(path: Path, course: dict) -> list[dict]:
         starter = cell_source(cell).strip()
         if not starter:
             continue
-        statement_html = markdown.markdown(
-            question_md,
-            extensions=["fenced_code", "tables", "sane_lists"],
-        )
-        # Kiosk pages should not navigate away or execute embedded scripts.
-        statement_html = re.sub(
-            r"<(script|iframe)\b.*?</\1>",
-            "",
-            statement_html,
-            flags=re.IGNORECASE | re.DOTALL,
-        )
-        statement_html = re.sub(
-            r"<a\b[^>]*>(.*?)</a>",
-            r"\1",
-            statement_html,
-            flags=re.IGNORECASE | re.DOTALL,
-        )
+        statement_html = render_statement(question_md)
         lesson_number = re.search(r"(\d+)", path.stem)
         lesson = int(lesson_number.group(1)) if lesson_number else 0
         code = f"KL-{course['short']}-{lesson}.{number}"
@@ -206,6 +211,26 @@ def import_notebook(path: Path, course: dict) -> list[dict]:
     return results
 
 
+def apply_translations(tasks: list[dict]) -> None:
+    """Replace visible text with the checked-in Russian translations."""
+    if not TRANSLATIONS.exists():
+        return
+    translations: dict[str, dict[str, str]] = json.loads(
+        TRANSLATIONS.read_text(encoding="utf-8")
+    )
+    known = {task["id"] for task in tasks}
+    unknown = sorted(set(translations) - known)
+    if unknown:
+        print(f"warning: translations for unknown tasks: {unknown}", file=sys.stderr)
+    for task in tasks:
+        translation = translations.get(task["id"])
+        if not translation:
+            continue
+        task["title"] = translation["title"]
+        task["statement"] = translation["statement"]
+        task["statement_html"] = render_statement(translation["statement"])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -231,6 +256,7 @@ def main() -> int:
         print(f"{course['block']}: {len(tasks)} tasks")
         all_tasks.extend(tasks)
 
+    apply_translations(all_tasks)
     OUT.write_text(
         json.dumps(all_tasks, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

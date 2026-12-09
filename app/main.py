@@ -233,7 +233,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Экзамен: Абрамян, CodeWars, Kaggle",
-        version="1.2.0",
+        version="1.3.0",
         lifespan=lifespan,
     )
     application.state.settings = settings

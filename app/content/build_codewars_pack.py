@@ -107,7 +107,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-8kyu",
         "title": "Сумма положительных",
         "statement": (
-            "По мотивам CodeWars 8 kyu: Sum of Positive.\n\n"
+            "По мотивам ката CodeWars 8 kyu «Сумма положительных».\n\n"
             "Дан список целых чисел `numbers`. Верните сумму только положительных "
             "чисел. Если положительных нет, верните 0."
         ),
@@ -135,7 +135,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-8kyu",
         "title": "Чётное или нечётное",
         "statement": (
-            "По мотивам CodeWars 8 kyu: Even or Odd.\n\n"
+            "По мотивам ката CodeWars 8 kyu «Чётное или нечётное».\n\n"
             "Дано целое число `number`. Верните строку `Even`, если число чётное, "
             "и `Odd`, если нечётное. Ноль считается чётным."
         ),
@@ -163,7 +163,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-8kyu",
         "title": "Убрать пробелы",
         "statement": (
-            "По мотивам CodeWars 8 kyu: Remove String Spaces.\n\n"
+            "По мотивам ката CodeWars 8 kyu «Убрать пробелы».\n\n"
             "Дана строка `text`. Верните новую строку, из которой удалены все "
             "обычные пробелы. Остальные символы сохраните в прежнем порядке."
         ),
@@ -194,7 +194,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-7kyu",
         "title": "Середина строки",
         "statement": (
-            "По мотивам CodeWars 7 kyu: Get the Middle Character.\n\n"
+            "По мотивам ката CodeWars 7 kyu «Середина строки».\n\n"
             "Дана строка `text`. Если её длина нечётная, верните средний символ. "
             "Если чётная — верните два средних символа."
         ),
@@ -222,7 +222,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-7kyu",
         "title": "Изограмма",
         "statement": (
-            "По мотивам CodeWars 7 kyu: Isograms.\n\n"
+            "По мотивам ката CodeWars 7 kyu «Изограмма».\n\n"
             "Изограмма — слово, в котором нет повторяющихся букв, даже если они "
             "стоят не рядом. Регистр не важен. Верните `True`, если `text` — "
             "изограмма, иначе `False`."
@@ -251,7 +251,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-7kyu",
         "title": "Гласные",
         "statement": (
-            "По мотивам CodeWars 7 kyu: Vowel Count.\n\n"
+            "По мотивам ката CodeWars 7 kyu «Гласные».\n\n"
             "Верните количество гласных латинских букв `a, e, i, o, u` в строке "
             "`sentence`. Заглавные и строчные буквы считаются одинаковыми; "
             "буква `y` гласной не является."
@@ -280,7 +280,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-6kyu",
         "title": "Цифровой корень",
         "statement": (
-            "По мотивам CodeWars 6 kyu: Sum of Digits / Digital Root.\n\n"
+            "По мотивам ката CodeWars 6 kyu «Сумма цифр / Цифровой корень».\n\n"
             "Дано неотрицательное целое число `n`. Складывайте его цифры, пока "
             "не получится одна цифра, и верните её."
         ),
@@ -308,7 +308,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-6kyu",
         "title": "Нечётное число",
         "statement": (
-            "По мотивам CodeWars 6 kyu: Find the Odd Int.\n\n"
+            "По мотивам ката CodeWars 6 kyu «Найти нечётное число».\n\n"
             "В списке `seq` ровно одно число встречается нечётное число раз. "
             "Верните это число. Все остальные числа встречаются чётное число раз."
         ),
@@ -336,7 +336,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-5kyu",
         "title": "Человеческое время",
         "statement": (
-            "По мотивам CodeWars 5 kyu: Human Readable Time.\n\n"
+            "По мотивам ката CodeWars 5 kyu «Человекочитаемое время».\n\n"
             "Дано неотрицательное число секунд `seconds` (не больше 359999). "
             "Верните время в формате `HH:MM:SS`. Часы могут быть больше 23, "
             "но не больше 99."
@@ -365,7 +365,7 @@ SPECS: list[dict[str, Any]] = [
         "block": "cw-5kyu",
         "title": "RGB в HEX",
         "statement": (
-            "По мотивам CodeWars 5 kyu: RGB To Hex Conversion.\n\n"
+            "По мотивам ката CodeWars 5 kyu «Преобразование RGB в HEX».\n\n"
             "Даны компоненты цвета `red`, `green`, `blue`. Ограничьте каждое "
             "значение диапазоном от 0 до 255 и верните строку из шести заглавных "
             "hex-цифр в формате `RRGGBB`."
