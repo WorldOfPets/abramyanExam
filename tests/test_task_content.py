@@ -6,8 +6,10 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from py_mini_racer import MiniRacer
 
-from app.exam import public_task
+from app.exam import javascript_starter, public_task
+from app.main import _markdown_lite
 from app.tasks import (
     BLOCK_ORDER,
     all_tasks,
@@ -107,6 +109,30 @@ def test_abramyan_reference_solutions(abramyan_builder) -> None:
             assert produced == case["output"], (task.id, case["input"])
         sample = spec["ref"](task.sample_input).strip("\n")
         assert sample == task.sample_output, task.id
+
+
+def test_markdown_lite_preserves_examples_and_escapes_html() -> None:
+    rendered = str(_markdown_lite(tasks_by_id()["cw-6kyu-27"].statement))
+    assert "<pre><code>" in rendered
+    assert "tower_builder(3)" in rendered
+    assert "***" in rendered
+    assert "<strong>" not in rendered
+
+    formatted = str(_markdown_lite(tasks_by_id()["cw-5kyu-35"].statement))
+    assert "(p1**k1)(p2**k2)" in formatted
+    assert "<strong>" not in formatted
+
+    unsafe = str(_markdown_lite("<script>alert(1)</script>"))
+    assert "<script>" not in unsafe
+    assert "&lt;script&gt;" in unsafe
+
+
+def test_javascript_starters_are_valid_and_keep_defaults() -> None:
+    context = MiniRacer()
+    for task in tasks_by_exam()["codewars"]:
+        context.eval(javascript_starter(task, "codewars"))
+    title = javascript_starter(tasks_by_id()["cw-6kyu-34"], "codewars")
+    assert 'minor_words = ""' in title
 
 
 def test_method_notes_are_exposed_for_complex_tasks() -> None:

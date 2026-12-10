@@ -11,7 +11,9 @@ uv sync --extra dev
 Write-Host "==> Building sandbox runner (onedir, includes pandas/numpy)"
 Remove-Item -Recurse -Force build\runner-dist, build\runner-work, build\spec -ErrorAction SilentlyContinue
 $MiniRacer = Join-Path $Root ".venv\Lib\site-packages\py_mini_racer\mini_racer.dll"
+$IcuData = Join-Path $Root ".venv\Lib\site-packages\py_mini_racer\icudtl.dat"
 if (-not (Test-Path $MiniRacer)) { throw "mini_racer.dll not found: $MiniRacer" }
+if (-not (Test-Path $IcuData)) { throw "icudtl.dat not found: $IcuData" }
 uv run pyinstaller `
   --clean --noconfirm --onedir `
   --name exam-runner `
@@ -22,7 +24,8 @@ uv run pyinstaller `
   --hidden-import numpy `
   --collect-data pandas `
   --hidden-import py_mini_racer `
-  --add-binary "$MiniRacer;." `
+  --add-binary "$MiniRacer;py_mini_racer" `
+  --add-binary "$IcuData;py_mini_racer" `
   --add-data "$Root\app\content\kaggle_learn\learntools;learntools" `
   --add-data "$Root\app\content\kaggle_learn\IPython;IPython" `
   --distpath build\runner-dist `

@@ -16,8 +16,13 @@ uv sync --extra dev
 echo "==> Building sandbox runner (onedir, includes pandas/numpy)"
 rm -rf build/runner-dist build/runner-work build/spec
 MINI_RACER="$(uv run python -c "import pathlib, py_mini_racer; p = pathlib.Path(py_mini_racer.__file__).parent; print(next(p.glob('libmini_racer*')))")"
+ICU_DATA="$(uv run python -c "import pathlib, py_mini_racer; p = pathlib.Path(py_mini_racer.__file__).parent; print(p / 'icudtl.dat')")"
 if [[ ! -f "$MINI_RACER" ]]; then
   echo "mini_racer shared library not found" >&2
+  exit 1
+fi
+if [[ ! -f "$ICU_DATA" ]]; then
+  echo "icudtl.dat not found" >&2
   exit 1
 fi
 uv run pyinstaller \
@@ -30,7 +35,8 @@ uv run pyinstaller \
   --hidden-import numpy \
   --collect-data pandas \
   --hidden-import py_mini_racer \
-  --add-binary "$MINI_RACER:." \
+  --add-binary "$MINI_RACER:py_mini_racer" \
+  --add-binary "$ICU_DATA:py_mini_racer" \
   --add-data "$ROOT/app/content/kaggle_learn/learntools:learntools" \
   --add-data "$ROOT/app/content/kaggle_learn/IPython:IPython" \
   --distpath build/runner-dist \

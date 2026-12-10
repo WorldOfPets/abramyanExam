@@ -34,22 +34,69 @@ def test_correct_solution_passes_all_tests(settings: Settings) -> None:
     assert outcome.solved
 
 
-def test_javascript_stdin_solution(settings: Settings) -> None:
+@pytest.fixture
+def js_settings(settings: Settings) -> Settings:
+    return replace(settings, run_timeout_seconds=8, run_budget_seconds=30)
+
+
+def test_javascript_stdin_solution(js_settings: Settings) -> None:
     task = tasks_by_id()["integer-01"]
     code = "const l = Number(input());\nprint(Math.floor(l / 100));\n"
-    outcome = run_tests(code, task.tests, settings, language="javascript")
+    outcome = run_tests(code, task.tests, js_settings, language="javascript")
     assert outcome.solved
 
 
-def test_javascript_function_solution(settings: Settings) -> None:
+def test_javascript_function_solution(js_settings: Settings) -> None:
     task = tasks_by_id()["cw-8kyu-01"]
     code = (
         "function positive_sum(numbers) {\n"
         "  return numbers.filter((x) => x > 0).reduce((a, b) => a + b, 0);\n"
         "}\n"
     )
-    outcome = run_function_tests(code, task, settings, language="javascript")
+    outcome = run_function_tests(code, task, js_settings, language="javascript")
     assert outcome.solved
+
+
+def test_javascript_syntax_error_is_reported(js_settings: Settings) -> None:
+    task = tasks_by_id()["integer-01"]
+    outcome = run_tests("const x = ;", task.tests[:1], js_settings, language="javascript")
+    assert outcome.error_kind == "not_allowed_or_syntax"
+    assert outcome.error_message and "SyntaxError" in outcome.error_message
+
+
+def test_javascript_runtime_error_is_reported(js_settings: Settings) -> None:
+    task = tasks_by_id()["integer-01"]
+    outcome = run_tests(
+        'throw new Error("boom");',
+        task.tests[:1],
+        js_settings,
+        language="javascript",
+    )
+    assert outcome.error_kind == "runtime"
+    assert outcome.error_message and "boom" in outcome.error_message
+
+
+def test_javascript_infinite_loop_times_out(js_settings: Settings) -> None:
+    task = tasks_by_id()["integer-01"]
+    fast = replace(js_settings, run_timeout_seconds=0.5, run_budget_seconds=2)
+    outcome = run_tests("while (true) {}", task.tests[:1], fast, language="javascript")
+    assert outcome.error_kind == "timeout"
+
+
+def test_javascript_memory_bomb_is_stopped(js_settings: Settings) -> None:
+    task = tasks_by_id()["integer-01"]
+    bounded = replace(js_settings, runner_memory_mb=256)
+    code = (
+        "var blocks = [];\n"
+        "for (var i = 0; i < 20; i++) {\n"
+        "  var block = new Uint8Array(100 * 1024 * 1024);\n"
+        "  block.fill(1);\n"
+        "  blocks.push(block);\n"
+        "}\n"
+    )
+    outcome = run_tests(code, task.tests[:1], bounded, language="javascript")
+    assert not outcome.solved
+    assert outcome.error_kind in {"memory_limit", "runtime"}
 
 
 def test_debug_print_is_ignored_and_returned(settings: Settings) -> None:

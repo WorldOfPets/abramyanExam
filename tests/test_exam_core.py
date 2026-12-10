@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+import sqlite3
 from collections import Counter
 from pathlib import Path
 
@@ -151,6 +152,32 @@ def test_per_exam_attempt_limits(settings: Settings) -> None:
     assert attempts_limit("kaggle", settings) == 15
     assert attempts_limit("abramyan", settings) == 15
     assert attempts_limit("codewars", settings) == 15
+    override = Settings(
+        data_dir=settings.data_dir,
+        teacher_token=settings.teacher_token,
+        attempts_per_task=10,
+    )
+    assert attempts_limit("abramyan", override) == 10
+
+
+def test_old_schema_gets_language_column(tmp_path: Path) -> None:
+    path = tmp_path / "old.sqlite3"
+    connection = sqlite3.connect(path)
+    connection.execute(
+        "CREATE TABLE session_tasks ("
+        "session_id TEXT, task_id TEXT, block TEXT, position INTEGER, "
+        "code TEXT, attempts_used INTEGER, best_passed INTEGER, "
+        "total_tests INTEGER, solved INTEGER, updated_at REAL)"
+    )
+    connection.commit()
+    connection.close()
+    Repository(path)
+    connection = sqlite3.connect(path)
+    columns = {
+        row[1] for row in connection.execute("PRAGMA table_info(session_tasks)")
+    }
+    connection.close()
+    assert "language" in columns
 
 
 def test_output_comparison() -> None:

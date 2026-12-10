@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import ast
+import json
 import random
-import re
 import secrets
 from typing import Any
 
@@ -21,7 +22,7 @@ def section_icons(exam: Exam) -> dict[str, str]:
 
 def attempts_limit(exam_id: str, settings: Settings) -> int:
     """Per-exam attempt limit, unless Settings explicitly overrides it."""
-    if settings.attempts_per_task != 10:
+    if settings.attempts_per_task is not None:
         return settings.attempts_per_task
     return get_exam(exam_id).attempts_per_task
 
@@ -102,18 +103,64 @@ def python_starter(task: Task, exam_id: str) -> str:
     )
 
 
+def _js_default(node: ast.AST) -> str | None:
+    if isinstance(node, ast.Constant):
+        value = node.value
+        if value is None:
+            return "null"
+        if value is True:
+            return "true"
+        if value is False:
+            return "false"
+        if isinstance(value, str):
+            return json.dumps(value, ensure_ascii=False)
+        if isinstance(value, (int, float)):
+            return repr(value)
+    if (
+        isinstance(node, ast.UnaryOp)
+        and isinstance(node.op, ast.USub)
+        and isinstance(node.operand, ast.Constant)
+        and isinstance(node.operand.value, (int, float))
+    ):
+        return "-" + repr(node.operand.value)
+    return None
+
+
+def _js_params(python_code: str) -> str | None:
+    try:
+        tree = ast.parse(python_code)
+    except SyntaxError:
+        return None
+    function = next(
+        (node for node in tree.body if isinstance(node, ast.FunctionDef)),
+        None,
+    )
+    if function is None:
+        return None
+    positional = [*function.args.posonlyargs, *function.args.args]
+    defaults: list[ast.AST | None] = [None] * (
+        len(positional) - len(function.args.defaults)
+    ) + list(function.args.defaults)
+    parts: list[str] = []
+    for argument, default in zip(positional, defaults):
+        piece = argument.arg
+        if default is not None:
+            rendered = _js_default(default)
+            if rendered is not None:
+                piece += f" = {rendered}"
+        parts.append(piece)
+    if function.args.vararg is not None:
+        parts.append("..." + function.args.vararg.arg)
+    if function.args.kwarg is not None:
+        return None
+    return ", ".join(parts)
+
+
 def javascript_starter(task: Task, exam_id: str) -> str:
     if exam_id not in {"abramyan", "codewars"}:
         return ""
     if task.mode == "function":
-        match = re.search(r"def\s+\w+\(([^)]*)\)", task.starter_code)
-        params = ""
-        if match:
-            params = ", ".join(
-                part.strip().split(":", 1)[0].split("=", 1)[0].strip()
-                for part in match.group(1).split(",")
-                if part.strip()
-            )
+        params = _js_params(task.starter_code) or ""
         return (
             f"function {task.entry_point}({params}) {{\n"
             "  // ваш код\n"

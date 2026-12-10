@@ -9,6 +9,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
@@ -31,9 +32,12 @@ class ExecutionResult:
     stderr: str
     timed_out: bool
     duration_ms: int
+    memory_exceeded: bool = False
 
     @property
     def error_kind(self) -> str | None:
+        if self.memory_exceeded:
+            return "memory_limit"
         if self.timed_out:
             return "timeout"
         if self.returncode == 0:
@@ -42,6 +46,8 @@ class ExecutionResult:
             return "not_allowed_or_syntax"
         if self.returncode == 67:
             return "output_limit"
+        if self.returncode == 124:
+            return "timeout"
         return "runtime"
 
 
@@ -262,7 +268,36 @@ def execute_code(
             env=_minimal_env(workdir),
             **kwargs,
         )
-        job = attach_kill_job(process.pid, 768) if os.name == "nt" else None
+        job = (
+            attach_kill_job(process.pid, settings.runner_memory_mb)
+            if os.name == "nt"
+            else None
+        )
+        memory_exceeded = False
+        monitor_stop = threading.Event()
+
+        def watch_memory() -> None:
+            nonlocal memory_exceeded
+            try:
+                import psutil
+            except ImportError:
+                return
+            try:
+                monitored = psutil.Process(process.pid)
+            except psutil.Error:
+                return
+            limit = max(64, settings.runner_memory_mb) * 1024 * 1024
+            while not monitor_stop.wait(0.05):
+                try:
+                    if monitored.memory_info().rss > limit:
+                        memory_exceeded = True
+                        _kill(process)
+                        return
+                except psutil.Error:
+                    return
+
+        monitor = threading.Thread(target=watch_memory, daemon=True)
+        monitor.start()
         timed_out = False
         try:
             stdout, stderr = process.communicate(timeout=timeout)
@@ -271,6 +306,8 @@ def execute_code(
             _kill(process)
             stdout, stderr = process.communicate()
         finally:
+            monitor_stop.set()
+            monitor.join(timeout=0.2)
             close_job(job)
         duration_ms = int((time.monotonic() - started) * 1000)
     return ExecutionResult(
@@ -279,6 +316,7 @@ def execute_code(
         stderr=stderr.decode("utf-8", errors="replace")[: settings.max_output_chars],
         timed_out=timed_out,
         duration_ms=duration_ms,
+        memory_exceeded=memory_exceeded,
     )
 
 

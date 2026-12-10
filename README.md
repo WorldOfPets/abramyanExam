@@ -179,7 +179,7 @@ bash scripts/package_linux.sh
 - `release/abramyan-exam-linux-x86_64` — портативный ELF;
 - `release/abramyan-exam-linux-x86_64.tar.gz` — архив с `install-user.sh`,
   который ставит приложение в `~/.local` без root;
-- `release/abramyan-exam_1.7.0_amd64.deb` — системный пакет (требует root).
+- `release/abramyan-exam_1.7.1_amd64.deb` — системный пакет (требует root).
 
 Целевая машина Linux: x86_64, glibc 2.35+. Нужен установленный Chrome, Chromium,
 Edge или Firefox. Права администратора для запуска портативной версии не нужны.
@@ -201,6 +201,7 @@ bash scripts/smoke_artifact.sh
 | `EXAM_ATTEMPTS` | из экзамена | Переопределить лимит (по умолчанию 15) |
 | `EXAM_RUN_TIMEOUT` | `4` | Секунд на один тест (Kaggle: 8, notebook: 25) |
 | `EXAM_RUN_BUDGET` | `20` | Секунд на весь запуск (Kaggle: 30) |
+| `EXAM_RUNNER_MEMORY_MB` | `768` | Лимит RSS процесса runner, МБ |
 | `EXAM_HEARTBEAT_GRACE` | `35` | Секунд без heartbeat до бана |
 | `EXAM_BROWSER` | автоопределение | Путь к Chrome/Chromium/Firefox |
 | `EXAM_GUARD` | `1` | Нативная блокировка клавиатуры |
@@ -224,7 +225,7 @@ bash scripts/smoke_artifact.sh
 Сравнение токенное, с допуском `1e-6` для чисел; лишний вывод без префикса
 `DEBUG:` считается ошибкой. CodeWars-задания проверяют возвращаемое значение
 функции через JSON-сериализацию результата. Python запускается в отдельном
-процессе sandbox, JavaScript — в изолированном V8 через `py-mini-racer` с
+процессе sandbox, JavaScript — в изолированном V8 через `mini-racer` с
 ограничением времени и памяти. Notebook-задания проверяются скрытым кодом
 `q.check()` и не содержат тестовых пар в JSON.
 

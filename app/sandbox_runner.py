@@ -456,6 +456,9 @@ var console = {{
       parts.push(__format(arguments[i]));
     }}
     var text = parts.join(' ');
+    if (text.length > 4000) {{
+      text = text.slice(0, 4000) + '... [обрезано]';
+    }}
     if (__outSize < 60000) {{
       __out.push(text);
       __outSize += text.length + 1;
@@ -488,10 +491,35 @@ JSON.stringify({{stdout: __out.join('\\n')}});
 """
 
 
+def _js_error_line(exc: BaseException) -> str:
+    text = str(exc)
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(
+            (
+                "SyntaxError:",
+                "Error:",
+                "TypeError:",
+                "ReferenceError:",
+                "RangeError:",
+                "EvalError:",
+                "URIError:",
+            )
+        ):
+            return stripped
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return lines[0] if lines else type(exc).__name__
+
+
 def run_js(code_path: Path, input_path: Path, entry_point: str = "") -> int:
     """Evaluate a JavaScript submission in the embedded V8 isolate."""
     try:
-        from py_mini_racer import MiniRacer
+        from py_mini_racer import (
+            JSEvalException,
+            JSParseException,
+            JSTimeoutException,
+            MiniRacer,
+        )
     except Exception as exc:  # noqa: BLE001
         print(f"JS runtime unavailable: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
@@ -507,6 +535,15 @@ def run_js(code_path: Path, input_path: Path, entry_point: str = "") -> int:
         payload = json.loads(value)
         print(str(payload.get("stdout", ""))[:MAX_OUTPUT])
         return 0
+    except JSTimeoutException:
+        print("Превышено время выполнения JavaScript.", file=sys.stderr)
+        return 124
+    except JSParseException as exc:
+        print(_js_error_line(exc), file=sys.stderr)
+        return 65
+    except JSEvalException as exc:
+        print(_js_error_line(exc), file=sys.stderr)
+        return 70
     except BaseException as exc:  # noqa: BLE001
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
         return 1

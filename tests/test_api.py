@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -112,6 +113,56 @@ def test_saved_language_is_restored(client: TestClient) -> None:
     )
     assert match is not None
     assert 'data-language="javascript"' in match.group(0)
+
+    preserved = client.post(
+        f"/api/exam/{session_id}/save",
+        json={"task_id": task_id, "code": "const n = Number(input());\nprint(n);\n"},
+    )
+    assert preserved.status_code == 200
+    page = client.get(f"/exam/{session_id}")
+    match = re.search(
+        rf'<textarea[^>]*data-code="{re.escape(task_id)}"[^>]*>', page.text
+    )
+    assert match is not None
+    assert 'data-language="javascript"' in match.group(0)
+
+
+def test_kaggle_save_forces_python(client: TestClient) -> None:
+    session_id, config = _start_exam(client, "kaggle")
+    task_id = config["tasks"][0]["id"]
+    saved = client.post(
+        f"/api/exam/{session_id}/save",
+        json={"task_id": task_id, "code": "print(1)\n", "language": "javascript"},
+    )
+    assert saved.status_code == 200
+    page = client.get(f"/exam/{session_id}")
+    match = re.search(
+        rf'<textarea[^>]*data-code="{re.escape(task_id)}"[^>]*>', page.text
+    )
+    assert match is not None
+    assert 'data-language="python"' in match.group(0)
+
+
+def test_run_api_accepts_javascript(settings: Settings) -> None:
+    js_settings = replace(
+        settings, run_timeout_seconds=8, run_budget_seconds=30
+    )
+    with TestClient(create_app(js_settings)) as client:
+        session_id, config = _start_exam(client, "codewars")
+        task = config["tasks"][0]
+        entry = tasks_by_id()[task["id"]].entry_point
+        response = client.post(
+            f"/api/exam/{session_id}/run",
+            json={
+                "task_id": task["id"],
+                "code": f"function {entry}() {{ return null; }}",
+                "language": "javascript",
+            },
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["passed"] < data["total"]
+        assert data["error_kind"] == "wrong_answer"
 
 
 def test_run_counts_attempts_and_rejects_after_limit(client: TestClient) -> None:

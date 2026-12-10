@@ -70,6 +70,7 @@
 
   const ERROR_TEXT = {
     timeout: "Превышено время выполнения.",
+    memory_limit: "Превышен лимит памяти.",
     output_limit: "Слишком большой вывод программы.",
     not_allowed_or_syntax: "Синтаксическая ошибка или запрещённая конструкция.",
     runtime: "Ошибка выполнения программы.",
@@ -377,7 +378,9 @@
     editor.setOption("mode", language === "javascript" ? "javascript" : "python");
     editor.setValue(next);
     $$(`[data-language-task="${taskId}"]`).forEach((button) => {
-      button.classList.toggle("active", button.dataset.language === language);
+      const active = button.dataset.language === language;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
     });
     queueSave(taskId, true);
   }
@@ -615,6 +618,7 @@
           await postJson(cfg.saveUrl, {
             task_id: task.id,
             code: codeFor(task.id),
+            language: state.languages[task.id] || "python",
           });
         } catch (_) {
           // The last autosave is still a valid fallback.
@@ -686,7 +690,11 @@
           method: "POST",
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ task_id: state.current, code: codeFor(state.current) }),
+          body: JSON.stringify({
+            task_id: state.current,
+            code: codeFor(state.current),
+            language: state.languages[state.current] || "python",
+          }),
           keepalive: true,
         }).catch(() => {});
       } catch (_) {}

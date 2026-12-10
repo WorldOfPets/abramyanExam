@@ -58,9 +58,10 @@ class Settings:
     host: str = "127.0.0.1"
     port: int = 8000
     exam_minutes: float = 30.0
-    attempts_per_task: int = 10
+    attempts_per_task: int | None = None
     run_timeout_seconds: float = 4.0
     run_budget_seconds: float = 20.0
+    runner_memory_mb: int = 768
     heartbeat_grace_seconds: float = 35.0
     max_code_chars: int = 20_000
     max_output_chars: int = 65_536
@@ -98,9 +99,14 @@ class Settings:
             host=os.environ.get("EXAM_HOST", "127.0.0.1"),
             port=int(os.environ.get("EXAM_PORT", "8000")),
             exam_minutes=float(os.environ.get("EXAM_MINUTES", "30")),
-            attempts_per_task=int(os.environ.get("EXAM_ATTEMPTS", "10")),
+            attempts_per_task=(
+                int(os.environ["EXAM_ATTEMPTS"])
+                if os.environ.get("EXAM_ATTEMPTS")
+                else None
+            ),
             run_timeout_seconds=float(os.environ.get("EXAM_RUN_TIMEOUT", "4")),
             run_budget_seconds=float(os.environ.get("EXAM_RUN_BUDGET", "20")),
+            runner_memory_mb=int(os.environ.get("EXAM_RUNNER_MEMORY_MB", "768")),
             heartbeat_grace_seconds=float(os.environ.get("EXAM_HEARTBEAT_GRACE", "35")),
             max_code_chars=int(os.environ.get("EXAM_MAX_CODE_CHARS", "20000")),
             max_output_chars=int(os.environ.get("EXAM_MAX_OUTPUT_CHARS", "65536")),

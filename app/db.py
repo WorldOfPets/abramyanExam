@@ -278,13 +278,13 @@ class Repository:
         task_id: str,
         code: str,
         at: float | None = None,
-        language: str = "python",
+        language: str | None = None,
     ) -> None:
         at = now() if at is None else at
         with self._lock, self._connection() as connection:
             connection.execute(
-                "UPDATE session_tasks SET code = ?, language = ?, updated_at = ? "
-                "WHERE session_id = ? AND task_id = ?",
+                "UPDATE session_tasks SET code = ?, language = COALESCE(?, language), "
+                "updated_at = ? WHERE session_id = ? AND task_id = ?",
                 (code, language, at, session_id, task_id),
             )
             connection.execute(

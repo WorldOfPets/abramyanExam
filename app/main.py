@@ -62,7 +62,7 @@ templates = Jinja2Templates(directory=str(TEMPLATE_DIR))
 class CodePayload(BaseModel):
     task_id: str = Field(min_length=1, max_length=40)
     code: str = Field(default="", max_length=100_000)
-    language: str = Field(default="python", pattern="^(python|javascript)$")
+    language: str | None = Field(default=None, pattern="^(python|javascript)$")
 
 
 class ViolationPayload(BaseModel):
@@ -119,13 +119,27 @@ def _markdown_lite(value: object) -> Markup:
     """Render the small Markdown subset used by task statements."""
 
     def inline(chunk: str) -> str:
-        rendered = html_module.escape(chunk)
-        rendered = re.sub(r"`([^`]+)`", r"<code>\1</code>", rendered)
-        return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", rendered)
+        parts: list[tuple[bool, str]] = []
+        position = 0
+        for match in re.finditer(r"`([^`]+)`", chunk):
+            parts.append((False, chunk[position : match.start()]))
+            parts.append((True, match.group(1)))
+            position = match.end()
+        parts.append((False, chunk[position:]))
+        rendered: list[str] = []
+        for is_code, text in parts:
+            if is_code:
+                rendered.append(f"<code>{html_module.escape(text)}</code>")
+                continue
+            escaped = html_module.escape(text)
+            rendered.append(re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped))
+        return "".join(rendered)
 
     blocks: list[str] = []
     paragraph: list[str] = []
     items: list[str] = []
+    fence: list[str] = []
+    in_fence = False
 
     def flush_paragraph() -> None:
         if paragraph:
@@ -140,8 +154,28 @@ def _markdown_lite(value: object) -> Markup:
             blocks.append(f"<ul>{body}</ul>")
             items.clear()
 
+    def flush_fence() -> None:
+        blocks.append(
+            "<pre><code>"
+            + html_module.escape("\n".join(fence))
+            + "</code></pre>"
+        )
+        fence.clear()
+
     for raw_line in str(value).replace("\r\n", "\n").split("\n"):
+        if in_fence:
+            if raw_line.strip().startswith("```"):
+                in_fence = False
+                flush_fence()
+            else:
+                fence.append(raw_line)
+            continue
         line = raw_line.strip()
+        if line.startswith("```"):
+            flush_paragraph()
+            flush_items()
+            in_fence = True
+            continue
         if not line:
             flush_paragraph()
             flush_items()
@@ -160,6 +194,8 @@ def _markdown_lite(value: object) -> Markup:
         else:
             flush_items()
             paragraph.append(line)
+    if in_fence:
+        flush_fence()
     flush_paragraph()
     flush_items()
     return Markup("\n".join(blocks))
@@ -291,7 +327,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Экзамен: Абрамян, CodeWars, Kaggle",
-        version="1.7.0",
+        version="1.7.1",
         lifespan=lifespan,
     )
     application.state.settings = settings
@@ -511,7 +547,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 status_code=429 if error == "attempts_exhausted" else 409,
             )
         assert attempt is not None
-        language = payload.language
+        language = payload.language or dict(task_row).get("language") or "python"
         if task.mode == "notebook" or session["exam_id"] == "kaggle":
             language = "python"
         repo.save_code(

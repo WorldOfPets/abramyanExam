@@ -134,9 +134,11 @@
                 <div class="language-switch" data-language-switch="{{ task.id }}"
                      role="group" aria-label="Язык программирования">
                   <button class="language-button {% if task.saved_language != 'javascript' %}active{% endif %}"
-                          type="button" data-language="python" data-language-task="{{ task.id }}">Python</button>
+                          type="button" data-language="python" data-language-task="{{ task.id }}"
+                          aria-pressed="{{ 'false' if task.saved_language == 'javascript' else 'true' }}">Python</button>
                   <button class="language-button {% if task.saved_language == 'javascript' %}active{% endif %}"
-                          type="button" data-language="javascript" data-language-task="{{ task.id }}">JavaScript</button>
+                          type="button" data-language="javascript" data-language-task="{{ task.id }}"
+                          aria-pressed="{{ 'true' if task.saved_language == 'javascript' else 'false' }}">JavaScript</button>
                 </div>
               {% endif %}
               <span class="editor-meta">
