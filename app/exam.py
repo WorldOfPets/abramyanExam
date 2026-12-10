@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import re
 import secrets
 from typing import Any
 
@@ -85,7 +86,47 @@ def start_exam(
     )
 
 
-def public_task(task: Task) -> dict[str, Any]:
+def python_starter(task: Task, exam_id: str) -> str:
+    if task.starter_code:
+        return task.starter_code
+    if exam_id == "kaggle":
+        return (
+            "# dataset: входной CSV уже открыт как файловый объект\n"
+            "# import pandas as pd\n"
+            "# df = pd.read_csv(dataset)\n"
+            "# Выведите ответ через print()\n"
+        )
+    return (
+        f"# {task.code}\n"
+        "# Читайте данные через input(), выводите ответ через print()\n"
+    )
+
+
+def javascript_starter(task: Task, exam_id: str) -> str:
+    if exam_id not in {"abramyan", "codewars"}:
+        return ""
+    if task.mode == "function":
+        match = re.search(r"def\s+\w+\(([^)]*)\)", task.starter_code)
+        params = ""
+        if match:
+            params = ", ".join(
+                part.strip().split(":", 1)[0].split("=", 1)[0].strip()
+                for part in match.group(1).split(",")
+                if part.strip()
+            )
+        return (
+            f"function {task.entry_point}({params}) {{\n"
+            "  // ваш код\n"
+            "  return null;\n"
+            "}\n"
+        )
+    return (
+        f"// {task.code}\n"
+        "// Читайте строки через input(), выводите ответ через print()\n"
+    )
+
+
+def public_task(task: Task, exam_id: str = "") -> dict[str, Any]:
     return {
         "id": task.id,
         "exam": task.exam,
@@ -101,9 +142,11 @@ def public_task(task: Task) -> dict[str, Any]:
         "sample_output": task.sample_output,
         "total_tests": task.total_tests,
         "mode": task.mode,
-        "starter_code": task.starter_code,
+        "starter_code": python_starter(task, exam_id),
+        "starter_code_js": javascript_starter(task, exam_id),
         "statement_html": task.statement_html,
         "entry_point": task.entry_point,
+        "method_note": task.method_note,
         "source_url": task.source_url,
         "course": task.course,
         "lesson": task.lesson,
@@ -133,13 +176,14 @@ def build_exam_view(
         task = catalogue[row["task_id"]]
         tasks.append(
             {
-                **public_task(task),
+                **public_task(task, exam.id),
                 "position": row["position"],
                 "attempts_used": row["attempts_used"],
                 "attempts_left": max(0, limit - row["attempts_used"]),
                 "best_passed": row["best_passed"],
                 "solved": bool(row["solved"]),
                 "saved_code": row["code"],
+                "saved_language": dict(row).get("language", "python"),
                 "icon": icons.get(task.block, "•"),
             }
         )
@@ -173,7 +217,7 @@ def build_result_view(
         task = catalogue[row["task_id"]]
         rows.append(
             {
-                "task": public_task(task),
+                "task": public_task(task, exam.id),
                 "attempts_used": row["attempts_used"],
                 "best_passed": row["best_passed"],
                 "total_tests": row["total_tests"],

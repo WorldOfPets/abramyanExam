@@ -224,6 +224,8 @@ def execute_code(
     input_data: str,
     settings: Settings,
     timeout: float | None = None,
+    language: str = "python",
+    entry_point: str = "",
 ) -> ExecutionResult:
     timeout = settings.run_timeout_seconds if timeout is None else timeout
     command = runner_command()
@@ -231,7 +233,8 @@ def execute_code(
     with tempfile.TemporaryDirectory(prefix="exam-run-") as tmp:
         workdir = Path(tmp)
         command = _sandbox_command(command, workdir)
-        code_path = workdir / "solution.py"
+        suffix = ".js" if language == "javascript" else ".py"
+        code_path = workdir / f"solution{suffix}"
         input_path = workdir / "input.txt"
         code_path.write_text(code, encoding="utf-8")
         input_path.write_text(input_data, encoding="utf-8")
@@ -242,8 +245,16 @@ def execute_code(
             flags = subprocess.CREATE_NEW_PROCESS_GROUP
             flags |= getattr(subprocess, "CREATE_NO_WINDOW", 0)
             kwargs["creationflags"] = flags
+        if language == "javascript":
+            mode = (
+                ["--js-function", entry_point]
+                if entry_point
+                else ["--js"]
+            )
+        else:
+            mode = []
         process = subprocess.Popen(
-            [*command, str(code_path), str(input_path)],
+            [*command, *mode, str(code_path), str(input_path)],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -278,6 +289,8 @@ def run_tests(
     timeout_seconds: float | None = None,
     budget_seconds: float | None = None,
     extract_result: Callable[[str], str] | None = None,
+    language: str = "python",
+    entry_point: str = "",
 ) -> TestOutcome:
     cases = list(tests)
     total = len(cases)
@@ -305,6 +318,8 @@ def run_tests(
             case["input"],
             settings,
             timeout=min(per_test_timeout, remaining_budget),
+            language=language,
+            entry_point=entry_point,
         )
         if result.timed_out:
             error_kind = "timeout"
@@ -380,9 +395,21 @@ def _function_debug_output(stdout: str) -> str:
 
 
 def run_function_tests(
-    code: str, task: Task, settings: Settings
+    code: str, task: Task, settings: Settings, language: str = "python"
 ) -> TestOutcome:
     """Run hidden calls against a function that must return a value."""
+    if language == "javascript":
+        outcome = run_tests(
+            code,
+            task.tests,
+            settings,
+            timeout_seconds=task.time_limit_seconds,
+            budget_seconds=task.budget_seconds,
+            extract_result=_extract_function_result,
+            language="javascript",
+            entry_point=task.entry_point,
+        )
+        return replace(outcome, stdout=_function_debug_output(outcome.stdout))
     outcome = run_tests(
         function_harness(code, task.entry_point),
         task.tests,

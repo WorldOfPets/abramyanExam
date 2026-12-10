@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS session_tasks (
     block TEXT NOT NULL,
     position INTEGER NOT NULL,
     code TEXT NOT NULL DEFAULT '',
+    language TEXT NOT NULL DEFAULT 'python',
     attempts_used INTEGER NOT NULL DEFAULT 0,
     best_passed INTEGER NOT NULL DEFAULT 0,
     total_tests INTEGER NOT NULL,
@@ -127,6 +128,16 @@ class Repository:
             if "exam_id" not in columns:
                 connection.execute(
                     "ALTER TABLE sessions ADD COLUMN exam_id TEXT NOT NULL DEFAULT 'abramyan'"
+                )
+            task_columns = {
+                row["name"]
+                for row in connection.execute(
+                    "PRAGMA table_info(session_tasks)"
+                ).fetchall()
+            }
+            if "language" not in task_columns:
+                connection.execute(
+                    "ALTER TABLE session_tasks ADD COLUMN language TEXT NOT NULL DEFAULT 'python'"
                 )
 
     # ------------------------------------------------------------------ sessions
@@ -261,13 +272,20 @@ class Repository:
             connection.commit()
             return "ok"
 
-    def save_code(self, session_id: str, task_id: str, code: str, at: float | None = None) -> None:
+    def save_code(
+        self,
+        session_id: str,
+        task_id: str,
+        code: str,
+        at: float | None = None,
+        language: str = "python",
+    ) -> None:
         at = now() if at is None else at
         with self._lock, self._connection() as connection:
             connection.execute(
-                "UPDATE session_tasks SET code = ?, updated_at = ? "
+                "UPDATE session_tasks SET code = ?, language = ?, updated_at = ? "
                 "WHERE session_id = ? AND task_id = ?",
-                (code, at, session_id, task_id),
+                (code, language, at, session_id, task_id),
             )
             connection.execute(
                 "UPDATE sessions SET last_seen = ? WHERE id = ? AND status = 'active'",

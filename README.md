@@ -4,10 +4,12 @@
 скрытыми тестами и нативным прокторингом для Windows и Linux.
 
 Студент выбирает один из трёх экзаменов. Абрамян — **5 задач / 30 минут**,
-CodeWars — **билет из 10 задач / 60 минут** из пула 50 задач
+CodeWars — **билет из 10 задач / 60 минут** из пула 150 задач
 (3 × 8 kyu, 3 × 7 kyu, 2 × 6 kyu, 2 × 5 kyu), Kaggle Learn — **17 задач / 90 минут**,
-по одной из каждого из 17 курсов. На каждую задачу даётся
-**10 попыток**, в Kaggle Learn — **15 попыток**.
+по одной из каждого из 17 курсов. На каждую задачу даётся **15 попыток**.
+В экзаменах Абрамяна и CodeWars решение можно писать на **Python или JavaScript**,
+в Kaggle Learn — только на Python. В редакторе есть калькулятор и краткие
+методические подсказки для сложных задач.
 Проверка автоматическая: показывается количество пройденных тестов и разбор только
 первого проваленного теста. Для отладки можно печатать значения: строки
 `print("DEBUG:", ...)` не учитываются при проверке, а вывод Kaggle-задач
@@ -21,7 +23,7 @@ CodeWars — **билет из 10 задач / 60 минут** из пула 50 
 | Экзамен | Разделы | Задач | Билет | Время |
 |---|---|---|---:|---:|
 | Абрамян | Целые числа, условия, циклы, процедуры, последовательности | 100 | 5 | 30 мин |
-| CodeWars-style | 8 kyu, 7 kyu, 6 kyu, 5 kyu | 50 | 10 | 60 мин |
+| CodeWars-style | 8 kyu, 7 kyu, 6 kyu, 5 kyu | 150 | 10 | 60 мин |
 | Kaggle Learn | 17 курсов: Python, Pandas, SQL, ML, NLP, CV, DL и другие | 113 | 17 | 90 мин |
 
 Задачи CodeWars — **адаптации реальных кат**: студент пишет функцию, которая
@@ -177,7 +179,7 @@ bash scripts/package_linux.sh
 - `release/abramyan-exam-linux-x86_64` — портативный ELF;
 - `release/abramyan-exam-linux-x86_64.tar.gz` — архив с `install-user.sh`,
   который ставит приложение в `~/.local` без root;
-- `release/abramyan-exam_1.6.0_amd64.deb` — системный пакет (требует root).
+- `release/abramyan-exam_1.7.0_amd64.deb` — системный пакет (требует root).
 
 Целевая машина Linux: x86_64, glibc 2.35+. Нужен установленный Chrome, Chromium,
 Edge или Firefox. Права администратора для запуска портативной версии не нужны.
@@ -196,7 +198,7 @@ bash scripts/smoke_artifact.sh
 | `EXAM_DATA_DIR` | рядом с бинарником | SQLite, токен, профиль браузера |
 | `EXAM_TEACHER_TOKEN` | генерируется | Токен панели преподавателя |
 | `EXAM_MINUTES` | из экзамена | Переопределить длительность |
-| `EXAM_ATTEMPTS` | из экзамена | Переопределить лимит (обычно 10, Kaggle — 15) |
+| `EXAM_ATTEMPTS` | из экзамена | Переопределить лимит (по умолчанию 15) |
 | `EXAM_RUN_TIMEOUT` | `4` | Секунд на один тест (Kaggle: 8, notebook: 25) |
 | `EXAM_RUN_BUDGET` | `20` | Секунд на весь запуск (Kaggle: 30) |
 | `EXAM_HEARTBEAT_GRACE` | `35` | Секунд без heartbeat до бана |
@@ -209,19 +211,22 @@ bash scripts/smoke_artifact.sh
 Каталоги:
 
 - `app/content/tasks.json` — 100 задач Абрамяна, 800 тестов;
-- `app/content/tasks_codewars.json` — 50 задач CodeWars, 300 тестов;
+- `app/content/tasks_codewars.json` — 150 задач CodeWars, 900 тестов;
 - `app/content/tasks_kaggle_learn.json` — 113 задач Kaggle Learn (38 точных и 75
   адаптированных), 17 курсов;
 - `app/content/exams.json` — манифест трёх экзаменов.
 
 Генераторы и эталонные решения: `build_tests.py`, `build_codewars_pack.py`,
-`build_codewars_{8,7,6,5}kyu.py`, `scripts/build_codewars_pool.py`,
-`build_kaggle_adapted_*.py`, `scripts/import_kaggle_learn.py` и
-`scripts/build_kaggle_learn_pack.py`. В поставляемом бинарнике эталонных решений
-нет: только входы и ожидаемые выходы. Сравнение токенное, с допуском `1e-6` для
-чисел; лишний отладочный вывод считается ошибкой. CodeWars-задания проверяют
-возвращаемое значение функции через JSON-сериализацию результата. Notebook-задания
-проверяются скрытым кодом `q.check()` и не содержат тестовых пар в JSON.
+`build_codewars_{8,7,6,5}kyu.py`, `build_codewars_{8,7,6,5}kyu_more.py`,
+`scripts/build_codewars_pool.py`, `build_kaggle_adapted_*.py`,
+`scripts/import_kaggle_learn.py` и `scripts/build_kaggle_learn_pack.py`.
+В поставляемом бинарнике эталонных решений нет: только входы и ожидаемые выходы.
+Сравнение токенное, с допуском `1e-6` для чисел; лишний вывод без префикса
+`DEBUG:` считается ошибкой. CodeWars-задания проверяют возвращаемое значение
+функции через JSON-сериализацию результата. Python запускается в отдельном
+процессе sandbox, JavaScript — в изолированном V8 через `py-mini-racer` с
+ограничением времени и памяти. Notebook-задания проверяются скрытым кодом
+`q.check()` и не содержат тестовых пар в JSON.
 
 Пересборка точных заданий Kaggle Learn требует checkout `Kaggle/learntools`:
 

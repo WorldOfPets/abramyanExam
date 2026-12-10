@@ -431,6 +431,87 @@ def run_notebook(task_path: Path) -> int:
     return 0
 
 
+def _js_wrapper(code: str, raw: str, entry_point: str = "") -> str:
+    raw_json = json.dumps(raw, ensure_ascii=False)
+    entry = entry_point if entry_point.isidentifier() else ""
+    call = ""
+    if entry:
+        call = (
+            "var __args = JSON.parse(__raw);\n"
+            f"var __result = {entry}.apply(null, __args);\n"
+            "console.log('__EXAM_RESULT__' + __stable(__result));\n"
+        )
+    return f"""
+var __out = [];
+var __outSize = 0;
+function __format(value) {{
+  if (value === true) return 'True';
+  if (value === false) return 'False';
+  return String(value);
+}}
+var console = {{
+  log: function() {{
+    var parts = [];
+    for (var i = 0; i < arguments.length; i++) {{
+      parts.push(__format(arguments[i]));
+    }}
+    var text = parts.join(' ');
+    if (__outSize < 60000) {{
+      __out.push(text);
+      __outSize += text.length + 1;
+    }}
+  }},
+  error: function() {{ console.log.apply(null, arguments); }}
+}};
+var print = function() {{ console.log.apply(null, arguments); }};
+var __raw = {raw_json};
+var __lines = String(__raw).split(/\\r?\\n/);
+var __inputIndex = 0;
+function input() {{
+  if (__inputIndex >= __lines.length) return '';
+  return __lines[__inputIndex++];
+}}
+function __stable(value) {{
+  if (Array.isArray(value)) {{
+    return '[' + value.map(__stable).join(',') + ']';
+  }}
+  if (value !== null && typeof value === 'object') {{
+    return '{{' + Object.keys(value).sort().map(function(key) {{
+      return JSON.stringify(key) + ':' + __stable(value[key]);
+    }}).join(',') + '}}';
+  }}
+  return JSON.stringify(value);
+}}
+{code}
+{call}
+JSON.stringify({{stdout: __out.join('\\n')}});
+"""
+
+
+def run_js(code_path: Path, input_path: Path, entry_point: str = "") -> int:
+    """Evaluate a JavaScript submission in the embedded V8 isolate."""
+    try:
+        from py_mini_racer import MiniRacer
+    except Exception as exc:  # noqa: BLE001
+        print(f"JS runtime unavailable: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    try:
+        code = code_path.read_text(encoding="utf-8")
+        raw = input_path.read_text(encoding="utf-8")
+        context = MiniRacer()
+        value = context.eval(
+            _js_wrapper(code, raw, entry_point),
+            timeout=8000,
+            max_memory=256 * 1024 * 1024,
+        )
+        payload = json.loads(value)
+        print(str(payload.get("stdout", ""))[:MAX_OUTPUT])
+        return 0
+    except BaseException as exc:  # noqa: BLE001
+        print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+
+
 def _force_utf8() -> None:
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
@@ -442,9 +523,14 @@ def main() -> int:
     _force_utf8()
     if len(sys.argv) == 3 and sys.argv[1] == "--notebook":
         return run_notebook(Path(sys.argv[2]))
+    if len(sys.argv) == 4 and sys.argv[1] == "--js":
+        return run_js(Path(sys.argv[2]), Path(sys.argv[3]))
+    if len(sys.argv) == 5 and sys.argv[1] == "--js-function":
+        return run_js(Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[2])
     if len(sys.argv) != 3:
         print(
-            "usage: exam-runner solution.py input.txt | --notebook task.json",
+            "usage: exam-runner solution.py input.txt | --js solution.js input.txt | "
+            "--js-function entry solution.js input.json | --notebook task.json",
             file=sys.stderr,
         )
         return 64

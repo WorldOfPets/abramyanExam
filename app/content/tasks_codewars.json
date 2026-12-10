@@ -39,6 +39,7 @@
     ],
     "mode": "function",
     "entry_point": "positive_sum",
+    "method_note": "",
     "starter_code": "def positive_sum(numbers):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -86,6 +87,7 @@
     ],
     "mode": "function",
     "entry_point": "even_or_odd",
+    "method_note": "",
     "starter_code": "def even_or_odd(number):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -133,6 +135,7 @@
     ],
     "mode": "function",
     "entry_point": "no_space",
+    "method_note": "",
     "starter_code": "def no_space(text):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -180,6 +183,7 @@
     ],
     "mode": "function",
     "entry_point": "get_middle",
+    "method_note": "",
     "starter_code": "def get_middle(text):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -227,6 +231,7 @@
     ],
     "mode": "function",
     "entry_point": "is_isogram",
+    "method_note": "",
     "starter_code": "def is_isogram(text):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -274,6 +279,7 @@
     ],
     "mode": "function",
     "entry_point": "get_count",
+    "method_note": "",
     "starter_code": "def get_count(sentence):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -321,6 +327,7 @@
     ],
     "mode": "function",
     "entry_point": "digital_root",
+    "method_note": "",
     "starter_code": "def digital_root(n):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -368,6 +375,7 @@
     ],
     "mode": "function",
     "entry_point": "find_it",
+    "method_note": "",
     "starter_code": "def find_it(seq):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -415,6 +423,7 @@
     ],
     "mode": "function",
     "entry_point": "make_readable",
+    "method_note": "Сначала выделите часы, минуты и секунды через целочисленное деление и остаток: `h = seconds // 3600`, `m = (seconds % 3600) // 60`, `s = seconds % 60`. Затем выведите каждое число двумя цифрами.",
     "starter_code": "def make_readable(seconds):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -462,6 +471,7 @@
     ],
     "mode": "function",
     "entry_point": "rgb",
+    "method_note": "Сначала ограничьте каждую компоненту диапазоном 0–255. Затем переведите её в hex и дополните нулём до двух цифр: `148 → 94`, `0 → 00`, `211 → D3`. Итог — три пары без `#`.",
     "starter_code": "def rgb(red, green, blue):\n    # ваш код\n    pass\n",
     "time_limit_seconds": 8,
     "budget_seconds": 30,
@@ -2348,5 +2358,4667 @@
     "source_url": "https://www.codewars.com/kata/52449b062fb80683ec000024",
     "course": "CodeWars",
     "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-8kyu-16",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 16,
+    "code": "CW8-16",
+    "title": "Базовые математические операции",
+    "statement": "По мотивам ката CodeWars 8 kyu «Базовые математические операции».\n\nДаны оператор `operator` и два целых числа `value1` и `value2`. Оператор — одна из строк `+`, `-`, `*` или `/`. Верните результат применения этой операции к числам.\n\n## Что нужно сделать\n\nРеализуйте функцию `basic_op(operator, value1, value2)`, которая возвращает результат вычисления.\n\n## Пример\n\n`basic_op(\"+\", 4, 7)` → `11`\n\n## Что проверяется\n\n- функция возвращает число, а не печатает его;\n- поддерживаются все четыре операции;\n- при делении без остатка возвращается целое число.",
+    "input_format": "`operator` — строка `+`, `-`, `*` или `/`; `value1` и `value2` — целые числа.",
+    "output_format": "Целое число — результат операции.",
+    "sample_input": "basic_op(\"+\", 4, 7)",
+    "sample_output": "11",
+    "tests": [
+      {
+        "input": "[\"+\",4,7]",
+        "output": "11"
+      },
+      {
+        "input": "[\"-\",15,18]",
+        "output": "-3"
+      },
+      {
+        "input": "[\"*\",5,5]",
+        "output": "25"
+      },
+      {
+        "input": "[\"/\",49,7]",
+        "output": "7"
+      },
+      {
+        "input": "[\"+\",0,0]",
+        "output": "0"
+      },
+      {
+        "input": "[\"-\",-5,-3]",
+        "output": "-2"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "basic_op",
+    "starter_code": "def basic_op(operator, value1, value2):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/57356c55867b9b7a60000bd7",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-17",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 17,
+    "code": "CW8-17",
+    "title": "Пейте достаточно воды",
+    "statement": "По мотивам ката CodeWars 8 kyu «Пейте достаточно воды».\n\nВо время поездки на велосипеде каждый час нужно выпивать 0,5 литра воды. Дано время поездки `time` в часах — целое или дробное число. Верните целое количество литров, которое нужно выпить, округляя результат вниз.\n\n## Что нужно сделать\n\nРеализуйте функцию `litres(time)`, которая возвращает количество целых литров.\n\n## Пример\n\n`litres(2)` → `1`\n\n## Что проверяется\n\n- функция возвращает целое число;\n- дробное время округляется вниз;\n- если времени меньше часа, возвращается 0.",
+    "input_format": "`time` — неотрицательное число часов (может быть дробным).",
+    "output_format": "Целое число — количество литров.",
+    "sample_input": "litres(2)",
+    "sample_output": "1",
+    "tests": [
+      {
+        "input": "[2]",
+        "output": "1"
+      },
+      {
+        "input": "[1.4]",
+        "output": "0"
+      },
+      {
+        "input": "[12.3]",
+        "output": "6"
+      },
+      {
+        "input": "[0.82]",
+        "output": "0"
+      },
+      {
+        "input": "[11.8]",
+        "output": "5"
+      },
+      {
+        "input": "[5]",
+        "output": "2"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "litres",
+    "starter_code": "def litres(time):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/582cb0224e56e068d800003c",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-18",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 18,
+    "code": "CW8-18",
+    "title": "Сумма чисел от 1 до n",
+    "statement": "По мотивам ката CodeWars 8 kyu «Сумма чисел от 1 до n».\n\nДано целое положительное число `n`. Верните сумму всех целых чисел от 1 до `n` включительно.\n\n## Что нужно сделать\n\nРеализуйте функцию `summation(n)`, которая возвращает сумму.\n\n## Пример\n\n`summation(8)` → `36`\n\n## Что проверяется\n\n- функция возвращает число, а не печатает его;\n- число `n` включается в сумму;\n- решение работает и для больших значений `n`.",
+    "input_format": "`n` — целое положительное число.",
+    "output_format": "Целое число — сумма чисел от 1 до `n`.",
+    "sample_input": "summation(8)",
+    "sample_output": "36",
+    "tests": [
+      {
+        "input": "[8]",
+        "output": "36"
+      },
+      {
+        "input": "[1]",
+        "output": "1"
+      },
+      {
+        "input": "[2]",
+        "output": "3"
+      },
+      {
+        "input": "[100]",
+        "output": "5050"
+      },
+      {
+        "input": "[3]",
+        "output": "6"
+      },
+      {
+        "input": "[10]",
+        "output": "55"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "summation",
+    "starter_code": "def summation(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/55d24f55d7dd296eb9000030",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-19",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 19,
+    "code": "CW8-19",
+    "title": "Инвертировать значения",
+    "statement": "По мотивам ката CodeWars 8 kyu «Инвертировать значения».\n\nДан список чисел `numbers`. Верните новый список, в котором у каждого числа изменён знак на противоположный.\n\n## Что нужно сделать\n\nРеализуйте функцию `invert(numbers)`, которая возвращает новый список.\n\n## Пример\n\n`invert([1, 2, 3, 4, 5])` → `[-1, -2, -3, -4, -5]`\n\n## Что проверяется\n\n- функция возвращает список, а не печатает его;\n- исходный список не изменяется;\n- пустой список даёт пустой список.",
+    "input_format": "`numbers` — список целых чисел.",
+    "output_format": "Новый список чисел с противоположными знаками.",
+    "sample_input": "invert([1, 2, 3, 4, 5])",
+    "sample_output": "[-1, -2, -3, -4, -5]",
+    "tests": [
+      {
+        "input": "[[1,2,3,4,5]]",
+        "output": "[-1,-2,-3,-4,-5]"
+      },
+      {
+        "input": "[[1,-2,3,-4,5]]",
+        "output": "[-1,2,-3,4,-5]"
+      },
+      {
+        "input": "[[]]",
+        "output": "[]"
+      },
+      {
+        "input": "[[-1,-2,-3]]",
+        "output": "[1,2,3]"
+      },
+      {
+        "input": "[[0,5,-3]]",
+        "output": "[0,-5,3]"
+      },
+      {
+        "input": "[[7]]",
+        "output": "[-7]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "invert",
+    "starter_code": "def invert(numbers):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5899dc03bc95b1bf1b0000ad",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-20",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 20,
+    "code": "CW8-20",
+    "title": "Достаточно одного совпадения",
+    "statement": "По мотивам ката CodeWars 8 kyu «Достаточно одного совпадения».\n\nДан список `seq` и значение `elem`. Верните `True`, если `elem` встречается в списке, и `False` в противном случае.\n\n## Что нужно сделать\n\nРеализуйте функцию `check(seq, elem)`, которая возвращает логическое значение.\n\n## Пример\n\n`check([66, 101], 66)` → `True`\n\n## Что проверяется\n\n- функция возвращает `True` или `False`, а не печатает их;\n- пустой список даёт `False`;\n- сравнение работает и для чисел, и для строк.",
+    "input_format": "`seq` — список; `elem` — искомое значение.",
+    "output_format": "Логическое значение: есть ли `elem` в списке.",
+    "sample_input": "check([66, 101], 66)",
+    "sample_output": "True",
+    "tests": [
+      {
+        "input": "[[66,101],66]",
+        "output": "true"
+      },
+      {
+        "input": "[[101,45,75,105,99,107],107]",
+        "output": "true"
+      },
+      {
+        "input": "[[\"t\",\"e\",\"s\",\"t\"],\"e\"]",
+        "output": "true"
+      },
+      {
+        "input": "[[\"what\",\"a\",\"great\",\"kata\"],\"kat\"]",
+        "output": "false"
+      },
+      {
+        "input": "[[],5]",
+        "output": "false"
+      },
+      {
+        "input": "[[1,2,3],4]",
+        "output": "false"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "check",
+    "starter_code": "def check(seq, elem):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/57cc975ed542d3148f00015b",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-21",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 21,
+    "code": "CW8-21",
+    "title": "Посчитать овец",
+    "statement": "По мотивам ката CodeWars 8 kyu «Посчитать овец».\n\nДан список логических значений `sheep`. `True` означает, что овца на месте, а `False` — что она убежала. Верните количество овец, которые находятся на месте.\n\n## Что нужно сделать\n\nРеализуйте функцию `count_sheep(sheep)`, которая возвращает количество значений `True`.\n\n## Пример\n\n`count_sheep([True, False, True, True])` → `3`\n\n## Что проверяется\n\n- функция возвращает число, а не печатает его;\n- значения `False` не учитываются;\n- пустой список даёт 0.",
+    "input_format": "`sheep` — список логических значений.",
+    "output_format": "Целое число — количество овец на месте.",
+    "sample_input": "count_sheep([True, False, True, True])",
+    "sample_output": "3",
+    "tests": [
+      {
+        "input": "[[true,false,true,true]]",
+        "output": "3"
+      },
+      {
+        "input": "[[true]]",
+        "output": "1"
+      },
+      {
+        "input": "[[false]]",
+        "output": "0"
+      },
+      {
+        "input": "[[]]",
+        "output": "0"
+      },
+      {
+        "input": "[[false,false,true,false]]",
+        "output": "1"
+      },
+      {
+        "input": "[[true,true,true,false,true,true,true,true,true,false,true,false,true,false,false,true,true,true,true,true,false,false,true,true]]",
+        "output": "17"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "count_sheep",
+    "starter_code": "def count_sheep(sheep):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/54edbc7200b811e956000556",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-22",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 22,
+    "code": "CW8-22",
+    "title": "Потерялись без карты",
+    "statement": "По мотивам ката CodeWars 8 kyu «Потерялись без карты».\n\nДан список целых чисел `x`. Верните новый список, в котором каждое число удвоено.\n\n## Что нужно сделать\n\nРеализуйте функцию `maps(x)`, которая возвращает новый список.\n\n## Пример\n\n`maps([1, 2, 3])` → `[2, 4, 6]`\n\n## Что проверяется\n\n- каждый элемент умножается на 2;\n- порядок элементов сохраняется;\n- пустой список даёт пустой список.",
+    "input_format": "`x` — список целых чисел.",
+    "output_format": "Новый список удвоенных чисел.",
+    "sample_input": "maps([1, 2, 3])",
+    "sample_output": "[2, 4, 6]",
+    "tests": [
+      {
+        "input": "[[1,2,3]]",
+        "output": "[2,4,6]"
+      },
+      {
+        "input": "[[4,1,1,1,4]]",
+        "output": "[8,2,2,2,8]"
+      },
+      {
+        "input": "[[2,2,2,2,2,2]]",
+        "output": "[4,4,4,4,4,4]"
+      },
+      {
+        "input": "[[]]",
+        "output": "[]"
+      },
+      {
+        "input": "[[-1,0,3]]",
+        "output": "[-2,0,6]"
+      },
+      {
+        "input": "[[5]]",
+        "output": "[10]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "maps",
+    "starter_code": "def maps(x):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/57f781872e3d8ca2a000007e",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-23",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 23,
+    "code": "CW8-23",
+    "title": "Преобразование ДНК в РНК",
+    "statement": "По мотивам ката CodeWars 8 kyu «Преобразование ДНК в РНК».\n\nПри транскрипции ДНК в РНК тимин `T` заменяется на урацил `U`, а остальные символы остаются без изменений. Дана строка ДНК `dna`.\n\n## Что нужно сделать\n\nРеализуйте функцию `dna_to_rna(dna)`, которая возвращает строку РНК.\n\n## Пример\n\n`dna_to_rna(\"GCAT\")` → `GCAU`\n\n## Что проверяется\n\n- заменяются все вхождения `T`;\n- остальные символы не меняются;\n- пустая строка даёт пустую строку.",
+    "input_format": "`dna` — строка, состоящая из символов `A`, `C`, `G`, `T`.",
+    "output_format": "Строка РНК, в которой все `T` заменены на `U`.",
+    "sample_input": "dna_to_rna(\"GCAT\")",
+    "sample_output": "GCAU",
+    "tests": [
+      {
+        "input": "[\"GCAT\"]",
+        "output": "\"GCAU\""
+      },
+      {
+        "input": "[\"TTTT\"]",
+        "output": "\"UUUU\""
+      },
+      {
+        "input": "[\"\"]",
+        "output": "\"\""
+      },
+      {
+        "input": "[\"GACCGCCGCC\"]",
+        "output": "\"GACCGCCGCC\""
+      },
+      {
+        "input": "[\"T\"]",
+        "output": "\"U\""
+      },
+      {
+        "input": "[\"ATCG\"]",
+        "output": "\"AUCG\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "dna_to_rna",
+    "starter_code": "def dna_to_rna(dna):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5556282156230d0e5e000089",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-24",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 24,
+    "code": "CW8-24",
+    "title": "Ты играешь на банджо?",
+    "statement": "По мотивам ката CodeWars 8 kyu «Ты играешь на банджо?».\n\nДано имя `name`. Если имя начинается с буквы `r` или `R`, верните строку `<name> plays banjo`. В противном случае верните строку `<name> does not play banjo`.\n\n## Что нужно сделать\n\nРеализуйте функцию `are_you_playing_banjo(name)`, которая возвращает готовую фразу.\n\n## Пример\n\n`are_you_playing_banjo(\"Martin\")` → `Martin does not play banjo`\n\n## Что проверяется\n\n- регистр первой буквы учитывается: подходят и `r`, и `R`;\n- имя возвращается без изменений;\n- фраза в точности соответствует шаблону.",
+    "input_format": "`name` — непустая строка с именем.",
+    "output_format": "Строка `… plays banjo` или `… does not play banjo`.",
+    "sample_input": "are_you_playing_banjo(\"Martin\")",
+    "sample_output": "Martin does not play banjo",
+    "tests": [
+      {
+        "input": "[\"Martin\"]",
+        "output": "\"Martin does not play banjo\""
+      },
+      {
+        "input": "[\"Rikke\"]",
+        "output": "\"Rikke plays banjo\""
+      },
+      {
+        "input": "[\"ralph\"]",
+        "output": "\"ralph plays banjo\""
+      },
+      {
+        "input": "[\"Ringo\"]",
+        "output": "\"Ringo plays banjo\""
+      },
+      {
+        "input": "[\"Alex\"]",
+        "output": "\"Alex does not play banjo\""
+      },
+      {
+        "input": "[\"robert\"]",
+        "output": "\"robert plays banjo\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "are_you_playing_banjo",
+    "starter_code": "def are_you_playing_banjo(name):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/53af2b8861023f1d88000832",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-25",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 25,
+    "code": "CW8-25",
+    "title": "Строка в число",
+    "statement": "По мотивам ката CodeWars 8 kyu «Строка в число».\n\nДана строка `s`, содержащая запись целого числа, возможно со знаком минус. Верните соответствующее целое число.\n\n## Что нужно сделать\n\nРеализуйте функцию `string_to_number(s)`, которая возвращает число.\n\n## Пример\n\n`string_to_number(\"1234\")` → `1234`\n\n## Что проверяется\n\n- функция возвращает число, а не строку;\n- ноль обрабатывается корректно;\n- отрицательные числа сохраняют знак минус.",
+    "input_format": "`s` — строка с записью целого числа.",
+    "output_format": "Целое число.",
+    "sample_input": "string_to_number(\"1234\")",
+    "sample_output": "1234",
+    "tests": [
+      {
+        "input": "[\"1234\"]",
+        "output": "1234"
+      },
+      {
+        "input": "[\"-7\"]",
+        "output": "-7"
+      },
+      {
+        "input": "[\"0\"]",
+        "output": "0"
+      },
+      {
+        "input": "[\"42\"]",
+        "output": "42"
+      },
+      {
+        "input": "[\"-123\"]",
+        "output": "-123"
+      },
+      {
+        "input": "[\"999\"]",
+        "output": "999"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "string_to_number",
+    "starter_code": "def string_to_number(s):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/544675c6f971f7399a000e79",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-26",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 26,
+    "code": "CW8-26",
+    "title": "Убрать восклицательные знаки",
+    "statement": "По мотивам ката CodeWars 8 kyu «Убрать восклицательные знаки».\n\nДана строка `s`. Верните новую строку, в которой удалены все символы `!`.\n\n## Что нужно сделать\n\nРеализуйте функцию `remove_exclamation_marks(s)`, которая возвращает строку без восклицательных знаков.\n\n## Пример\n\n`remove_exclamation_marks(\"Hello World!\")` → `Hello World`\n\n## Что проверяется\n\n- удаляются все восклицательные знаки;\n- остальные символы сохраняются;\n- строка без знаков возвращается без изменений.",
+    "input_format": "`s` — строка.",
+    "output_format": "Строка без символов `!`.",
+    "sample_input": "remove_exclamation_marks(\"Hello World!\")",
+    "sample_output": "Hello World",
+    "tests": [
+      {
+        "input": "[\"Hello World!\"]",
+        "output": "\"Hello World\""
+      },
+      {
+        "input": "[\"Hello World!!!\"]",
+        "output": "\"Hello World\""
+      },
+      {
+        "input": "[\"Hi! Hello!\"]",
+        "output": "\"Hi Hello\""
+      },
+      {
+        "input": "[\"\"]",
+        "output": "\"\""
+      },
+      {
+        "input": "[\"!\"]",
+        "output": "\"\""
+      },
+      {
+        "input": "[\"No marks\"]",
+        "output": "\"No marks\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "remove_exclamation_marks",
+    "starter_code": "def remove_exclamation_marks(s):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/57a0885cbb9944e24c00008e",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-27",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 27,
+    "code": "CW8-27",
+    "title": "Иголка в стоге сена",
+    "statement": "По мотивам ката CodeWars 8 kyu «Иголка в стоге сена».\n\nДан список строк `haystack`, в котором ровно один элемент равен `needle`. Верните строку `found the needle at position N`, где `N` — индекс иголки, начиная с нуля.\n\n## Что нужно сделать\n\nРеализуйте функцию `find_needle(haystack)`, которая возвращает найденную позицию.\n\n## Пример\n\n`find_needle([\"3\", \"123124234\", \"needle\", \"world\", \"hay\"])` → `found the needle at position 2`\n\n## Что проверяется\n\n- индексация начинается с нуля;\n- функция возвращает строку, а не число;\n- иголка может находиться в любом месте списка.",
+    "input_format": "`haystack` — список строк, содержащий ровно одну `needle`.",
+    "output_format": "Строка `found the needle at position N`.",
+    "sample_input": "find_needle([\"3\", \"123124234\", \"needle\", \"world\", \"hay\"])",
+    "sample_output": "found the needle at position 2",
+    "tests": [
+      {
+        "input": "[[\"3\",\"123124234\",\"needle\",\"world\",\"hay\"]]",
+        "output": "\"found the needle at position 2\""
+      },
+      {
+        "input": "[[\"hay\",\"junk\",\"moreJunk\",\"needle\",\"randomJunk\"]]",
+        "output": "\"found the needle at position 3\""
+      },
+      {
+        "input": "[[\"needle\"]]",
+        "output": "\"found the needle at position 0\""
+      },
+      {
+        "input": "[[\"a\",\"b\",\"c\",\"needle\"]]",
+        "output": "\"found the needle at position 3\""
+      },
+      {
+        "input": "[[\"283497238987234\",\"a dog\",\"a cat\",\"some random junk\",\"a piece of hay\",\"needle\"]]",
+        "output": "\"found the needle at position 5\""
+      },
+      {
+        "input": "[[\"x\",\"needle\",\"y\"]]",
+        "output": "\"found the needle at position 1\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "find_needle",
+    "starter_code": "def find_needle(haystack):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/56676e8fabd2d1ff3000000c",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-28",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 28,
+    "code": "CW8-28",
+    "title": "Что находится между?",
+    "statement": "По мотивам ката CodeWars 8 kyu «Что находится между?».\n\nДаны два целых числа `a` и `b`, причём `a <= b`. Верните список всех целых чисел от `a` до `b` включительно.\n\n## Что нужно сделать\n\nРеализуйте функцию `between(a, b)`, которая возвращает список чисел.\n\n## Пример\n\n`between(1, 4)` → `[1, 2, 3, 4]`\n\n## Что проверяется\n\n- оба конца диапазона включаются;\n- поддерживаются отрицательные числа;\n- если `a == b`, возвращается список из одного числа.",
+    "input_format": "`a` и `b` — целые числа, `a <= b`.",
+    "output_format": "Список всех целых чисел от `a` до `b` включительно.",
+    "sample_input": "between(1, 4)",
+    "sample_output": "[1, 2, 3, 4]",
+    "tests": [
+      {
+        "input": "[1,4]",
+        "output": "[1,2,3,4]"
+      },
+      {
+        "input": "[-2,2]",
+        "output": "[-2,-1,0,1,2]"
+      },
+      {
+        "input": "[3,3]",
+        "output": "[3]"
+      },
+      {
+        "input": "[0,5]",
+        "output": "[0,1,2,3,4,5]"
+      },
+      {
+        "input": "[-3,-1]",
+        "output": "[-3,-2,-1]"
+      },
+      {
+        "input": "[10,12]",
+        "output": "[10,11,12]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "between",
+    "starter_code": "def between(a, b):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/55ecd718f46fba02e5000029",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-29",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 29,
+    "code": "CW8-29",
+    "title": "Поддельный двоичный код",
+    "statement": "По мотивам ката CodeWars 8 kyu «Поддельный двоичный код».\n\nДана строка цифр `s`. Замените каждую цифру, меньшую 5, на `0`, а каждую цифру от 5 и больше — на `1`. Верните получившуюся строку.\n\n## Что нужно сделать\n\nРеализуйте функцию `fake_bin(s)`, которая возвращает двоичную строку.\n\n## Пример\n\n`fake_bin(\"45385593107843568\")` → `01011110001100111`\n\n## Что проверяется\n\n- каждая цифра заменяется ровно одним символом;\n- порядок символов сохраняется;\n- пустая строка даёт пустую строку.",
+    "input_format": "`s` — строка цифр от `0` до `9`.",
+    "output_format": "Строка из символов `0` и `1` той же длины.",
+    "sample_input": "fake_bin(\"45385593107843568\")",
+    "sample_output": "01011110001100111",
+    "tests": [
+      {
+        "input": "[\"45385593107843568\"]",
+        "output": "\"01011110001100111\""
+      },
+      {
+        "input": "[\"509321967506747\"]",
+        "output": "\"101000111101101\""
+      },
+      {
+        "input": "[\"366058562030849490134388085\"]",
+        "output": "\"011011110000101010000011011\""
+      },
+      {
+        "input": "[\"15889923\"]",
+        "output": "\"01111100\""
+      },
+      {
+        "input": "[\"800857321\"]",
+        "output": "\"100111000\""
+      },
+      {
+        "input": "[\"\"]",
+        "output": "\"\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "fake_bin",
+    "starter_code": "def fake_bin(s):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/57eae65a4321032ce000002d",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-30",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 30,
+    "code": "CW8-30",
+    "title": "Оценка в классном журнале",
+    "statement": "По мотивам ката CodeWars 8 kyu «Оценка в классном журнале».\n\nДаны три оценки `s1`, `s2` и `s3` — целые числа от 0 до 100. Найдите их среднее арифметическое и верните букву: `A` при среднем 90 и выше, `B` — от 80 до 90, `C` — от 70 до 80, `D` — от 60 до 70, `F` — ниже 60. Верхняя граница в диапазон не входит.\n\n## Что нужно сделать\n\nРеализуйте функцию `get_grade(s1, s2, s3)`, которая возвращает одну заглавную букву.\n\n## Пример\n\n`get_grade(95, 90, 93)` → `A`\n\n## Что проверяется\n\n- учитываются все три оценки;\n- границы диапазонов относятся к более высокой оценке;\n- возвращается ровно одна заглавная буква.",
+    "input_format": "`s1`, `s2`, `s3` — целые числа от 0 до 100.",
+    "output_format": "Одна заглавная буква: `A`, `B`, `C`, `D` или `F`.",
+    "sample_input": "get_grade(95, 90, 93)",
+    "sample_output": "A",
+    "tests": [
+      {
+        "input": "[95,90,93]",
+        "output": "\"A\""
+      },
+      {
+        "input": "[70,70,100]",
+        "output": "\"B\""
+      },
+      {
+        "input": "[70,70,70]",
+        "output": "\"C\""
+      },
+      {
+        "input": "[65,70,59]",
+        "output": "\"D\""
+      },
+      {
+        "input": "[44,55,52]",
+        "output": "\"F\""
+      },
+      {
+        "input": "[90,80,70]",
+        "output": "\"B\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "get_grade",
+    "starter_code": "def get_grade(s1, s2, s3):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/55cbd4ba903825f7970000f5",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-31",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 31,
+    "code": "CW8-31",
+    "title": "Делится ли n на x и y?",
+    "statement": "По мотивам ката CodeWars 8 kyu «Делится ли n на x и y?».\n\nДаны три целых положительных числа `n`, `x` и `y`. Верните `True`, если `n` делится без остатка и на `x`, и на `y`, иначе верните `False`.\n\n## Что нужно сделать\n\nРеализуйте функцию `is_divisible(n, x, y)`, которая возвращает логическое значение.\n\n## Пример\n\n`is_divisible(12, 3, 4)` → `True`\n\n## Что проверяется\n\n- проверяются оба делителя;\n- возвращается логическое значение;\n- если хотя бы одно условие не выполнено, результат `False`.",
+    "input_format": "`n`, `x`, `y` — целые положительные числа.",
+    "output_format": "`True`, если `n` делится на `x` и на `y`, иначе `False`.",
+    "sample_input": "is_divisible(12, 3, 4)",
+    "sample_output": "True",
+    "tests": [
+      {
+        "input": "[12,3,4]",
+        "output": "true"
+      },
+      {
+        "input": "[3,3,4]",
+        "output": "false"
+      },
+      {
+        "input": "[8,3,4]",
+        "output": "false"
+      },
+      {
+        "input": "[48,3,4]",
+        "output": "true"
+      },
+      {
+        "input": "[100,5,3]",
+        "output": "false"
+      },
+      {
+        "input": "[10,2,5]",
+        "output": "true"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "is_divisible",
+    "starter_code": "def is_divisible(n, x, y):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5545f109004975ea66000086",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-32",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 32,
+    "code": "CW8-32",
+    "title": "Удвоить целое число",
+    "statement": "По мотивам ката CodeWars 8 kyu «Удвоить целое число».\n\nДано целое число `i`. Верните число, которое вдвое больше исходного.\n\n## Что нужно сделать\n\nРеализуйте функцию `double_integer(i)`, которая возвращает удвоенное число.\n\n## Пример\n\n`double_integer(2)` → `4`\n\n## Что проверяется\n\n- функция возвращает число, а не печатает его;\n- обрабатываются положительные числа, отрицательные и ноль;\n- знак числа сохраняется.",
+    "input_format": "`i` — целое число.",
+    "output_format": "Целое число, равное `i * 2`.",
+    "sample_input": "double_integer(2)",
+    "sample_output": "4",
+    "tests": [
+      {
+        "input": "[2]",
+        "output": "4"
+      },
+      {
+        "input": "[-2]",
+        "output": "-4"
+      },
+      {
+        "input": "[0]",
+        "output": "0"
+      },
+      {
+        "input": "[7]",
+        "output": "14"
+      },
+      {
+        "input": "[-15]",
+        "output": "-30"
+      },
+      {
+        "input": "[100]",
+        "output": "200"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "double_integer",
+    "starter_code": "def double_integer(i):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/53ee5429ba190077850011d4",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-33",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 33,
+    "code": "CW8-33",
+    "title": "Гарантировать вопросительный знак",
+    "statement": "По мотивам ката CodeWars 8 kyu «Гарантировать вопросительный знак».\n\nДана строка `s`. Верните строку, которая обязательно заканчивается на `?`: если знак уже стоит в конце, верните исходную строку, иначе добавьте `?`.\n\n## Что нужно сделать\n\nРеализуйте функцию `ensure_question(s)`, которая возвращает строку с вопросительным знаком в конце.\n\n## Пример\n\n`ensure_question(\"Yes\")` → `Yes?`\n\n## Что проверяется\n\n- существующий вопросительный знак не дублируется;\n- пустая строка превращается в `?`;\n- остальные символы не меняются.",
+    "input_format": "`s` — строка.",
+    "output_format": "Строка, оканчивающаяся ровно одним `?`.",
+    "sample_input": "ensure_question(\"Yes\")",
+    "sample_output": "Yes?",
+    "tests": [
+      {
+        "input": "[\"Yes\"]",
+        "output": "\"Yes?\""
+      },
+      {
+        "input": "[\"No?\"]",
+        "output": "\"No?\""
+      },
+      {
+        "input": "[\"\"]",
+        "output": "\"?\""
+      },
+      {
+        "input": "[\"What?\"]",
+        "output": "\"What?\""
+      },
+      {
+        "input": "[\"Hello\"]",
+        "output": "\"Hello?\""
+      },
+      {
+        "input": "[\"?\"]",
+        "output": "\"?\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "ensure_question",
+    "starter_code": "def ensure_question(s):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5866fc43395d9138a7000006",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-34",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 34,
+    "code": "CW8-34",
+    "title": "Столбы вдоль дороги",
+    "statement": "По мотивам ката CodeWars 8 kyu «Столбы вдоль дороги».\n\nВдоль линии стоят `n` столбов. Расстояние между соседними столбами равно `dist` метров, а ширина каждого столба — `width` сантиметров. Верните расстояние в сантиметрах от первого столба до последнего: учитываются промежутки между столбами и ширина промежуточных столбов, но не ширина крайних. Если столб один, расстояние равно 0.\n\n## Что нужно сделать\n\nРеализуйте функцию `pillars(n, dist, width)`, которая возвращает расстояние в сантиметрах.\n\n## Пример\n\n`pillars(1, 10, 10)` → `0`\n\n## Что проверяется\n\n- расстояние переводится из метров в сантиметры;\n- для одного столба возвращается 0;\n- ширина крайних столбов не учитывается.",
+    "input_format": "`n` — количество столбов; `dist` — расстояние между соседними столбами в метрах; `width` — ширина столба в сантиметрах.",
+    "output_format": "Целое число — расстояние в сантиметрах.",
+    "sample_input": "pillars(1, 10, 10)",
+    "sample_output": "0",
+    "tests": [
+      {
+        "input": "[1,10,10]",
+        "output": "0"
+      },
+      {
+        "input": "[2,20,25]",
+        "output": "2000"
+      },
+      {
+        "input": "[11,15,30]",
+        "output": "15270"
+      },
+      {
+        "input": "[3,10,10]",
+        "output": "2010"
+      },
+      {
+        "input": "[5,20,15]",
+        "output": "8045"
+      },
+      {
+        "input": "[10,5,20]",
+        "output": "4660"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "pillars",
+    "starter_code": "def pillars(n, dist, width):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5bb0c58f484fcd170700063d",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-35",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 35,
+    "code": "CW8-35",
+    "title": "Стоимость аренды автомобиля",
+    "statement": "По мотивам ката CodeWars 8 kyu «Стоимость аренды автомобиля».\n\nАренда автомобиля стоит 40 долларов за каждый день. Если аренда длится 7 дней или больше, предоставляется скидка 50 долларов. Если аренда длится от 3 до 6 дней, скидка составляет 20 долларов. Скидки не складываются. Верните итоговую стоимость аренды на `d` дней.\n\n## Что нужно сделать\n\nРеализуйте функцию `rental_car_cost(d)`, которая возвращает стоимость в долларах.\n\n## Пример\n\n`rental_car_cost(1)` → `40`\n\n## Что проверяется\n\n- базовая стоимость — 40 долларов за день;\n- скидка 50 применяется при 7 днях и более;\n- скидка 20 применяется при 3–6 днях.",
+    "input_format": "`d` — целое положительное число дней.",
+    "output_format": "Целое число — итоговая стоимость аренды.",
+    "sample_input": "rental_car_cost(1)",
+    "sample_output": "40",
+    "tests": [
+      {
+        "input": "[1]",
+        "output": "40"
+      },
+      {
+        "input": "[2]",
+        "output": "80"
+      },
+      {
+        "input": "[3]",
+        "output": "100"
+      },
+      {
+        "input": "[4]",
+        "output": "140"
+      },
+      {
+        "input": "[7]",
+        "output": "230"
+      },
+      {
+        "input": "[9]",
+        "output": "310"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "rental_car_cost",
+    "starter_code": "def rental_car_cost(d):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/568d0dd208ee69389d000016",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-36",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 36,
+    "code": "CW8-36",
+    "title": "Счёт по X",
+    "statement": "По мотивам ката CodeWars 8 kyu «Счёт по X».\n\nДаны целые положительные числа `x` и `n`. Верните список из `n` чисел: `x`, `2x`, `3x`, …, `nx`.\n\n## Что нужно сделать\n\nРеализуйте функцию `count_by(x, n)`, которая возвращает список кратных чисел.\n\n## Пример\n\n`count_by(1, 10)` → `[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]`\n\n## Что проверяется\n\n- первое число равно `x`;\n- последнее число равно `n * x`;\n- длина списка равна `n`.",
+    "input_format": "`x` и `n` — целые положительные числа.",
+    "output_format": "Список из `n` чисел, кратных `x`.",
+    "sample_input": "count_by(1, 10)",
+    "sample_output": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+    "tests": [
+      {
+        "input": "[1,10]",
+        "output": "[1,2,3,4,5,6,7,8,9,10]"
+      },
+      {
+        "input": "[2,5]",
+        "output": "[2,4,6,8,10]"
+      },
+      {
+        "input": "[3,7]",
+        "output": "[3,6,9,12,15,18,21]"
+      },
+      {
+        "input": "[50,5]",
+        "output": "[50,100,150,200,250]"
+      },
+      {
+        "input": "[7,3]",
+        "output": "[7,14,21]"
+      },
+      {
+        "input": "[10,1]",
+        "output": "[10]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "count_by",
+    "starter_code": "def count_by(x, n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5513795bd3fafb56c200049e",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-37",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 37,
+    "code": "CW8-37",
+    "title": "Убрать первый и последний элементы, часть 2",
+    "statement": "По мотивам ката CodeWars 8 kyu «Убрать первый и последний элементы, часть 2».\n\nДана строка `arr` с последовательностями символов, разделёнными запятыми. Верните новую строку из всех последовательностей, кроме первой и последней, разделённых пробелами. Если последовательностей меньше трёх или строка пуста, верните пустую строку.\n\n## Что нужно сделать\n\nРеализуйте функцию `array(arr)`, которая возвращает новую строку.\n\n## Пример\n\n`array(\"1,2,3\")` → `2`\n\n## Что проверяется\n\n- первая и последняя последовательности удаляются;\n- средние последовательности соединяются одним пробелом;\n- для двух и менее элементов возвращается пустая строка.",
+    "input_format": "`arr` — строка последовательностей, разделённых запятыми.",
+    "output_format": "Строка из средних последовательностей или пустая строка.",
+    "sample_input": "array(\"1,2,3\")",
+    "sample_output": "2",
+    "tests": [
+      {
+        "input": "[\"1,2,3\"]",
+        "output": "\"2\""
+      },
+      {
+        "input": "[\"1,2,3,4\"]",
+        "output": "\"2 3\""
+      },
+      {
+        "input": "[\"1,2,3,4,5\"]",
+        "output": "\"2 3 4\""
+      },
+      {
+        "input": "[\"\"]",
+        "output": "\"\""
+      },
+      {
+        "input": "[\"1\"]",
+        "output": "\"\""
+      },
+      {
+        "input": "[\"1,2\"]",
+        "output": "\"\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "array",
+    "starter_code": "def array(arr):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/570597e258b58f6edc00230d",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-38",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 38,
+    "code": "CW8-38",
+    "title": "Шаблоны строк: исправление ошибки №5",
+    "statement": "По мотивам ката CodeWars 8 kyu «Шаблоны строк: исправление ошибки №5».\n\nФункция должна принимать любое количество строк и собирать из них фразу по шаблону: `I like `, затем все строки через запятую и пробел, затем `!`. Исправьте реализацию, чтобы шаблон работал для любого количества аргументов, включая ноль.\n\n## Что нужно сделать\n\nРеализуйте функцию `build_string(*args)`, которая возвращает готовую фразу.\n\n## Пример\n\n`build_string(\"Cheese\", \"Milk\", \"Chocolate\")` → `I like Cheese, Milk, Chocolate!`\n\n## Что проверяется\n\n- работает с любым числом аргументов;\n- между строками ставится запятая и пробел;\n- фраза заканчивается восклицательным знаком.",
+    "input_format": "`*args` — произвольное количество строк.",
+    "output_format": "Строка вида `I like …!`.",
+    "sample_input": "build_string(\"Cheese\", \"Milk\", \"Chocolate\")",
+    "sample_output": "I like Cheese, Milk, Chocolate!",
+    "tests": [
+      {
+        "input": "[\"Cheese\",\"Milk\",\"Chocolate\"]",
+        "output": "\"I like Cheese, Milk, Chocolate!\""
+      },
+      {
+        "input": "[\"Cheese\",\"Milk\"]",
+        "output": "\"I like Cheese, Milk!\""
+      },
+      {
+        "input": "[\"Chocolate\"]",
+        "output": "\"I like Chocolate!\""
+      },
+      {
+        "input": "[]",
+        "output": "\"I like !\""
+      },
+      {
+        "input": "[\"Ham\",\"Eggs\",\"Bacon\",\"Toast\"]",
+        "output": "\"I like Ham, Eggs, Bacon, Toast!\""
+      },
+      {
+        "input": "[\"A\",\"B\"]",
+        "output": "\"I like A, B!\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "build_string",
+    "starter_code": "def build_string(*args):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/55c90cad4b0fe31a7200001f",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-39",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 39,
+    "code": "CW8-39",
+    "title": "Символ по ASCII-коду",
+    "statement": "По мотивам ката CodeWars 8 kyu «Символ по ASCII-коду».\n\nДан целый код `code` в диапазоне печатных ASCII-символов. Верните символ, соответствующий этому коду.\n\n## Что нужно сделать\n\nРеализуйте функцию `get_char(code)`, которая возвращает символ.\n\n## Пример\n\n`get_char(65)` → `A`\n\n## Что проверяется\n\n- возвращается ровно один символ;\n- поддерживаются буквы, цифры и знаки;\n- код 32 даёт пробел.",
+    "input_format": "`code` — целое число в диапазоне печатных ASCII-кодов.",
+    "output_format": "Строка из одного символа.",
+    "sample_input": "get_char(65)",
+    "sample_output": "A",
+    "tests": [
+      {
+        "input": "[65]",
+        "output": "\"A\""
+      },
+      {
+        "input": "[97]",
+        "output": "\"a\""
+      },
+      {
+        "input": "[32]",
+        "output": "\" \""
+      },
+      {
+        "input": "[48]",
+        "output": "\"0\""
+      },
+      {
+        "input": "[122]",
+        "output": "\"z\""
+      },
+      {
+        "input": "[126]",
+        "output": "\"~\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "get_char",
+    "starter_code": "def get_char(code):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/55ad04714f0b468e8200001c",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-8kyu-40",
+    "block": "cw-8kyu",
+    "block_title": "8 kyu",
+    "number": 40,
+    "code": "CW8-40",
+    "title": "Максимум и минимум списка",
+    "statement": "По мотивам ката CodeWars 8 kyu «Максимум и минимум списка».\n\nДан непустой список чисел `numbers`. В оригинальном ката нужно написать две функции — `minimum` и `maximum`; в этой адаптации верните оба значения одним списком: сначала минимум, затем максимум.\n\n## Что нужно сделать\n\nРеализуйте функцию `min_max(numbers)`, которая возвращает список `[минимум, максимум]`.\n\n## Пример\n\n`min_max([1, 2, 3, 4, 5])` → `[1, 5]`\n\n## Что проверяется\n\n- возвращается список из двух чисел;\n- минимум стоит первым, максимум вторым;\n- список всегда непустой.",
+    "input_format": "`numbers` — непустой список чисел.",
+    "output_format": "Список из двух чисел: `[минимум, максимум]`.",
+    "sample_input": "min_max([1, 2, 3, 4, 5])",
+    "sample_output": "[1, 5]",
+    "tests": [
+      {
+        "input": "[[1,2,3,4,5]]",
+        "output": "[1,5]"
+      },
+      {
+        "input": "[[2334454,5]]",
+        "output": "[5,2334454]"
+      },
+      {
+        "input": "[[1]]",
+        "output": "[1,1]"
+      },
+      {
+        "input": "[[-5,-1,-10]]",
+        "output": "[-10,-1]"
+      },
+      {
+        "input": "[[0,42,-7]]",
+        "output": "[-7,42]"
+      },
+      {
+        "input": "[[7,7,7]]",
+        "output": "[7,7]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "min_max",
+    "starter_code": "def min_max(numbers):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/577a98a6ae28071780000989",
+    "course": "CodeWars",
+    "lesson": "8 kyu"
+  },
+  {
+    "id": "cw-7kyu-16",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 16,
+    "code": "CW7-16",
+    "title": "Тролли без гласных",
+    "statement": "По мотивам ката CodeWars 7 kyu «Тролли без гласных».\n\n## Что нужно сделать\n\nДана строка `s`. Верните новую строку, из которой удалены все гласные буквы `a`, `e`, `i`, `o`, `u` в любом регистре. Согласные, знаки препинания, пробелы и переводы строк сохраните без изменений.\n\n## Пример\n\n`disemvowel(\"This website is for losers LOL!\")` → `\"Ths wbst s fr lsrs LL!\"`\n\n## Что проверяется\n\nФункция `disemvowel(s)` должна вернуть строку, а не вывести её. Проверяются верхний и нижний регистр, строка без гласных и строка, состоящая только из гласных.",
+    "input_format": "`s` — строка, возможно пустая; буквы латинские.",
+    "output_format": "Строка без гласных букв.",
+    "sample_input": "disemvowel(\"This website is for losers LOL!\")",
+    "sample_output": "Ths wbst s fr lsrs LL!",
+    "tests": [
+      {
+        "input": "[\"This website is for losers LOL!\"]",
+        "output": "\"Ths wbst s fr lsrs LL!\""
+      },
+      {
+        "input": "[\"No offense but,\\nYour writing is among the worst I've ever read\"]",
+        "output": "\"N ffns bt,\\nYr wrtng s mng th wrst 'v vr rd\""
+      },
+      {
+        "input": "[\"What are you, a communist?\"]",
+        "output": "\"Wht r y,  cmmnst?\""
+      },
+      {
+        "input": "[\"AEIOUaeiou\"]",
+        "output": "\"\""
+      },
+      {
+        "input": "[\"Why?!\"]",
+        "output": "\"Why?!\""
+      },
+      {
+        "input": "[\"rhythm\"]",
+        "output": "\"rhythm\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "disemvowel",
+    "starter_code": "def disemvowel(s):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/52fba66badcd10859f00097e",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-17",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 17,
+    "code": "CW7-17",
+    "title": "Стиль Джадена Смита",
+    "statement": "По мотивам ката CodeWars 7 kyu «Стиль Джадена Смита».\n\n## Что нужно сделать\n\nДана строка `string` из слов, разделённых пробелами. Сделайте первую букву каждого слова заглавной, а остальные буквы слова — строчными. Порядок слов и количество пробелов между ними сохраните.\n\n## Пример\n\n`to_jaden_case(\"How can mirrors be real if our eyes aren't real\")` → `\"How Can Mirrors Be Real If Our Eyes Aren't Real\"`\n\n## Что проверяется\n\nФункция `to_jaden_case(string)` должна вернуть строку, а не напечатать её. Проверяются одно слово, несколько пробелов подряд и слова с апострофом.",
+    "input_format": "`string` — непустая строка из слов и пробелов.",
+    "output_format": "Строка, в которой каждое слово начинается с заглавной буквы.",
+    "sample_input": "to_jaden_case(\"How can mirrors be real if our eyes aren't real\")",
+    "sample_output": "How Can Mirrors Be Real If Our Eyes Aren't Real",
+    "tests": [
+      {
+        "input": "[\"How can mirrors be real if our eyes aren't real\"]",
+        "output": "\"How Can Mirrors Be Real If Our Eyes Aren't Real\""
+      },
+      {
+        "input": "[\"i want to be a programmer\"]",
+        "output": "\"I Want To Be A Programmer\""
+      },
+      {
+        "input": "[\"hello world\"]",
+        "output": "\"Hello World\""
+      },
+      {
+        "input": "[\"it's a beautiful day\"]",
+        "output": "\"It's A Beautiful Day\""
+      },
+      {
+        "input": "[\"  spaces  between  words\"]",
+        "output": "\"  Spaces  Between  Words\""
+      },
+      {
+        "input": "[\"a\"]",
+        "output": "\"A\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "to_jaden_case",
+    "starter_code": "def to_jaden_case(string):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5390bac347d09b7da40006f6",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-18",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 18,
+    "code": "CW7-18",
+    "title": "Маска кредитной карты",
+    "statement": "По мотивам ката CodeWars 7 kyu «Маска кредитной карты».\n\n## Что нужно сделать\n\nДана строка `cc`. Замените все символы, кроме четырёх последних, на `#`. Если в строке четыре символа или меньше, верните её без изменений.\n\n## Пример\n\n`maskify(\"4556364607935616\")` → `\"############5616\"`\n\n## Что проверяется\n\nФункция `maskify(cc)` должна вернуть строку той же длины. Проверяются короткие строки, ровно четыре символа и строки с буквами.",
+    "input_format": "`cc` — строка, возможно пустая.",
+    "output_format": "Строка, в которой все символы кроме последних четырёх заменены на `#`.",
+    "sample_input": "maskify(\"4556364607935616\")",
+    "sample_output": "############5616",
+    "tests": [
+      {
+        "input": "[\"4556364607935616\"]",
+        "output": "\"############5616\""
+      },
+      {
+        "input": "[\"64607935616\"]",
+        "output": "\"#######5616\""
+      },
+      {
+        "input": "[\"Skippy\"]",
+        "output": "\"##ippy\""
+      },
+      {
+        "input": "[\"abcd\"]",
+        "output": "\"abcd\""
+      },
+      {
+        "input": "[\"123\"]",
+        "output": "\"123\""
+      },
+      {
+        "input": "[\"1234567\"]",
+        "output": "\"###4567\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "maskify",
+    "starter_code": "def maskify(cc):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5412509bd436bd33920011bc",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-19",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 19,
+    "code": "CW7-19",
+    "title": "Проверка PIN-кода",
+    "statement": "По мотивам ката CodeWars 7 kyu «Проверка PIN-кода».\n\n## Что нужно сделать\n\nДана строка `pin`. Верните `True`, если она состоит ровно из 4 или ровно из 6 цифр `0`–`9`, и `False` в остальных случаях. Пробелы, буквы и другие символы недопустимы.\n\n## Пример\n\n`validate_pin(\"1234\")` → `True`\n\n## Что проверяется\n\nФункция `validate_pin(pin)` должна вернуть логическое значение. Проверяются неверная длина, буквы, пробелы и пустая строка.",
+    "input_format": "`pin` — строка, возможно пустая.",
+    "output_format": "Логическое значение `True` или `False`.",
+    "sample_input": "validate_pin(\"1234\")",
+    "sample_output": "True",
+    "tests": [
+      {
+        "input": "[\"1234\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"123456\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"12345\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"a234\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"0000\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"\"]",
+        "output": "false"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "validate_pin",
+    "starter_code": "def validate_pin(pin):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/55f8a9c06c018a0d6e000132",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-20",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 20,
+    "code": "CW7-20",
+    "title": "Чётная или нечётная сумма",
+    "statement": "По мотивам ката CodeWars 7 kyu «Чётная или нечётная сумма».\n\n## Что нужно сделать\n\nДан список целых чисел `arr`. Найдите сумму элементов. Верните строку `\"even\"`, если сумма чётная, и `\"odd\"`, если нечётная. Сумма пустого списка равна 0.\n\n## Пример\n\n`odd_or_even([0, 1, 2])` → `\"odd\"`\n\n## Что проверяется\n\nФункция `odd_or_even(arr)` должна вернуть строку `even` или `odd`. Проверяются пустой список, отрицательные числа и ноль.",
+    "input_format": "`arr` — список целых чисел, возможно пустой.",
+    "output_format": "Строка `\"even\"` или `\"odd\"`.",
+    "sample_input": "odd_or_even([0, 1, 2])",
+    "sample_output": "odd",
+    "tests": [
+      {
+        "input": "[[0,1,2]]",
+        "output": "\"odd\""
+      },
+      {
+        "input": "[[]]",
+        "output": "\"even\""
+      },
+      {
+        "input": "[[2]]",
+        "output": "\"even\""
+      },
+      {
+        "input": "[[-1,-2]]",
+        "output": "\"odd\""
+      },
+      {
+        "input": "[[0,1,5]]",
+        "output": "\"even\""
+      },
+      {
+        "input": "[[1023,1,2]]",
+        "output": "\"even\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "odd_or_even",
+    "starter_code": "def odd_or_even(arr):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5949481f86420f59480000e7",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-21",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 21,
+    "code": "CW7-21",
+    "title": "Категории новых членов",
+    "statement": "По мотивам ката CodeWars 7 kyu «Категории новых членов».\n\n## Что нужно сделать\n\nДан список пар `data`. Каждая пара — `[age, handicap]`, где `age` — возраст, а `handicap` — уровень инвалидности. Верните список строк: `\"Senior\"`, если возраст не меньше 55 и handicap больше 7, иначе `\"Open\"`. Порядок пар сохраните.\n\n## Пример\n\n`open_or_senior([[18, 20], [45, 2], [61, 12]])` → `['Open', 'Open', 'Senior']`\n\n## Что проверяется\n\nФункция `open_or_senior(data)` должна вернуть новый список. Проверяются граничные значения 55 и 7, пустые пары не допускаются.",
+    "input_format": "`data` — список пар `[age, handicap]` из целых чисел.",
+    "output_format": "Список строк `\"Senior\"` и `\"Open\"`.",
+    "sample_input": "open_or_senior([[18, 20], [45, 2], [61, 12], [37, 6], [21, 21], [78, 9]])",
+    "sample_output": "['Open', 'Open', 'Senior', 'Open', 'Open', 'Senior']",
+    "tests": [
+      {
+        "input": "[[[18,20],[45,2],[61,12],[37,6],[21,21],[78,9]]]",
+        "output": "[\"Open\",\"Open\",\"Senior\",\"Open\",\"Open\",\"Senior\"]"
+      },
+      {
+        "input": "[[[45,12],[55,21],[19,20]]]",
+        "output": "[\"Open\",\"Senior\",\"Open\"]"
+      },
+      {
+        "input": "[[[55,7]]]",
+        "output": "[\"Open\"]"
+      },
+      {
+        "input": "[[[55,8]]]",
+        "output": "[\"Senior\"]"
+      },
+      {
+        "input": "[[[54,20]]]",
+        "output": "[\"Open\"]"
+      },
+      {
+        "input": "[[[60,7]]]",
+        "output": "[\"Open\"]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "open_or_senior",
+    "starter_code": "def open_or_senior(data):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5502c9e7b3216ec63c0001aa",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-22",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 22,
+    "code": "CW7-22",
+    "title": "Развернуть и отсортировать",
+    "statement": "По мотивам ката CodeWars 7 kyu «Развернуть и отсортировать».\n\n## Что нужно сделать\n\nДан двумерный список `array`. Разверните его в один список и отсортируйте числа по возрастанию. Вложенные списки могут быть пустыми.\n\n## Пример\n\n`flatten_and_sort([[3, 2, 1], [4, 6, 5], [9, 7, 8]])` → `[1, 2, 3, 4, 5, 6, 7, 8, 9]`\n\n## Что проверяется\n\nФункция `flatten_and_sort(array)` должна вернуть новый одномерный список. Проверяются пустые вложенные списки, отрицательные числа и повторы.",
+    "input_format": "`array` — список списков целых чисел.",
+    "output_format": "Отсортированный по возрастанию одномерный список.",
+    "sample_input": "flatten_and_sort([[3, 2, 1], [4, 6, 5], [9, 7, 8]])",
+    "sample_output": "[1, 2, 3, 4, 5, 6, 7, 8, 9]",
+    "tests": [
+      {
+        "input": "[[[3,2,1],[4,6,5],[9,7,8]]]",
+        "output": "[1,2,3,4,5,6,7,8,9]"
+      },
+      {
+        "input": "[[[1,3,5],[2,4,6]]]",
+        "output": "[1,2,3,4,5,6]"
+      },
+      {
+        "input": "[[[]]]",
+        "output": "[]"
+      },
+      {
+        "input": "[[[7],[9],[8]]]",
+        "output": "[7,8,9]"
+      },
+      {
+        "input": "[[[-3,-1],[-2,0]]]",
+        "output": "[-3,-2,-1,0]"
+      },
+      {
+        "input": "[[[5,5,1],[1,5]]]",
+        "output": "[1,1,5,5,5]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "flatten_and_sort",
+    "starter_code": "def flatten_and_sort(array):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/57ee99a16c8df7b02d00045f",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-23",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 23,
+    "code": "CW7-23",
+    "title": "Сумма минимумов",
+    "statement": "По мотивам ката CodeWars 7 kyu «Сумма минимумов».\n\n## Что нужно сделать\n\nДан двумерный список `numbers`. В каждой строке есть хотя бы одно число. Найдите минимум в каждой строке и верните сумму этих минимумов.\n\n## Пример\n\n`sum_of_minimums([[7, 9, 8, 6, 2], [6, 3, 5, 4, 3], [5, 8, 7, 4, 5]])` → `9`\n\n## Что проверяется\n\nФункция `sum_of_minimums(numbers)` должна вернуть целое число. Проверяются одна строка, отрицательные числа и нули.",
+    "input_format": "`numbers` — список непустых списков целых чисел.",
+    "output_format": "Целое число — сумма минимумов строк.",
+    "sample_input": "sum_of_minimums([[7, 9, 8, 6, 2], [6, 3, 5, 4, 3], [5, 8, 7, 4, 5]])",
+    "sample_output": "9",
+    "tests": [
+      {
+        "input": "[[[7,9,8,6,2],[6,3,5,4,3],[5,8,7,4,5]]]",
+        "output": "9"
+      },
+      {
+        "input": "[[[1,2,3],[4,5,6]]]",
+        "output": "5"
+      },
+      {
+        "input": "[[[10]]]",
+        "output": "10"
+      },
+      {
+        "input": "[[[-1,-2,-3],[4,5,6]]]",
+        "output": "1"
+      },
+      {
+        "input": "[[[0,100],[50,0]]]",
+        "output": "0"
+      },
+      {
+        "input": "[[[8,2],[9,3],[5,7]]]",
+        "output": "10"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "sum_of_minimums",
+    "starter_code": "def sum_of_minimums(numbers):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5d5ee4c35162d9001af7d699",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-24",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 24,
+    "code": "CW7-24",
+    "title": "Наибольшее кратное",
+    "statement": "По мотивам ката CodeWars 7 kyu «Наибольшее кратное».\n\n## Что нужно сделать\n\nДаны целые числа `divisor` (`divisor > 0`) и `bound`. Верните наибольшее целое `N`, для которого `0 < N <= bound` и `N` делится на `divisor` без остатка. Если такого числа нет, верните 0.\n\n## Пример\n\n`max_multiple(2, 7)` → `6`\n\n## Что проверяется\n\nФункция `max_multiple(divisor, bound)` должна вернуть целое число. Проверяются `bound`, равный кратному, `bound` меньше делителя и большие значения.",
+    "input_format": "`divisor` и `bound` — целые числа, `divisor > 0`.",
+    "output_format": "Наибольшее кратное или 0, если его нет.",
+    "sample_input": "max_multiple(2, 7)",
+    "sample_output": "6",
+    "tests": [
+      {
+        "input": "[2,7]",
+        "output": "6"
+      },
+      {
+        "input": "[3,10]",
+        "output": "9"
+      },
+      {
+        "input": "[7,17]",
+        "output": "14"
+      },
+      {
+        "input": "[10,50]",
+        "output": "50"
+      },
+      {
+        "input": "[5,4]",
+        "output": "0"
+      },
+      {
+        "input": "[37,100]",
+        "output": "74"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "max_multiple",
+    "starter_code": "def max_multiple(divisor, bound):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5aba780a6a176b029800041c",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-25",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 25,
+    "code": "CW7-25",
+    "title": "Строка заканчивается на...?",
+    "statement": "По мотивам ката CodeWars 7 kyu «Строка заканчивается на...?».\n\n## Что нужно сделать\n\nДаны строки `string` и `ending`. Верните `True`, если `string` заканчивается на `ending`, и `False` иначе. Пустая строка `ending` является окончанием любой строки. Регистр важен.\n\n## Пример\n\n`string_ends_with(\"samurai\", \"ai\")` → `True`\n\n## Что проверяется\n\nФункция `string_ends_with(string, ending)` должна вернуть логическое значение. Проверяются пустое окончание, окончание длиннее строки и несовпадение регистра.",
+    "input_format": "`string` и `ending` — строки, возможно пустые.",
+    "output_format": "Логическое значение `True` или `False`.",
+    "sample_input": "string_ends_with(\"samurai\", \"ai\")",
+    "sample_output": "True",
+    "tests": [
+      {
+        "input": "[\"samurai\",\"ai\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"Hello\",\"hello\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"ninja\",\"ja\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"sensei\",\"\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"\",\"a\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"abc\",\"abcd\"]",
+        "output": "false"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "string_ends_with",
+    "starter_code": "def string_ends_with(string, ending):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/51f2d1cafc9c0f745c00037d",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-26",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 26,
+    "code": "CW7-26",
+    "title": "Комплементарная ДНК",
+    "statement": "По мотивам ката CodeWars 7 kyu «Комплементарная ДНК».\n\n## Что нужно сделать\n\nДана строка `dna` из заглавных букв `A`, `T`, `C`, `G`. Верните комплементарную цепь по правилам `A → T`, `T → A`, `C → G`, `G → C`. Порядок букв сохраните.\n\n## Пример\n\n`DNA_strand(\"ATTGC\")` → `\"TAACG\"`\n\n## Что проверяется\n\nФункция `DNA_strand(dna)` должна вернуть строку той же длины. Проверяются все четыре буквы, короткие цепочки и повторяющиеся буквы.",
+    "input_format": "`dna` — строка из букв `A`, `T`, `C`, `G`.",
+    "output_format": "Комплементарная строка из тех же по длине букв.",
+    "sample_input": "DNA_strand(\"ATTGC\")",
+    "sample_output": "TAACG",
+    "tests": [
+      {
+        "input": "[\"ATTGC\"]",
+        "output": "\"TAACG\""
+      },
+      {
+        "input": "[\"GTAT\"]",
+        "output": "\"CATA\""
+      },
+      {
+        "input": "[\"A\"]",
+        "output": "\"T\""
+      },
+      {
+        "input": "[\"CG\"]",
+        "output": "\"GC\""
+      },
+      {
+        "input": "[\"TTTT\"]",
+        "output": "\"AAAA\""
+      },
+      {
+        "input": "[\"ACGT\"]",
+        "output": "\"TGCA\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "DNA_strand",
+    "starter_code": "def DNA_strand(dna):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/554e4a2f232cdd87d9000038",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-27",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 27,
+    "code": "CW7-27",
+    "title": "Слова наоборот",
+    "statement": "По мотивам ката CodeWars 7 kyu «Слова наоборот».\n\n## Что нужно сделать\n\nДана строка `text`. Верните строку, в которой каждое слово записано в обратном порядке. Порядок слов и все пробелы между ними сохраните. Словом считается непустая последовательность символов между пробелами.\n\n## Пример\n\n`reverse_words(\"The quick brown fox jumps over the lazy dog.\")` → `\"ehT kciuq nworb xof spmuj revo eht yzal .god\"`\n\n## Что проверяется\n\nФункция `reverse_words(text)` должна вернуть строку. Проверяются несколько пробелов подряд, знаки препинания и пробелы по краям.",
+    "input_format": "`text` — строка, возможно пустая.",
+    "output_format": "Строка с обратными словами и прежними пробелами.",
+    "sample_input": "reverse_words(\"The quick brown fox jumps over the lazy dog.\")",
+    "sample_output": "ehT kciuq nworb xof spmuj revo eht yzal .god",
+    "tests": [
+      {
+        "input": "[\"The quick brown fox jumps over the lazy dog.\"]",
+        "output": "\"ehT kciuq nworb xof spmuj revo eht yzal .god\""
+      },
+      {
+        "input": "[\"apple\"]",
+        "output": "\"elppa\""
+      },
+      {
+        "input": "[\"a b c d\"]",
+        "output": "\"a b c d\""
+      },
+      {
+        "input": "[\"double  spaced  words\"]",
+        "output": "\"elbuod  decaps  sdrow\""
+      },
+      {
+        "input": "[\"  leading and trailing  \"]",
+        "output": "\"  gnidael dna gniliart  \""
+      },
+      {
+        "input": "[\"code!\"]",
+        "output": "\"!edoc\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "reverse_words",
+    "starter_code": "def reverse_words(text):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5259b20d6021e9e14c0010d4",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-28",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 28,
+    "code": "CW7-28",
+    "title": "Минимальное число из цифр",
+    "statement": "По мотивам ката CodeWars 7 kyu «Минимальное число из цифр».\n\n## Что нужно сделать\n\nДан непустой список цифр `values` (целые от 0 до 9). Уберите повторяющиеся цифры, отсортируйте оставшиеся по возрастанию и склейте в одно целое число. Ведущие нули в числе отбрасываются.\n\n## Пример\n\n`min_value([1, 3, 1])` → `13`\n\n## Что проверяется\n\nФункция `min_value(values)` должна вернуть целое число. Проверяются повторяющиеся цифры, ноль и одна цифра.",
+    "input_format": "`values` — непустой список целых чисел от 0 до 9.",
+    "output_format": "Минимальное число из уникальных цифр.",
+    "sample_input": "min_value([1, 3, 1])",
+    "sample_output": "13",
+    "tests": [
+      {
+        "input": "[[1,3,1]]",
+        "output": "13"
+      },
+      {
+        "input": "[[4,7,5,7]]",
+        "output": "457"
+      },
+      {
+        "input": "[[9,2,1,4,3]]",
+        "output": "12349"
+      },
+      {
+        "input": "[[0,0,0]]",
+        "output": "0"
+      },
+      {
+        "input": "[[1,0,9]]",
+        "output": "19"
+      },
+      {
+        "input": "[[5]]",
+        "output": "5"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "min_value",
+    "starter_code": "def min_value(values):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5ac6932b2f317b96980000ca",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-29",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 29,
+    "code": "CW7-29",
+    "title": "Следующий идеальный квадрат",
+    "statement": "По мотивам ката CodeWars 7 kyu «Следующий идеальный квадрат».\n\n## Что нужно сделать\n\nДано неотрицательное целое число `sq`. Если `sq` является полным квадратом, верните следующий полный квадрат, то есть `(корень + 1)²`. Иначе верните `-1`.\n\n## Пример\n\n`find_next_square(121)` → `144`\n\n## Что проверяется\n\nФункция `find_next_square(sq)` должна вернуть целое число. Проверяются полные и неполные квадраты, а также большие значения.",
+    "input_format": "`sq` — неотрицательное целое число.",
+    "output_format": "Следующий полный квадрат или `-1`.",
+    "sample_input": "find_next_square(121)",
+    "sample_output": "144",
+    "tests": [
+      {
+        "input": "[121]",
+        "output": "144"
+      },
+      {
+        "input": "[625]",
+        "output": "676"
+      },
+      {
+        "input": "[114]",
+        "output": "-1"
+      },
+      {
+        "input": "[100]",
+        "output": "121"
+      },
+      {
+        "input": "[16]",
+        "output": "25"
+      },
+      {
+        "input": "[81]",
+        "output": "100"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "find_next_square",
+    "starter_code": "def find_next_square(sq):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/56269eb78ad2e4ced1000013",
+    "course": "CodeWars",
+    "lesson": "7 kyu",
+    "method_note": "Извлеките корень и проверьте, что он целый. Если да, верните `(root + 1) ** 2`, иначе `-1`."
+  },
+  {
+    "id": "cw-7kyu-30",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 30,
+    "code": "CW7-30",
+    "title": "Ошибки принтера",
+    "statement": "По мотивам ката CodeWars 7 kyu «Ошибки принтера».\n\n## Что нужно сделать\n\nДана строка `s` из строчных латинских букв. Буквы `a`–`m` считаются корректными, буквы `n`–`z` — ошибками. Верните строку вида `\"ошибки/всего\"`, где первое число — количество ошибок, а второе — длина строки.\n\n## Пример\n\n`printer_error(\"aaaxbbbbyyhwawiwjjjwwm\")` → `\"8/22\"`\n\n## Что проверяется\n\nФункция `printer_error(s)` должна вернуть строку с дробью. Проверяются строка без ошибок, строка только из ошибок и один символ.",
+    "input_format": "`s` — непустая строка из строчных латинских букв.",
+    "output_format": "Строка вида `\"ошибки/всего\"`.",
+    "sample_input": "printer_error(\"aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbmmmmmmmmmmmmmmmmmmmxyz\")",
+    "sample_output": "3/56",
+    "tests": [
+      {
+        "input": "[\"aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbmmmmmmmmmmmmmmmmmmmxyz\"]",
+        "output": "\"3/56\""
+      },
+      {
+        "input": "[\"abcdefghijklm\"]",
+        "output": "\"0/13\""
+      },
+      {
+        "input": "[\"nopqrstuvwxyz\"]",
+        "output": "\"13/13\""
+      },
+      {
+        "input": "[\"aaaxbbbbyyhwawiwjjjwwm\"]",
+        "output": "\"8/22\""
+      },
+      {
+        "input": "[\"m\"]",
+        "output": "\"0/1\""
+      },
+      {
+        "input": "[\"q\"]",
+        "output": "\"1/1\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "printer_error",
+    "starter_code": "def printer_error(s):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/56541980fa08ab47a0000040",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-31",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 31,
+    "code": "CW7-31",
+    "title": "Единицы и нули",
+    "statement": "По мотивам ката CodeWars 7 kyu «Единицы и нули».\n\n## Что нужно сделать\n\nДан непустой список `arr` из нулей и единиц, который представляет двоичную запись числа (первый элемент — старший бит). Верните это число в десятичной системе.\n\n## Пример\n\n`binary_array_to_number([0, 0, 0, 1])` → `1`\n\n## Что проверяется\n\nФункция `binary_array_to_number(arr)` должна вернуть целое число. Проверяются один бит, все единицы и длинная двоичная запись.",
+    "input_format": "`arr` — непустой список из нулей и единиц.",
+    "output_format": "Целое число в десятичной системе.",
+    "sample_input": "binary_array_to_number([0, 0, 0, 1])",
+    "sample_output": "1",
+    "tests": [
+      {
+        "input": "[[0,0,0,1]]",
+        "output": "1"
+      },
+      {
+        "input": "[[0,0,1,0]]",
+        "output": "2"
+      },
+      {
+        "input": "[[1,1,1,1]]",
+        "output": "15"
+      },
+      {
+        "input": "[[1,0,1,1]]",
+        "output": "11"
+      },
+      {
+        "input": "[[0]]",
+        "output": "0"
+      },
+      {
+        "input": "[[1,0,0,0,0,0,0,0]]",
+        "output": "128"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "binary_array_to_number",
+    "starter_code": "def binary_array_to_number(arr):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/578553c3a1b8d5c40300037c",
+    "course": "CodeWars",
+    "lesson": "7 kyu",
+    "method_note": "Сложите биты по формуле `bit * 2 ** позиция`, начиная с нулевой позиции справа."
+  },
+  {
+    "id": "cw-7kyu-32",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 32,
+    "code": "CW7-32",
+    "title": "Пассажиры автобуса",
+    "statement": "По мотивам ката CodeWars 7 kyu «Пассажиры автобуса».\n\n## Что нужно сделать\n\nДан список остановок `bus_stops`. Каждая остановка — пара `[вошли, вышли]`. Верните количество пассажиров в автобусе после последней остановки. На первой остановке пассажиры не выходят.\n\n## Пример\n\n`number([[10, 0], [3, 5], [5, 8]])` → `5`\n\n## Что проверяется\n\nФункция `number(bus_stops)` должна вернуть целое число. Проверяются одна остановка, пустой автобус в конце и несколько остановок.",
+    "input_format": "`bus_stops` — список пар `[вошли, вышли]`.",
+    "output_format": "Целое число пассажиров после последней остановки.",
+    "sample_input": "number([[10, 0], [3, 5], [5, 8]])",
+    "sample_output": "5",
+    "tests": [
+      {
+        "input": "[[[10,0],[3,5],[5,8]]]",
+        "output": "5"
+      },
+      {
+        "input": "[[[3,0],[9,1],[4,10],[12,2],[6,1],[7,10]]]",
+        "output": "17"
+      },
+      {
+        "input": "[[[0,0]]]",
+        "output": "0"
+      },
+      {
+        "input": "[[[10,0],[0,10]]]",
+        "output": "0"
+      },
+      {
+        "input": "[[[1,0]]]",
+        "output": "1"
+      },
+      {
+        "input": "[[[5,0],[0,5],[3,0],[0,3]]]",
+        "output": "0"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "number",
+    "starter_code": "def number(bus_stops):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5648b12ce68d9daa6b000099",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-33",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 33,
+    "code": "CW7-33",
+    "title": "Война алфавитов",
+    "statement": "По мотивам ката CodeWars 7 kyu «Война алфавитов».\n\n## Что нужно сделать\n\nДана строка `letters` из строчных латинских букв. Буквы левой стороны имеют силы: `w` — 4, `p` — 3, `b` — 2, `s` — 1. Буквы правой стороны: `m` — 4, `q` — 3, `d` — 2, `z` — 1. Остальные буквы не влияют на счёт. Сравните суммы и верните `\"Left side wins!\"`, `\"Right side wins!\"` или `\"Let's fight again!\"`, если силы равны.\n\n## Пример\n\n`alphabet_war(\"z\")` → `\"Right side wins!\"`\n\n## Что проверяется\n\nФункция `alphabet_war(letters)` должна вернуть одну из трёх строк. Проверяются победа каждой стороны, равенство и строка без нужных букв.",
+    "input_format": "`letters` — строка из строчных латинских букв.",
+    "output_format": "Строка с результатом битвы.",
+    "sample_input": "alphabet_war(\"z\")",
+    "sample_output": "Right side wins!",
+    "tests": [
+      {
+        "input": "[\"z\"]",
+        "output": "\"Right side wins!\""
+      },
+      {
+        "input": "[\"zdqmwpbs\"]",
+        "output": "\"Let's fight again!\""
+      },
+      {
+        "input": "[\"wq\"]",
+        "output": "\"Left side wins!\""
+      },
+      {
+        "input": "[\"zzzzs\"]",
+        "output": "\"Right side wins!\""
+      },
+      {
+        "input": "[\"c\"]",
+        "output": "\"Let's fight again!\""
+      },
+      {
+        "input": "[\"wwwwww\"]",
+        "output": "\"Left side wins!\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "alphabet_war",
+    "starter_code": "def alphabet_war(letters):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/59377c53e66267c8f6000027",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-34",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 34,
+    "code": "CW7-34",
+    "title": "Переключатель a и b",
+    "statement": "По мотивам ката CodeWars 7 kyu «Переключатель a и b».\n\n## Что нужно сделать\n\nДана строка `x`, состоящая из букв `a`, `b` и `c`. Поменяйте местами `a` и `b` (`a → b`, `b → a`), а все `c` оставьте без изменений. Верните новую строку.\n\n## Пример\n\n`switcheroo(\"acb\")` → `\"bca\"`\n\n## Что проверяется\n\nФункция `switcheroo(x)` должна вернуть строку той же длины. Проверяются только `a`, только `b`, только `c` и смешанные строки.",
+    "input_format": "`x` — строка из букв `a`, `b`, `c`.",
+    "output_format": "Строка с заменёнными `a` и `b`.",
+    "sample_input": "switcheroo(\"acb\")",
+    "sample_output": "bca",
+    "tests": [
+      {
+        "input": "[\"acb\"]",
+        "output": "\"bca\""
+      },
+      {
+        "input": "[\"abc\"]",
+        "output": "\"bac\""
+      },
+      {
+        "input": "[\"aaabccc\"]",
+        "output": "\"bbbaccc\""
+      },
+      {
+        "input": "[\"bbb\"]",
+        "output": "\"aaa\""
+      },
+      {
+        "input": "[\"ccc\"]",
+        "output": "\"ccc\""
+      },
+      {
+        "input": "[\"ab\"]",
+        "output": "\"ba\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "switcheroo",
+    "starter_code": "def switcheroo(x):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/57f759bb664021a30300007d",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-35",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 35,
+    "code": "CW7-35",
+    "title": "Сортировка по длине строк",
+    "statement": "По мотивам ката CodeWars 7 kyu «Сортировка по длине строк».\n\n## Что нужно сделать\n\nДан список строк `arr`. Верните новый список, отсортированный по возрастанию длины строк. Строки одинаковой длины должны сохранить исходный относительный порядок.\n\n## Пример\n\n`sort_by_length(['Telescopes', 'Glasses', 'Eyes', 'Monocles'])` → `['Eyes', 'Glasses', 'Monocles', 'Telescopes']`\n\n## Что проверяется\n\nФункция `sort_by_length(arr)` должна вернуть новый список. Проверяются строки одинаковой длины и одна строка.",
+    "input_format": "`arr` — список строк, возможно пустой.",
+    "output_format": "Новый список строк, отсортированный по длине.",
+    "sample_input": "sort_by_length([\"Telescopes\", \"Glasses\", \"Eyes\", \"Monocles\"])",
+    "sample_output": "['Eyes', 'Glasses', 'Monocles', 'Telescopes']",
+    "tests": [
+      {
+        "input": "[[\"Telescopes\",\"Glasses\",\"Eyes\",\"Monocles\"]]",
+        "output": "[\"Eyes\",\"Glasses\",\"Monocles\",\"Telescopes\"]"
+      },
+      {
+        "input": "[[\"beg\",\"life\",\"i\",\"to\"]]",
+        "output": "[\"i\",\"to\",\"beg\",\"life\"]"
+      },
+      {
+        "input": "[[\"a\",\"b\",\"c\"]]",
+        "output": "[\"a\",\"b\",\"c\"]"
+      },
+      {
+        "input": "[[\"aa\",\"b\",\"cc\",\"d\"]]",
+        "output": "[\"b\",\"d\",\"aa\",\"cc\"]"
+      },
+      {
+        "input": "[[\"x\"]]",
+        "output": "[\"x\"]"
+      },
+      {
+        "input": "[[\"same\",\"size\"]]",
+        "output": "[\"same\",\"size\"]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "sort_by_length",
+    "starter_code": "def sort_by_length(arr):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/57ea5b0b75ae11d1e800006c",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-36",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 36,
+    "code": "CW7-36",
+    "title": "Сумма нечётных чисел",
+    "statement": "По мотивам ката CodeWars 7 kyu «Сумма нечётных чисел».\n\n## Что нужно сделать\n\nНечётные числа выложены треугольником: в первой строке `[1]`, во второй `[3, 5]`, в третьей `[7, 9, 11]` и так далее. Дано целое число `n` (`n >= 1`). Верните сумму чисел в n-й строке.\n\n## Пример\n\n`row_sum_odd_numbers(2)` → `8`\n\n## Что проверяется\n\nФункция `row_sum_odd_numbers(n)` должна вернуть целое число. Проверяются первая строка, несколько строк и большое `n`.",
+    "input_format": "`n` — целое число, `n >= 1`.",
+    "output_format": "Сумма чисел n-й строки треугольника.",
+    "sample_input": "row_sum_odd_numbers(2)",
+    "sample_output": "8",
+    "tests": [
+      {
+        "input": "[2]",
+        "output": "8"
+      },
+      {
+        "input": "[3]",
+        "output": "27"
+      },
+      {
+        "input": "[4]",
+        "output": "64"
+      },
+      {
+        "input": "[6]",
+        "output": "216"
+      },
+      {
+        "input": "[8]",
+        "output": "512"
+      },
+      {
+        "input": "[10]",
+        "output": "1000"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "row_sum_odd_numbers",
+    "starter_code": "def row_sum_odd_numbers(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/55fd2d567d94ac3bc9000064",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-37",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 37,
+    "code": "CW7-37",
+    "title": "Факториал",
+    "statement": "По мотивам ката CodeWars 7 kyu «Факториал».\n\n## Что нужно сделать\n\nДано целое число `n` от 0 до 12. Верните факториал `n!`. Напомним, что `0! = 1`.\n\n## Пример\n\n`factorial(5)` → `120`\n\n## Что проверяется\n\nФункция `factorial(n)` должна вернуть целое число. Проверяются ноль, единица и несколько больших значений.",
+    "input_format": "`n` — целое число от 0 до 12.",
+    "output_format": "Целое число — факториал `n`.",
+    "sample_input": "factorial(5)",
+    "sample_output": "120",
+    "tests": [
+      {
+        "input": "[5]",
+        "output": "120"
+      },
+      {
+        "input": "[0]",
+        "output": "1"
+      },
+      {
+        "input": "[1]",
+        "output": "1"
+      },
+      {
+        "input": "[7]",
+        "output": "5040"
+      },
+      {
+        "input": "[9]",
+        "output": "362880"
+      },
+      {
+        "input": "[12]",
+        "output": "479001600"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "factorial",
+    "starter_code": "def factorial(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/54ff0d1f355cfd20e60001fc",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-38",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 38,
+    "code": "CW7-38",
+    "title": "Сумма чисел от A до B",
+    "statement": "По мотивам ката CodeWars 7 kyu «Сумма чисел от A до B».\n\n## Что нужно сделать\n\nДаны целые числа `a` и `b`. Верните сумму всех целых чисел от меньшего из них до большего включительно. Если `a` равно `b`, верните это число.\n\n## Пример\n\n`get_sum(1, 0)` → `1`\n\n## Что проверяется\n\nФункция `get_sum(a, b)` должна вернуть целое число. Проверяются обратный порядок аргументов, отрицательные числа и равные границы.",
+    "input_format": "`a` и `b` — целые числа.",
+    "output_format": "Сумма всех целых чисел между границами включительно.",
+    "sample_input": "get_sum(1, 0)",
+    "sample_output": "1",
+    "tests": [
+      {
+        "input": "[1,0]",
+        "output": "1"
+      },
+      {
+        "input": "[1,2]",
+        "output": "3"
+      },
+      {
+        "input": "[0,1]",
+        "output": "1"
+      },
+      {
+        "input": "[-1,2]",
+        "output": "2"
+      },
+      {
+        "input": "[-5,-1]",
+        "output": "-15"
+      },
+      {
+        "input": "[5,5]",
+        "output": "5"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "get_sum",
+    "starter_code": "def get_sum(a, b):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/55f2b110f61eb01779000053",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-39",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 39,
+    "code": "CW7-39",
+    "title": "Испарение дезодоранта",
+    "statement": "По мотивам ката CodeWars 7 kyu «Испарение дезодоранта».\n\n## Что нужно сделать\n\nДан начальный объём `content`, процент `evap_per_day`, который испаряется за день от текущего объёма, и порог `threshold` в процентах от начального объёма. Каждый день объём уменьшается на `evap_per_day` процентов от текущего значения. Верните номер дня, когда объём впервые станет строго меньше `threshold` процентов от начального.\n\n## Пример\n\n`evaporator(10, 10, 10)` → `22`\n\n## Что проверяется\n\nФункция `evaporator(content, evap_per_day, threshold)` должна вернуть целое число дней. Проверяются разные проценты испарения и пороги.",
+    "input_format": "`content`, `evap_per_day`, `threshold` — положительные числа; `threshold` задан в процентах от начального объёма.",
+    "output_format": "Целое число дней до достижения порога.",
+    "sample_input": "evaporator(10, 10, 10)",
+    "sample_output": "22",
+    "tests": [
+      {
+        "input": "[10,10,10]",
+        "output": "22"
+      },
+      {
+        "input": "[10,10,5]",
+        "output": "29"
+      },
+      {
+        "input": "[100,5,5]",
+        "output": "59"
+      },
+      {
+        "input": "[10,10,4]",
+        "output": "31"
+      },
+      {
+        "input": "[20,5,5]",
+        "output": "59"
+      },
+      {
+        "input": "[100,1,1]",
+        "output": "459"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "evaporator",
+    "starter_code": "def evaporator(content, evap_per_day, threshold):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5506b230a11c0aeab3000c1f",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-7kyu-40",
+    "block": "cw-7kyu",
+    "block_title": "7 kyu",
+    "number": 40,
+    "code": "CW7-40",
+    "title": "Удалить повторяющиеся слова",
+    "statement": "По мотивам ката CodeWars 7 kyu «Удалить повторяющиеся слова».\n\n## Что нужно сделать\n\nДана строка `s` из слов, разделённых одним пробелом. Удалите повторные вхождения слов, оставив только первое. Верните оставшиеся слова через один пробел в исходном порядке. Регистр важен: `Hello` и `hello` — разные слова.\n\n## Пример\n\n`remove_duplicate_words(\"my cat is my cat fat\")` → `\"my cat is fat\"`\n\n## Что проверяется\n\nФункция `remove_duplicate_words(s)` должна вернуть строку. Проверяются несколько повторов, одно слово и слова с разным регистром.",
+    "input_format": "`s` — строка из слов, разделённых пробелами.",
+    "output_format": "Строка без повторных слов.",
+    "sample_input": "remove_duplicate_words(\"alpha beta beta gamma gamma gamma delta alpha beta beta gamma gamma gamma delta\")",
+    "sample_output": "alpha beta gamma delta",
+    "tests": [
+      {
+        "input": "[\"alpha beta beta gamma gamma gamma delta alpha beta beta gamma gamma gamma delta\"]",
+        "output": "\"alpha beta gamma delta\""
+      },
+      {
+        "input": "[\"my cat is my cat fat\"]",
+        "output": "\"my cat is fat\""
+      },
+      {
+        "input": "[\"one one one\"]",
+        "output": "\"one\""
+      },
+      {
+        "input": "[\"a b a b c\"]",
+        "output": "\"a b c\""
+      },
+      {
+        "input": "[\"Hello hello Hello world\"]",
+        "output": "\"Hello hello world\""
+      },
+      {
+        "input": "[\"single\"]",
+        "output": "\"single\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "remove_duplicate_words",
+    "starter_code": "def remove_duplicate_words(s):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "source_url": "https://www.codewars.com/kata/5b39e3772ae7545f650000fc",
+    "course": "CodeWars",
+    "lesson": "7 kyu"
+  },
+  {
+    "id": "cw-6kyu-11",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 11,
+    "code": "CW6-11",
+    "title": "Кратные 3 или 5",
+    "statement": "По мотивам ката CodeWars 6 kyu «Кратные 3 или 5».\n\nФункция `multiples_of_3_or_5(number)` получает целое число и возвращает сумму всех натуральных чисел, которые строго меньше `number` и кратны 3 или 5.\n\n## Что нужно сделать\n\nПросуммируйте числа `1, 2, ..., number - 1`, делящиеся на 3 или на 5 без остатка. Если число делится и на 3, и на 5, оно учитывается ровно один раз. Для `number <= 0` верните 0.\n\n## Пример\n\n```python\nmultiples_of_3_or_5(10)\n# 23\n```\n\nПодходящие числа: 3, 5, 6 и 9; их сумма равна 23.\n\n## Что проверяется\n\n- границы 0 и 1;\n- числа, кратные и 3, и 5 одновременно;\n- небольшое и большое значение;\n- возврат целого числа, а не вывод в консоль.",
+    "input_format": "`number` — целое число, обычно неотрицательное.",
+    "output_format": "Целое число — сумма подходящих чисел меньше `number`.",
+    "sample_input": "multiples_of_3_or_5(10)",
+    "sample_output": "23",
+    "tests": [
+      {
+        "input": "[10]",
+        "output": "23"
+      },
+      {
+        "input": "[0]",
+        "output": "0"
+      },
+      {
+        "input": "[1]",
+        "output": "0"
+      },
+      {
+        "input": "[6]",
+        "output": "8"
+      },
+      {
+        "input": "[20]",
+        "output": "78"
+      },
+      {
+        "input": "[100]",
+        "output": "2318"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "multiples_of_3_or_5",
+    "starter_code": "def multiples_of_3_or_5(number):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-12",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 12,
+    "code": "CW6-12",
+    "title": "Найти уникальное число",
+    "statement": "По мотивам ката CodeWars 6 kyu «Найти уникальное число».\n\nФункция `find_uniq(arr)` получает список чисел, в котором все элементы одинаковы, кроме одного. Верните это уникальное число.\n\n## Что нужно сделать\n\nНайдите элемент, который отличается от остальных. В списке не меньше трёх элементов, и ровно один из них уникален. Числа могут быть целыми, дробными и отрицательными. Верните само значение, сохранив его тип.\n\n## Пример\n\n```python\nfind_uniq([1, 1, 1, 2, 1, 1])\n# 2\n```\n\n## Что проверяется\n\n- уникальное число в начале, в середине и в конце;\n- отрицательные значения и ноль;\n- дробные числа;\n- возврат числа, а не вывод в консоль.",
+    "input_format": "`arr` — список минимум из трёх чисел; все элементы, кроме одного, равны.",
+    "output_format": "Уникальное число из списка.",
+    "sample_input": "find_uniq([1, 1, 1, 2, 1, 1])",
+    "sample_output": "2",
+    "tests": [
+      {
+        "input": "[[1,1,1,2,1,1]]",
+        "output": "2"
+      },
+      {
+        "input": "[[0,0,0.55,0,0]]",
+        "output": "0.55"
+      },
+      {
+        "input": "[[1,1,1,0]]",
+        "output": "0"
+      },
+      {
+        "input": "[[3,3,3,3,7]]",
+        "output": "7"
+      },
+      {
+        "input": "[[-2,-2,-2,-2,-2,3]]",
+        "output": "3"
+      },
+      {
+        "input": "[[1.5,1.5,2.5]]",
+        "output": "2.5"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "find_uniq",
+    "starter_code": "def find_uniq(arr):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-13",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 13,
+    "code": "CW6-13",
+    "title": "Переверни длинные слова",
+    "statement": "По мотивам ката CodeWars 6 kyu «Остановите вращение слов!».\n\nФункция `spin_words(sentence)` получает предложение и переворачивает каждое слово длиной пять символов или больше. Слова короче пяти символов остаются без изменений.\n\n## Что нужно сделать\n\nРазделите предложение по пробелам, обработайте каждое слово и снова соедините слова одним пробелом. Порядок слов сохраняется. Знаки препинания считаются частью слова и переворачиваются вместе с ним.\n\n## Пример\n\n```python\nspin_words('Hey fellow warriors')\n# 'Hey wollef sroirraw'\n```\n\n## Что проверяется\n\n- слова короче пяти символов;\n- слова ровно из пяти символов;\n- несколько длинных слов в предложении;\n- сохранение порядка слов;\n- возврат строки, а не вывод в консоль.",
+    "input_format": "`sentence` — строка из слов, разделённых одиночными пробелами.",
+    "output_format": "Строка с перевёрнутыми длинными словами.",
+    "sample_input": "spin_words('Hey fellow warriors')",
+    "sample_output": "Hey wollef sroirraw",
+    "tests": [
+      {
+        "input": "[\"Hey fellow warriors\"]",
+        "output": "\"Hey wollef sroirraw\""
+      },
+      {
+        "input": "[\"This is a test\"]",
+        "output": "\"This is a test\""
+      },
+      {
+        "input": "[\"This is another test\"]",
+        "output": "\"This is rehtona test\""
+      },
+      {
+        "input": "[\"Welcome\"]",
+        "output": "\"emocleW\""
+      },
+      {
+        "input": "[\"You are almost to the last test\"]",
+        "output": "\"You are tsomla to the last test\""
+      },
+      {
+        "input": "[\"Seriously this is the last one\"]",
+        "output": "\"ylsuoireS this is the last one\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "spin_words",
+    "starter_code": "def spin_words(sentence):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-14",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 14,
+    "code": "CW6-14",
+    "title": "Разбить camelCase",
+    "statement": "По мотивам ката CodeWars 6 kyu «Разбить camelCase».\n\nФункция `break_camel_case(text)` получает строку в стиле camelCase и вставляет пробел перед каждой заглавной буквой.\n\n## Что нужно сделать\n\nВерните новую строку, в которой перед каждой заглавной буквой, кроме самой первой позиции, стоит пробел. Остальные символы и их порядок не меняются. Если заглавных букв нет, строка остаётся прежней. Входная строка начинается со строчной буквы.\n\n## Пример\n\n```python\nbreak_camel_case('camelCasingTest')\n# 'camel Casing Test'\n```\n\n## Что проверяется\n\n- одно слово без заглавных букв;\n- одна и несколько заглавных букв;\n- подряд идущие заглавные буквы;\n- сохранение длины текста без добавленных пробелов;\n- возврат строки, а не вывод в консоль.",
+    "input_format": "`text` — строка из латинских букв, начинающаяся со строчной буквы.",
+    "output_format": "Строка с пробелами перед заглавными буквами.",
+    "sample_input": "break_camel_case('camelCasing')",
+    "sample_output": "camel Casing",
+    "tests": [
+      {
+        "input": "[\"camelCasing\"]",
+        "output": "\"camel Casing\""
+      },
+      {
+        "input": "[\"identifier\"]",
+        "output": "\"identifier\""
+      },
+      {
+        "input": "[\"camelCasingTest\"]",
+        "output": "\"camel Casing Test\""
+      },
+      {
+        "input": "[\"breakCamelCase\"]",
+        "output": "\"break Camel Case\""
+      },
+      {
+        "input": "[\"aBcDeF\"]",
+        "output": "\"a Bc De F\""
+      },
+      {
+        "input": "[\"helloWorldAgain\"]",
+        "output": "\"hello World Again\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "break_camel_case",
+    "starter_code": "def break_camel_case(text):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-15",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 15,
+    "code": "CW6-15",
+    "title": "Мексиканская волна",
+    "statement": "По мотивам ката CodeWars 6 kyu «Мексиканская волна».\n\nФункция `wave(people)` получает строку и возвращает список строк, каждая из которых изображает один момент «волны»: одна буква поднята, то есть переведена в верхний регистр, а остальные остаются строчными.\n\n## Что нужно сделать\n\nПройдите по строке слева направо. Для каждой позиции, где стоит не пробел, создайте копию строки с заглавной буквой в этой позиции. Пробелы не участвуют в волне, но сохраняются на своих местах. Длина каждой строки равна длине исходной. Пустая строка даёт пустой список.\n\n## Пример\n\n```python\nwave('hello')\n# ['Hello', 'hEllo', 'heLlo', 'helLo', 'hellO']\n```\n\n## Что проверяется\n\n- волна в каждом символе;\n- пропуск пробелов и сохранение их позиций;\n- строка из одного символа и пустая строка;\n- точная длина и порядок вариантов;\n- возврат списка строк, а не вывод в консоль.",
+    "input_format": "`people` — строка из строчных латинских букв и пробелов; может быть пустой.",
+    "output_format": "Список строк — все варианты волны в порядке слева направо.",
+    "sample_input": "wave('hello')",
+    "sample_output": "['Hello', 'hEllo', 'heLlo', 'helLo', 'hellO']",
+    "tests": [
+      {
+        "input": "[\"hello\"]",
+        "output": "[\"Hello\",\"hEllo\",\"heLlo\",\"helLo\",\"hellO\"]"
+      },
+      {
+        "input": "[\"codewars\"]",
+        "output": "[\"Codewars\",\"cOdewars\",\"coDewars\",\"codEwars\",\"codeWars\",\"codewArs\",\"codewaRs\",\"codewarS\"]"
+      },
+      {
+        "input": "[\"gap\"]",
+        "output": "[\"Gap\",\"gAp\",\"gaP\"]"
+      },
+      {
+        "input": "[\"two words\"]",
+        "output": "[\"Two words\",\"tWo words\",\"twO words\",\"two Words\",\"two wOrds\",\"two woRds\",\"two worDs\",\"two wordS\"]"
+      },
+      {
+        "input": "[\" a \"]",
+        "output": "[\" A \"]"
+      },
+      {
+        "input": "[\"\"]",
+        "output": "[]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "wave",
+    "starter_code": "def wave(people):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-16",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 16,
+    "code": "CW6-16",
+    "title": "Последовательные строки",
+    "statement": "По мотивам ката CodeWars 6 kyu «Последовательные строки».\n\nФункция `longest_consec(strarr, k)` получает список строк и число `k`. Нужно найти самую длинную строку, которую можно получить склеиванием ровно `k` последовательных элементов списка.\n\n## Что нужно сделать\n\nРассмотрите все окна длины `k` и выберите то, чья склеенная строка имеет наибольшую длину. Верните эту склеенную строку. Если список пуст, `k <= 0` или `k` больше количества элементов, верните пустую строку. При равной длине выбирается первое окно.\n\n## Пример\n\n```python\nlongest_consec(['zone', 'abigail', 'theta'], 2)\n# 'abigailtheta'\n```\n\n## Что проверяется\n\n- обычные окна и максимальная длина;\n- равные длины и выбор первого окна;\n- пустой список;\n- `k` больше длины списка и `k = 0`;\n- возврат строки, а не вывод в консоль.",
+    "input_format": "`strarr` — список непустых строк; `k` — целое число.",
+    "output_format": "Склеенная строка самого длинного окна или пустая строка.",
+    "sample_input": "longest_consec(['zone', 'abigail', 'theta', 'form', 'libe', 'zas', 'theta', 'abigail'], 2)",
+    "sample_output": "abigailtheta",
+    "tests": [
+      {
+        "input": "[[\"zone\",\"abigail\",\"theta\",\"form\",\"libe\",\"zas\",\"theta\",\"abigail\"],2]",
+        "output": "\"abigailtheta\""
+      },
+      {
+        "input": "[[\"zone\",\"abigail\",\"theta\",\"form\",\"libe\",\"zas\",\"theta\",\"abigail\"],3]",
+        "output": "\"zoneabigailtheta\""
+      },
+      {
+        "input": "[[\"it\",\"wkppv\",\"ixoyx\",\"3452\",\"zzzzzzzzzzzz\"],3]",
+        "output": "\"ixoyx3452zzzzzzzzzzzz\""
+      },
+      {
+        "input": "[[],3]",
+        "output": "\"\""
+      },
+      {
+        "input": "[[\"a\",\"b\",\"c\"],5]",
+        "output": "\"\""
+      },
+      {
+        "input": "[[\"a\",\"b\",\"c\"],0]",
+        "output": "\"\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "longest_consec",
+    "starter_code": "def longest_consec(strarr, k):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-17",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 17,
+    "code": "CW6-17",
+    "title": "Сумма двух",
+    "statement": "По мотивам ката CodeWars 6 kyu «Сумма двух».\n\nФункция `two_sum(numbers, target)` получает список целых чисел и целевую сумму. Верните индексы двух элементов, которые в сумме дают `target`.\n\n## Что нужно сделать\n\nВ списке ровно одна подходящая пара, и один и тот же элемент нельзя использовать дважды. Верните список из двух индексов по возрастанию: сначала меньший. Порядок чисел в исходном списке не меняется. Числа могут быть отрицательными.\n\n## Пример\n\n```python\ntwo_sum([1, 2, 3], 4)\n# [0, 2]\n```\n\n## Что проверяется\n\n- пара в начале, в середине и в конце;\n- одинаковые числа на разных позициях;\n- отрицательные числа и ноль;\n- возрастающий порядок индексов;\n- возврат списка, а не вывод в консоль.",
+    "input_format": "`numbers` — список целых чисел; `target` — целое число. Решение существует ровно одно.",
+    "output_format": "Список из двух индексов `[меньший, больший]`.",
+    "sample_input": "two_sum([1, 2, 3], 4)",
+    "sample_output": "[0, 2]",
+    "tests": [
+      {
+        "input": "[[1,2,3],4]",
+        "output": "[0,2]"
+      },
+      {
+        "input": "[[1234,5678,9012],14690]",
+        "output": "[1,2]"
+      },
+      {
+        "input": "[[2,2,3],4]",
+        "output": "[0,1]"
+      },
+      {
+        "input": "[[3,2,4],6]",
+        "output": "[1,2]"
+      },
+      {
+        "input": "[[5,75,25],100]",
+        "output": "[1,2]"
+      },
+      {
+        "input": "[[-3,4,3,90],0]",
+        "output": "[0,2]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "two_sum",
+    "starter_code": "def two_sum(numbers, target):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-18",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 18,
+    "code": "CW6-18",
+    "title": "Равные стороны массива",
+    "statement": "По мотивам ката CodeWars 6 kyu «Равные стороны массива».\n\nФункция `find_even_index(arr)` получает непустой список целых чисел и ищет индекс, на котором сумма элементов слева равна сумме элементов справа.\n\n## Что нужно сделать\n\nВерните наименьший подходящий индекс. Для индекса 0 сумма слева равна 0, для последнего индекса сумма справа равна 0. Если подходящих индексов несколько, верните первый. Если такого индекса нет, верните -1. Числа могут быть отрицательными.\n\n## Пример\n\n```python\nfind_even_index([1, 2, 3, 4, 3, 2, 1])\n# 3\n```\n\nСлева и справа от индекса 3 стоят суммы 6 и 6.\n\n## Что проверяется\n\n- совпадение в середине, в начале и в конце;\n- несколько подходящих индексов;\n- отсутствие решения;\n- отрицательные числа;\n- возврат индекса, а не вывод в консоль.",
+    "input_format": "`arr` — непустой список целых чисел; значения могут быть отрицательными.",
+    "output_format": "Индекс с равными суммами слева и справа или -1.",
+    "sample_input": "find_even_index([1, 2, 3, 4, 3, 2, 1])",
+    "sample_output": "3",
+    "tests": [
+      {
+        "input": "[[1,2,3,4,3,2,1]]",
+        "output": "3"
+      },
+      {
+        "input": "[[1,100,50,-51,1,1]]",
+        "output": "1"
+      },
+      {
+        "input": "[[20,10,-80,10,10,15,35]]",
+        "output": "0"
+      },
+      {
+        "input": "[[1,2,3]]",
+        "output": "-1"
+      },
+      {
+        "input": "[[0,0,0,0,0]]",
+        "output": "0"
+      },
+      {
+        "input": "[[10,-80,10,10,15,35,20]]",
+        "output": "6"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "find_even_index",
+    "starter_code": "def find_even_index(arr):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-19",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 19,
+    "code": "CW6-19",
+    "title": "Кодировщик римских цифр",
+    "statement": "По мотивам ката CodeWars 6 kyu «Кодировщик римских цифр».\n\nФункция `roman_encode(number)` получает целое число от 1 до 3999 и возвращает его запись римскими цифрами.\n\n## Что нужно сделать\n\nИспользуйте стандартные римские цифры `I, V, X, L, C, D, M` и вычитающую запись для четвёрок и девяток: `IV`, `IX`, `XL`, `XC`, `CD`, `CM`. Результат записывается заглавными буквами. Например, 1990 записывается как `MCMXC`.\n\n## Пример\n\n```python\nroman_encode(1990)\n# 'MCMXC'\n```\n\n## Что проверяется\n\n- числа 4 и 9 с вычитающей записью;\n- тысячи, сотни, десятки и единицы;\n- минимальное и максимальное значение диапазона;\n- возврат строки, а не вывод в консоль.",
+    "input_format": "`number` — целое число от 1 до 3999 включительно.",
+    "output_format": "Строка из заглавных римских цифр.",
+    "sample_input": "roman_encode(1990)",
+    "sample_output": "MCMXC",
+    "tests": [
+      {
+        "input": "[1990]",
+        "output": "\"MCMXC\""
+      },
+      {
+        "input": "[1000]",
+        "output": "\"M\""
+      },
+      {
+        "input": "[2008]",
+        "output": "\"MMVIII\""
+      },
+      {
+        "input": "[1666]",
+        "output": "\"MDCLXVI\""
+      },
+      {
+        "input": "[3999]",
+        "output": "\"MMMCMXCIX\""
+      },
+      {
+        "input": "[4]",
+        "output": "\"IV\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "roman_encode",
+    "starter_code": "def roman_encode(number):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu",
+    "method_note": "Разложите число по убывающим номиналам: 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1. Пока число не меньше номинала, дописывайте его символ и вычитайте номинал."
+  },
+  {
+    "id": "cw-6kyu-20",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 20,
+    "code": "CW6-20",
+    "title": "Декодер римских цифр",
+    "statement": "По мотивам ката CodeWars 6 kyu «Декодер римских цифр».\n\nФункция `roman_decode(roman)` получает корректную запись числа римскими цифрами и возвращает это число.\n\n## Что нужно сделать\n\nСложите значения цифр, учитывая вычитающую запись: если меньшая цифра стоит перед большей, она вычитается. Например, `IV` — это 4, а `MCMXC` — 1990. Входная строка непустая и содержит корректную запись числа от 1 до 3999.\n\n## Пример\n\n```python\nroman_decode('MCMXC')\n# 1990\n```\n\n## Что проверяется\n\n- обычное сложение цифр;\n- вычитающие пары `IV`, `IX`, `XL`, `XC`, `CD`, `CM`;\n- число из одной цифры и максимальное значение;\n- возврат целого числа, а не вывод в консоль.",
+    "input_format": "`roman` — непустая строка из заглавных римских цифр, корректная запись числа от 1 до 3999.",
+    "output_format": "Целое число — значение римской записи.",
+    "sample_input": "roman_decode('MCMXC')",
+    "sample_output": "1990",
+    "tests": [
+      {
+        "input": "[\"MCMXC\"]",
+        "output": "1990"
+      },
+      {
+        "input": "[\"MMVIII\"]",
+        "output": "2008"
+      },
+      {
+        "input": "[\"MDCLXVI\"]",
+        "output": "1666"
+      },
+      {
+        "input": "[\"MMMCMXCIX\"]",
+        "output": "3999"
+      },
+      {
+        "input": "[\"IV\"]",
+        "output": "4"
+      },
+      {
+        "input": "[\"CDXLIV\"]",
+        "output": "444"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "roman_decode",
+    "starter_code": "def roman_decode(roman):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu",
+    "method_note": "Идите по строке слева направо. Если значение текущего символа меньше следующего, вычтите его, иначе прибавьте."
+  },
+  {
+    "id": "cw-6kyu-21",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 21,
+    "code": "CW6-21",
+    "title": "Ваш заказ, пожалуйста",
+    "statement": "По мотивам ката CodeWars 6 kyu «Ваш заказ, пожалуйста».\n\nФункция `order(sentence)` получает строку, в каждом слове которой спрятана одна цифра. Цифра показывает, на какое место нужно поставить слово.\n\n## Что нужно сделать\n\nВерните слова в порядке возрастания спрятанных цифр, разделив их одним пробелом. Сами слова вместе с цифрами сохраняются без изменений. Цифры в предложении уникальны и образуют последовательность 1, 2, ..., N. Пустая строка даёт пустую строку.\n\n## Пример\n\n```python\norder('is2 Thi1s T4est 3a')\n# 'Thi1s is2 3a T4est'\n```\n\n## Что проверяется\n\n- несколько слов в произвольном порядке;\n- слова с цифрой внутри;\n- одно слово и пустая строка;\n- сохранение исходного написания слов;\n- возврат строки, а не вывод в консоль.",
+    "input_format": "`sentence` — строка из слов через пробел; в каждом слове ровно одна цифра 1..9. Строка может быть пустой.",
+    "output_format": "Строка из тех же слов в порядке цифр.",
+    "sample_input": "order('is2 Thi1s T4est 3a')",
+    "sample_output": "Thi1s is2 3a T4est",
+    "tests": [
+      {
+        "input": "[\"is2 Thi1s T4est 3a\"]",
+        "output": "\"Thi1s is2 3a T4est\""
+      },
+      {
+        "input": "[\"4of Fo1r pe6ople g3ood th5e the2\"]",
+        "output": "\"Fo1r the2 g3ood 4of th5e pe6ople\""
+      },
+      {
+        "input": "[\"\"]",
+        "output": "\"\""
+      },
+      {
+        "input": "[\"Thi1s\"]",
+        "output": "\"Thi1s\""
+      },
+      {
+        "input": "[\"wor2ld Hel1lo\"]",
+        "output": "\"Hel1lo wor2ld\""
+      },
+      {
+        "input": "[\"a3 b1 c2\"]",
+        "output": "\"b1 c2 a3\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "order",
+    "starter_code": "def order(sentence):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-22",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 22,
+    "code": "CW6-22",
+    "title": "Зашифруй это!",
+    "statement": "По мотивам ката CodeWars 6 kyu «Зашифруй это!».\n\nФункция `encrypt_this(text)` шифрует каждое слово строки по собственным правилам.\n\n## Что нужно сделать\n\nДля каждого слова:\n- замените первый символ его ASCII-кодом в десятичной записи;\n- в слове длиной больше двух поменяйте местами второй и последний символы, оставив середину на месте;\n- слово из одного символа превращается только в код;\n- слово из двух символов — код плюс второй символ.\n\nСлова разделены одиночными пробелами, порядок слов сохраняется.\n\n## Пример\n\n```python\nencrypt_this('Hello good')\n# '72olle 103doo'\n```\n\n## Что проверяется\n\n- слова разной длины: 1, 2, 3 и больше;\n- несколько слов в строке;\n- заглавные и строчные буквы;\n- сохранение порядка слов;\n- возврат строки, а не вывод в консоль.",
+    "input_format": "`text` — строка из слов через пробел; слова состоят из латинских букв.",
+    "output_format": "Строка с зашифрованными словами через пробел.",
+    "sample_input": "encrypt_this('Hello')",
+    "sample_output": "72olle",
+    "tests": [
+      {
+        "input": "[\"Hello\"]",
+        "output": "\"72olle\""
+      },
+      {
+        "input": "[\"good\"]",
+        "output": "\"103doo\""
+      },
+      {
+        "input": "[\"hello world\"]",
+        "output": "\"104olle 119drlo\""
+      },
+      {
+        "input": "[\"A wise old owl lived in an oak\"]",
+        "output": "\"65 119esi 111dl 111lw 108dvei 105n 97n 111ka\""
+      },
+      {
+        "input": "[\"a\"]",
+        "output": "\"97\""
+      },
+      {
+        "input": "[\"ab\"]",
+        "output": "\"97b\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "encrypt_this",
+    "starter_code": "def encrypt_this(text):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-23",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 23,
+    "code": "CW6-23",
+    "title": "Декодируй азбуку Морзе",
+    "statement": "По мотивам ката CodeWars 6 kyu «Декодируй азбуку Морзе».\n\nФункция `decode_morse(code)` получает строку с кодом Морзе и возвращает расшифрованный текст.\n\n## Что нужно сделать\n\nВ коде Морзе сигналы одной буквы разделены одним пробелом, а слова — тремя пробелами. В начале и в конце строки могут быть лишние пробелы, их нужно отбросить. Поддерживаются заглавные латинские буквы `A`–`Z` и цифры `0`–`9`. Верните слова заглавными буквами через один пробел. Пустая строка даёт пустую строку.\n\n## Пример\n\n```python\ndecode_morse('.... . -.--   .--- ..- -.. .')\n# 'HEY JUDE'\n```\n\n## Что проверяется\n\n- одно слово и несколько слов;\n- цифры в коде;\n- лишние пробелы по краям;\n- пустая строка;\n- возврат строки, а не вывод в консоль.",
+    "input_format": "`code` — строка из точек, тире и пробелов; буквы разделены одним пробелом, слова — тремя. Строка может быть пустой.",
+    "output_format": "Расшифрованный текст заглавными буквами.",
+    "sample_input": "decode_morse('.... . -.--   .--- ..- -.. .')",
+    "sample_output": "HEY JUDE",
+    "tests": [
+      {
+        "input": "[\".... . -.--   .--- ..- -.. .\"]",
+        "output": "\"HEY JUDE\""
+      },
+      {
+        "input": "[\"... --- ...\"]",
+        "output": "\"SOS\""
+      },
+      {
+        "input": "[\".... . .-.. .-.. ---   .-- --- .-. .-.. -..\"]",
+        "output": "\"HELLO WORLD\""
+      },
+      {
+        "input": "[\".\"]",
+        "output": "\"E\""
+      },
+      {
+        "input": "[\"-.-. --- -.. .   .-- .- .-. ...\"]",
+        "output": "\"CODE WARS\""
+      },
+      {
+        "input": "[\"----. ---.. ...-- ..--- .---- -----\"]",
+        "output": "\"983210\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "decode_morse",
+    "starter_code": "def decode_morse(code):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu",
+    "method_note": "Слова разделены тремя пробелами, буквы — одним. Разбейте строку на слова, каждое слово — на коды и найдите буквы в обратном словаре."
+  },
+  {
+    "id": "cw-6kyu-24",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 24,
+    "code": "CW6-24",
+    "title": "Игра с цифрами",
+    "statement": "По мотивам ката CodeWars 6 kyu «Игра с цифрами».\n\nФункция `dig_pow(n, p)` получает натуральное число `n` и степень `p`. Цифры числа по порядку возводятся в степени `p`, `p + 1`, `p + 2` и так далее, а результаты складываются.\n\n## Что нужно сделать\n\nПусть сумма равна `s`. Если `s` делится на `n` без остатка, верните частное `s // n`. Иначе верните -1. Например, для `n = 89`, `p = 1` получаем `8^1 + 9^2 = 89`, поэтому ответ 1. Для `n = 92`, `p = 1` сумма равна 13 и на 92 не делится, поэтому ответ -1.\n\n## Пример\n\n```python\ndig_pow(89, 1)\n# 1\n\ndig_pow(92, 1)\n# -1\n```\n\n## Что проверяется\n\n- делимость и отсутствие делимости;\n- разные степени;\n- однозначное число;\n- большое значение;\n- возврат целого числа, а не вывод в консоль.",
+    "input_format": "`n` — натуральное число; `p` — целая положительная степень.",
+    "output_format": "Целое частное `s // n` или -1.",
+    "sample_input": "dig_pow(89, 1)",
+    "sample_output": "1",
+    "tests": [
+      {
+        "input": "[89,1]",
+        "output": "1"
+      },
+      {
+        "input": "[92,1]",
+        "output": "-1"
+      },
+      {
+        "input": "[695,2]",
+        "output": "2"
+      },
+      {
+        "input": "[46288,3]",
+        "output": "51"
+      },
+      {
+        "input": "[114,1]",
+        "output": "-1"
+      },
+      {
+        "input": "[1,1]",
+        "output": "1"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "dig_pow",
+    "starter_code": "def dig_pow(n, p):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu",
+    "method_note": "Просуммируйте цифры числа в степенях 1, 2, 3, ... и проверьте, делится ли исходное число на эту сумму без остатка."
+  },
+  {
+    "id": "cw-6kyu-25",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 25,
+    "code": "CW6-25",
+    "title": "Правильные скобки",
+    "statement": "По мотивам ката CodeWars 6 kyu «Правильные скобки».\n\nФункция `valid_braces(braces)` получает строку из круглых, квадратных и фигурных скобок и проверяет, правильно ли они расставлены.\n\n## Что нужно сделать\n\nВерните `True`, если каждая открывающая скобка закрывается подходящей закрывающей в правильном порядке, и `False` иначе. Пустая строка считается правильной. Любой другой символ делает строку неправильной.\n\n## Пример\n\n```python\nvalid_braces('(){}[]')\n# True\n\nvalid_braces('[(])')\n# False\n```\n\n## Что проверяется\n\n- правильная вложенность;\n- перекрёстные пары;\n- лишние открывающие и закрывающие скобки;\n- пустая строка;\n- возврат `True`/`False`, а не вывод в консоль.",
+    "input_format": "`braces` — строка из символов `()[]{}`; может быть пустой.",
+    "output_format": "Логическое значение `True` или `False`.",
+    "sample_input": "valid_braces('(){}[]')",
+    "sample_output": "True",
+    "tests": [
+      {
+        "input": "[\"(){}[]\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"([{}])\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"(}\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"[(])\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"(((({{\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"\"]",
+        "output": "true"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "valid_braces",
+    "starter_code": "def valid_braces(braces):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-26",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 26,
+    "code": "CW6-26",
+    "title": "Обратные данные",
+    "statement": "По мотивам ката CodeWars 6 kyu «Обратные данные».\n\nФункция `data_reverse(data)` получает список битов, разбитый на байты по 8 битов, и меняет порядок байтов на обратный.\n\n## Что нужно сделать\n\nРазделите список на группы по 8 элементов, расположите группы в обратном порядке, но внутри каждой группы сохраните порядок битов. Верните новый список той же длины. Пустой список даёт пустой список. Длина входа кратна 8.\n\n## Пример\n\n```python\ndata_reverse([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])\n# [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0]\n```\n\n## Что проверяется\n\n- два байта и больше;\n- один байт остаётся без изменений;\n- пустой список;\n- сохранение порядка битов внутри байта;\n- возврат списка, а не вывод в консоль.",
+    "input_format": "`data` — список из 0 и 1; длина кратна 8, список может быть пустым.",
+    "output_format": "Список битов с обратным порядком байтов.",
+    "sample_input": "data_reverse([1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0])",
+    "sample_output": "[1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1]",
+    "tests": [
+      {
+        "input": "[[1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,1,0,1,0,1,0]]",
+        "output": "[1,0,1,0,1,0,1,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1]"
+      },
+      {
+        "input": "[[]]",
+        "output": "[]"
+      },
+      {
+        "input": "[[1,0,1,0,1,0,1,0]]",
+        "output": "[1,0,1,0,1,0,1,0]"
+      },
+      {
+        "input": "[[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1]]",
+        "output": "[1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0]"
+      },
+      {
+        "input": "[[1,1,0,0,1,1,0,0,0,0,1,1,0,0,1,1]]",
+        "output": "[0,0,1,1,0,0,1,1,1,1,0,0,1,1,0,0]"
+      },
+      {
+        "input": "[[1,0,0,1,0,1,1,0]]",
+        "output": "[1,0,0,1,0,1,1,0]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "data_reverse",
+    "starter_code": "def data_reverse(data):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-27",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 27,
+    "code": "CW6-27",
+    "title": "Построй башню",
+    "statement": "По мотивам ката CodeWars 6 kyu «Построй башню».\n\nФункция `tower_builder(n_floors)` получает количество этажей и возвращает башню в виде списка строк.\n\n## Что нужно сделать\n\nПостройте башню из звёздочек: на первом этаже одна звезда, на каждом следующем — на две больше. Каждый этаж центрируется относительно ширины нижнего этажа, поэтому строки содержат пробелы и слева, и справа. Все строки имеют одинаковую длину `2 * n - 1`. Для `n = 0` верните пустой список.\n\n## Пример\n\n```python\ntower_builder(3)\n# ['  *  ', ' *** ', '*****']\n```\n\n## Что проверяется\n\n- один, два и три этажа;\n- несколько этажей с правильным центрированием;\n- нулевая высота;\n- наличие пробелов справа и слева;\n- возврат списка строк, а не вывод в консоль.",
+    "input_format": "`n_floors` — неотрицательное целое число этажей.",
+    "output_format": "Список строк сверху вниз; каждая строка длины `2 * n - 1`.",
+    "sample_input": "tower_builder(3)",
+    "sample_output": "['  *  ', ' *** ', '*****']",
+    "tests": [
+      {
+        "input": "[3]",
+        "output": "[\"  *  \",\" *** \",\"*****\"]"
+      },
+      {
+        "input": "[1]",
+        "output": "[\"*\"]"
+      },
+      {
+        "input": "[2]",
+        "output": "[\" * \",\"***\"]"
+      },
+      {
+        "input": "[6]",
+        "output": "[\"     *     \",\"    ***    \",\"   *****   \",\"  *******  \",\" ********* \",\"***********\"]"
+      },
+      {
+        "input": "[0]",
+        "output": "[]"
+      },
+      {
+        "input": "[4]",
+        "output": "[\"   *   \",\"  ***  \",\" ***** \",\"*******\"]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "tower_builder",
+    "starter_code": "def tower_builder(n_floors):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-28",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 28,
+    "code": "CW6-28",
+    "title": "Удалить лишние вхождения",
+    "statement": "По мотивам ката CodeWars 6 kyu «Удалить вхождения элемента, если их больше N».\n\nФункция `delete_nth(order, max_e)` получает список чисел и предельное количество повторов `max_e`.\n\n## Что нужно сделать\n\nВерните новый список, в котором каждое число встречается не больше `max_e` раз. Порядок элементов сохраняется: оставляйте первые вхождения, а лишние удаляйте. При `max_e = 0` верните пустой список. Пустой вход также даёт пустой список.\n\n## Пример\n\n```python\ndelete_nth([20, 37, 20, 21], 1)\n# [20, 37, 21]\n```\n\n## Что проверяется\n\n- разные значения и повторы;\n- лимит 0 и лимит больше количества повторов;\n- пустой список;\n- сохранение порядка первых вхождений;\n- возврат нового списка, а не вывод в консоль.",
+    "input_format": "`order` — список целых чисел; `max_e` — неотрицательное целое число.",
+    "output_format": "Новый список с ограниченным числом повторов.",
+    "sample_input": "delete_nth([20, 37, 20, 21], 1)",
+    "sample_output": "[20, 37, 21]",
+    "tests": [
+      {
+        "input": "[[20,37,20,21],1]",
+        "output": "[20,37,21]"
+      },
+      {
+        "input": "[[1,1,3,3,7,2,2,2,2],2]",
+        "output": "[1,1,3,3,7,2,2]"
+      },
+      {
+        "input": "[[1,2,3,1,1,2,1,2,3,3,2,4,5,3,1],3]",
+        "output": "[1,2,3,1,1,2,2,3,3,4,5]"
+      },
+      {
+        "input": "[[1,2,3],0]",
+        "output": "[]"
+      },
+      {
+        "input": "[[],2]",
+        "output": "[]"
+      },
+      {
+        "input": "[[1,1,1,1],4]",
+        "output": "[1,1,1,1]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "delete_nth",
+    "starter_code": "def delete_nth(order, max_e):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-29",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 29,
+    "code": "CW6-29",
+    "title": "Подсчёт символов в строке",
+    "statement": "По мотивам ката CodeWars 6 kyu «Подсчёт символов в вашей строке».\n\nФункция `count_chars(string)` подсчитывает, сколько раз каждый символ встречается в строке.\n\n## Что нужно сделать\n\nВерните словарь, где ключ — символ, а значение — количество его вхождений. Регистр важен: `A` и `a` — разные символы. Пробелы, цифры и знаки препинания учитываются наравне с буквами. Для пустой строки верните пустой словарь.\n\n## Пример\n\n```python\ncount_chars('aba')\n# {'a': 2, 'b': 1}\n```\n\n## Что проверяется\n\n- повторяющиеся и одиночные символы;\n- пустая строка и строка из одного символа;\n- учёт регистра;\n- несколько разных символов;\n- возврат словаря, а не вывод в консоль.",
+    "input_format": "`string` — строка; может быть пустой.",
+    "output_format": "Словарь `символ -> количество вхождений`.",
+    "sample_input": "count_chars('aba')",
+    "sample_output": "{'a': 2, 'b': 1}",
+    "tests": [
+      {
+        "input": "[\"aba\"]",
+        "output": "{\"a\":2,\"b\":1}"
+      },
+      {
+        "input": "[\"\"]",
+        "output": "{}"
+      },
+      {
+        "input": "[\"a\"]",
+        "output": "{\"a\":1}"
+      },
+      {
+        "input": "[\"aab\"]",
+        "output": "{\"a\":2,\"b\":1}"
+      },
+      {
+        "input": "[\"Hello\"]",
+        "output": "{\"H\":1,\"e\":1,\"l\":2,\"o\":1}"
+      },
+      {
+        "input": "[\"abcabc\"]",
+        "output": "{\"a\":2,\"b\":2,\"c\":2}"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "count_chars",
+    "starter_code": "def count_chars(string):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-30",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 30,
+    "code": "CW6-30",
+    "title": "Отсортируй нечётные",
+    "statement": "По мотивам ката CodeWars 6 kyu «Отсортируй нечётные».\n\nФункция `sort_odd(array)` получает список целых чисел. Нужно отсортировать по возрастанию только нечётные числа, оставив чётные на своих местах.\n\n## Что нужно сделать\n\nСоберите все нечётные значения, отсортируйте их и расставьте в исходные позиции нечётных элементов. Чётные элементы и их позиции не меняются. Верните новый список той же длины. Пустой список даёт пустой список.\n\n## Пример\n\n```python\nsort_odd([5, 3, 2, 8, 1, 4])\n# [1, 3, 2, 8, 5, 4]\n```\n\n## Что проверяется\n\n- нечётные вперемешку с чётными;\n- только нечётные и только чётные;\n- отрицательные нечётные значения;\n- пустой список;\n- возврат списка, а не вывод в консоль.",
+    "input_format": "`array` — список целых чисел; может быть пустым.",
+    "output_format": "Новый список с отсортированными нечётными элементами.",
+    "sample_input": "sort_odd([5, 3, 2, 8, 1, 4])",
+    "sample_output": "[1, 3, 2, 8, 5, 4]",
+    "tests": [
+      {
+        "input": "[[5,3,2,8,1,4]]",
+        "output": "[1,3,2,8,5,4]"
+      },
+      {
+        "input": "[[5,3,1,8,0]]",
+        "output": "[1,3,5,8,0]"
+      },
+      {
+        "input": "[[7,1]]",
+        "output": "[1,7]"
+      },
+      {
+        "input": "[[]]",
+        "output": "[]"
+      },
+      {
+        "input": "[[2,4,6]]",
+        "output": "[2,4,6]"
+      },
+      {
+        "input": "[[9,7,5,3,1]]",
+        "output": "[1,3,5,7,9]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "sort_odd",
+    "starter_code": "def sort_odd(array):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-31",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 31,
+    "code": "CW6-31",
+    "title": "Найди выброс по чётности",
+    "statement": "По мотивам ката CodeWars 6 kyu «Найди выброс по чётности».\n\nФункция `find_outlier(integers)` получает список целых чисел, в котором все числа имеют одну чётность, кроме одного. Верните это единственное отличающееся число.\n\n## Что нужно сделать\n\nОпределите, каких чисел больше — чётных или нечётных, и найдите единственный элемент противоположной чётности. Ноль считается чётным. Отрицательные числа тоже допустимы. В списке минимум три элемента.\n\n## Пример\n\n```python\nfind_outlier([2, 4, 0, 100, 4, 11, 2602, 36])\n# 11\n```\n\n## Что проверяется\n\n- выброс-нечётное среди чётных;\n- выброс-чётное среди нечётных;\n- отрицательные числа и ноль;\n- длинный список;\n- возврат числа, а не вывод в консоль.",
+    "input_format": "`integers` — список минимум из трёх целых чисел; ровно одно число отличается по чётности.",
+    "output_format": "Единственное число с другой чётностью.",
+    "sample_input": "find_outlier([2, 4, 0, 100, 4, 11, 2602, 36])",
+    "sample_output": "11",
+    "tests": [
+      {
+        "input": "[[2,4,0,100,4,11,2602,36]]",
+        "output": "11"
+      },
+      {
+        "input": "[[160,3,1719,19,11,13,-21]]",
+        "output": "160"
+      },
+      {
+        "input": "[[1,3,5,7,9,11,13,15,17,19,2]]",
+        "output": "2"
+      },
+      {
+        "input": "[[2,4,6,8,10,1]]",
+        "output": "1"
+      },
+      {
+        "input": "[[1,-3,5,-7,9,-11,13,15,-17,19,2]]",
+        "output": "2"
+      },
+      {
+        "input": "[[2,-4,6,-8,10,-12,3]]",
+        "output": "3"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "find_outlier",
+    "starter_code": "def find_outlier(integers):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-32",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 32,
+    "code": "CW6-32",
+    "title": "Какие из них?",
+    "statement": "По мотивам ката CodeWars 6 kyu «Какие из них?».\n\nФункция `in_array(array1, array2)` получает два списка строк. Верните строки из первого списка, которые являются подстроками хотя бы одной строки из второго списка.\n\n## Что нужно сделать\n\nПроверьте каждую строку из `array1`: содержится ли она целиком в какой-нибудь строке из `array2`. Результат не должен содержать дубликатов и должен быть отсортирован по возрастанию. Если подходящих строк нет, верните пустой список. Пустые списки допустимы.\n\n## Пример\n\n```python\nin_array(['arp', 'live', 'strong'],\n         ['lively', 'alive', 'harp', 'sharp', 'armstrong'])\n# ['arp', 'live', 'strong']\n```\n\n## Что проверяется\n\n- подстроки в разных словах;\n- отсутствие совпадений;\n- сортировка и удаление дубликатов;\n- пустые списки;\n- возврат списка, а не вывод в консоль.",
+    "input_format": "`array1` и `array2` — списки строк; любой из них может быть пустым.",
+    "output_format": "Отсортированный список уникальных подстрок из `array1`.",
+    "sample_input": "in_array(['arp', 'live', 'strong'], ['lively', 'alive', 'harp', 'sharp', 'armstrong'])",
+    "sample_output": "['arp', 'live', 'strong']",
+    "tests": [
+      {
+        "input": "[[\"arp\",\"live\",\"strong\"],[\"lively\",\"alive\",\"harp\",\"sharp\",\"armstrong\"]]",
+        "output": "[\"arp\",\"live\",\"strong\"]"
+      },
+      {
+        "input": "[[\"xyz\",\"live\",\"strong\"],[\"lively\",\"alive\",\"harp\",\"sharp\",\"armstrong\"]]",
+        "output": "[\"live\",\"strong\"]"
+      },
+      {
+        "input": "[[\"a\",\"b\",\"c\"],[\"abc\",\"def\"]]",
+        "output": "[\"a\",\"b\",\"c\"]"
+      },
+      {
+        "input": "[[\"tomato\",\"apple\"],[\"tomato soup\",\"apple pie\"]]",
+        "output": "[\"apple\",\"tomato\"]"
+      },
+      {
+        "input": "[[\"one\",\"two\"],[\"three\",\"four\"]]",
+        "output": "[]"
+      },
+      {
+        "input": "[[\"aa\",\"ab\",\"ba\"],[\"aba\",\"bab\"]]",
+        "output": "[\"ab\",\"ba\"]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "in_array",
+    "starter_code": "def in_array(array1, array2):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-33",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 33,
+    "code": "CW6-33",
+    "title": "Панграмма",
+    "statement": "По мотивам ката CodeWars 6 kyu «Панграмма».\n\nФункция `is_pangram(s)` проверяет, является ли строка панграммой — содержит ли она все буквы латинского алфавита.\n\n## Что нужно сделать\n\nВерните `True`, если в строке встречается каждая из 26 букв от `a` до `z` хотя бы один раз. Регистр не важен. Остальные символы — пробелы, цифры и знаки препинания — игнорируются. Пустая строка не является панграммой.\n\n## Пример\n\n```python\nis_pangram('The quick, brown fox jumps over the lazy dog!')\n# True\n```\n\n## Что проверяется\n\n- полная панграмма;\n- строка без одной или нескольких букв;\n- верхний и нижний регистр;\n- пустая строка;\n- возврат `True`/`False`, а не вывод в консоль.",
+    "input_format": "`s` — строка произвольной длины; может быть пустой.",
+    "output_format": "Логическое значение `True` или `False`.",
+    "sample_input": "is_pangram('The quick, brown fox jumps over the lazy dog!')",
+    "sample_output": "True",
+    "tests": [
+      {
+        "input": "[\"The quick, brown fox jumps over the lazy dog!\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"This is not a pangram\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"abcdefghijklmnopqrstuvwxyz\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"Pack my box with five dozen liquor jugs.\"]",
+        "output": "true"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "is_pangram",
+    "starter_code": "def is_pangram(s):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-34",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 34,
+    "code": "CW6-34",
+    "title": "Заголовок с большой буквы",
+    "statement": "По мотивам ката CodeWars 6 kyu «Заголовок с большой буквы».\n\nФункция `title_case(title, minor_words='')` приводит строку к формату заголовка.\n\n## Что нужно сделать\n\nРазбейте строку на слова по пробелам. Первое слово всегда начинается с заглавной буквы. Остальные слова пишутся с заглавной буквы, кроме служебных слов из `minor_words`: они остаются строчными. Если список служебных слов пуст, каждое слово начинается с заглавной буквы. Остальные буквы слова переводятся в нижний регистр. Пустая строка даёт пустую строку.\n\n## Пример\n\n```python\ntitle_case('a clash of KINGS', 'a an the of')\n# 'A Clash of Kings'\n```\n\n## Что проверяется\n\n- служебные слова в середине и в начале;\n- верхний и нижний регистр во входе;\n- пустой список служебных слов;\n- пустая строка;\n- возврат строки, а не вывод в консоль.",
+    "input_format": "`title` — строка из слов через пробел; `minor_words` — строка со служебными словами через пробел, может быть пустой.",
+    "output_format": "Строка в формате заголовка.",
+    "sample_input": "title_case('a clash of KINGS', 'a an the of')",
+    "sample_output": "A Clash of Kings",
+    "tests": [
+      {
+        "input": "[\"a clash of KINGS\",\"a an the of\"]",
+        "output": "\"A Clash of Kings\""
+      },
+      {
+        "input": "[\"THE WIND IN THE WILLOWS\",\"The In\"]",
+        "output": "\"The Wind in the Willows\""
+      },
+      {
+        "input": "[\"the quick brown fox\"]",
+        "output": "\"The Quick Brown Fox\""
+      },
+      {
+        "input": "[\"\",\"a an the\"]",
+        "output": "\"\""
+      },
+      {
+        "input": "[\"a bc\",\"bc\"]",
+        "output": "\"A bc\""
+      },
+      {
+        "input": "[\"of Mice and MEN\",\"of and\"]",
+        "output": "\"Of Mice and Men\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "title_case",
+    "starter_code": "def title_case(title, minor_words=''):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-6kyu-35",
+    "block": "cw-6kyu",
+    "block_title": "6 kyu",
+    "number": 35,
+    "code": "CW6-35",
+    "title": "Посчитай смайлики",
+    "statement": "По мотивам ката CodeWars 6 kyu «Посчитай смайлики».\n\nФункция `count_smileys(arr)` получает список строк и считает, сколько среди них корректных смайликов.\n\n## Что нужно сделать\n\nСмайлик состоит ровно из двух или трёх символов:\n- глаза — `:` или `;`;\n- необязательный нос — `-` или `~`;\n- рот — `)` или `D`.\n\nНапример, `:)`, `;D`, `:-)` и `;~D` корректны, а `:-}`, `;]` и `:) ` с лишним символом — нет. Верните количество корректных смайликов; для пустого списка верните 0.\n\n## Пример\n\n```python\ncount_smileys([':)', ';D', ':-}', ':-(', ';~)'])\n# 3\n```\n\n## Что проверяется\n\n- смайлики без носа и с носом;\n- разные глаза и рты;\n- неправильные рты и лишние символы;\n- пустой список;\n- возврат целого числа, а не вывод в консоль.",
+    "input_format": "`arr` — список строк; строки могут быть любой длины, корректные смайлики имеют длину 2 или 3.",
+    "output_format": "Целое число — количество корректных смайликов.",
+    "sample_input": "count_smileys([':)', ';D', ':-}', ':-(', ';~)'])",
+    "sample_output": "3",
+    "tests": [
+      {
+        "input": "[[\":)\",\";D\",\":-}\",\":-(\",\";~)\"]]",
+        "output": "3"
+      },
+      {
+        "input": "[[\":)\",\";[\",\";}\",\":-D\"]]",
+        "output": "2"
+      },
+      {
+        "input": "[[\";D\",\":-(\",\":-)\",\";~)\"]]",
+        "output": "3"
+      },
+      {
+        "input": "[[\";]\",\":[\",\";*\",\":$\",\";-D\"]]",
+        "output": "1"
+      },
+      {
+        "input": "[[]]",
+        "output": "0"
+      },
+      {
+        "input": "[[\":)\",\";)\",\":D\",\";D\",\":-)\",\";-)\",\":~D\",\";~D\"]]",
+        "output": "8"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "count_smileys",
+    "starter_code": "def count_smileys(arr):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "6 kyu"
+  },
+  {
+    "id": "cw-5kyu-11",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 11,
+    "code": "CW5-11",
+    "title": "Скрэмбл",
+    "statement": "По мотивам ката CodeWars 5 kyu «Scramblies».\n\n## Что нужно сделать\n\nДаны две строки `s1` и `s2` из строчных латинских букв. Определите, можно ли составить строку `s2`, используя буквы строки `s1` не более одного раза каждую. Порядок букв в `s2` не важен. Верните `True`, если строку составить можно, и `False` в противном случае.\n\n## Пример\n\n`scramble(\"rkqodlw\", \"world\")` → `True`\n\n## Что проверяется\n\nФункция `scramble(s1, s2)` должна вернуть логическое значение и ничего не печатает. Проверяются пустая вторая строка, нехватка букв, повторяющиеся буквы и случай, когда вторая строка длиннее первой.",
+    "input_format": "`s1` и `s2` — строки из строчных латинских букв; обе могут быть пустыми.",
+    "output_format": "`True`, если из букв `s1` можно составить `s2`, иначе `False`.",
+    "sample_input": "scramble(\"rkqodlw\", \"world\")",
+    "sample_output": "True",
+    "tests": [
+      {
+        "input": "[\"rkqodlw\",\"world\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"cedewaraaossoqqyt\",\"codewars\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"katas\",\"steak\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"scriptjavx\",\"javascript\"]",
+        "output": "false"
+      },
+      {
+        "input": "[\"\",\"\"]",
+        "output": "true"
+      },
+      {
+        "input": "[\"abc\",\"abcd\"]",
+        "output": "false"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "scramble",
+    "starter_code": "def scramble(s1, s2):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-12",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 12,
+    "code": "CW5-12",
+    "title": "Пит, пекарь",
+    "statement": "По мотивам ката CodeWars 5 kyu «Pete, the baker».\n\n## Что нужно сделать\n\nДан рецепт `recipe`: словарь, где ключ — название ингредиента, а значение — сколько единиц нужно для одного пирога. В словаре `available` указано, сколько единиц каждого ингредиента есть на складе. Пит печёт одинаковые пироги, пока хватает всех ингредиентов. Верните максимальное количество пирогов, которое он может испечь. Если какого-то ингредиента нет, его количество считается равным нулю.\n\n## Пример\n\n`cakes({\"flour\": 500, \"sugar\": 200, \"eggs\": 1}, {\"flour\": 1200, \"sugar\": 1200, \"eggs\": 5})` → `2`\n\n## Что проверяется\n\nФункция `cakes(recipe, available)` возвращает целое число и ничего не печатает. Проверяются нехватка одного ингредиента, пустой склад, избыток одних продуктов и ровное количество других.",
+    "input_format": "`recipe` и `available` — словари с целыми неотрицательными значениями; в `recipe` есть хотя бы один ингредиент.",
+    "output_format": "Целое число — максимальное количество пирогов.",
+    "sample_input": "cakes({\"flour\": 500, \"sugar\": 200, \"eggs\": 1}, {\"flour\": 1200, \"sugar\": 1200, \"eggs\": 5})",
+    "sample_output": "2",
+    "tests": [
+      {
+        "input": "[{\"flour\":500,\"sugar\":200,\"eggs\":1},{\"flour\":1200,\"sugar\":1200,\"eggs\":5}]",
+        "output": "2"
+      },
+      {
+        "input": "[{\"apples\":3,\"flour\":300,\"sugar\":150,\"milk\":100,\"oil\":100},{\"sugar\":500,\"flour\":2000,\"milk\":2000}]",
+        "output": "0"
+      },
+      {
+        "input": "[{\"flour\":100},{\"flour\":1000}]",
+        "output": "10"
+      },
+      {
+        "input": "[{\"eggs\":2,\"flour\":100},{\"eggs\":3,\"flour\":100000}]",
+        "output": "1"
+      },
+      {
+        "input": "[{\"milk\":1},{}]",
+        "output": "0"
+      },
+      {
+        "input": "[{\"flour\":500,\"sugar\":200,\"eggs\":1},{\"flour\":1000,\"sugar\":400,\"eggs\":1}]",
+        "output": "1"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "cakes",
+    "starter_code": "def cakes(recipe, available):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-13",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 13,
+    "code": "CW5-13",
+    "title": "Нули в конце факториала",
+    "statement": "По мотивам ката CodeWars 5 kyu «Number of trailing zeros of N!».\n\n## Что нужно сделать\n\nДано неотрицательное целое число `n`. Верните количество нулей, с которых заканчивается запись числа `n!` (факториала `n`). Ноль факториала равен единице.\n\n## Пример\n\n`zeros(6)` → `1` (6! = 720)\n\n## Что проверяется\n\nФункция `zeros(n)` возвращает целое число и ничего не печатает. Проверяются ноль, небольшие числа, степени пятёрки и значение 1000, для которого факториал нельзя вычислять напрямую.",
+    "input_format": "`n` — целое число от 0 до 1 000 000.",
+    "output_format": "Целое число — количество нулей в конце `n!`.",
+    "sample_input": "zeros(6)",
+    "sample_output": "1",
+    "tests": [
+      {
+        "input": "[6]",
+        "output": "1"
+      },
+      {
+        "input": "[0]",
+        "output": "0"
+      },
+      {
+        "input": "[12]",
+        "output": "2"
+      },
+      {
+        "input": "[25]",
+        "output": "6"
+      },
+      {
+        "input": "[100]",
+        "output": "24"
+      },
+      {
+        "input": "[1000]",
+        "output": "249"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "zeros",
+    "starter_code": "def zeros(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu",
+    "method_note": "Считайте не сами нули, а множители 5: `n // 5 + n // 25 + n // 125 + ...`. Двоек в факториале всегда больше, поэтому ответ определяется пятёрками."
+  },
+  {
+    "id": "cw-5kyu-14",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 14,
+    "code": "CW5-14",
+    "title": "Жадность — это хорошо",
+    "statement": "По мотивам ката CodeWars 5 kyu «Greed is Good».\n\n## Что нужно сделать\n\nДан список `dice` с результатами бросков кубика (числа от 1 до 6). Посчитайте очки по правилам игры Greed: три единицы дают 1000 очков, три одинаковые цифры от 2 до 6 дают `цифра * 100` очков; каждая оставшаяся единица даёт 100 очков, каждая оставшаяся пятёрка — 50 очков. Остальные цифры очков не приносят. Если цифра входит в тройку, она уже не считается отдельно.\n\n## Пример\n\n`score([5, 1, 3, 4, 1])` → `250`\n\n## Что проверяется\n\nФункция `score(dice)` возвращает целое число и ничего не печатает. Проверяются тройка единиц, тройки других цифр, отдельные единицы и пятёрки, а также бросок без очков.",
+    "input_format": "`dice` — список целых чисел от 1 до 6; обычно пять элементов.",
+    "output_format": "Целое число — сумма очков.",
+    "sample_input": "score([5, 1, 3, 4, 1])",
+    "sample_output": "250",
+    "tests": [
+      {
+        "input": "[[5,1,3,4,1]]",
+        "output": "250"
+      },
+      {
+        "input": "[[1,1,1,1,3]]",
+        "output": "1100"
+      },
+      {
+        "input": "[[2,3,4,6,2]]",
+        "output": "0"
+      },
+      {
+        "input": "[[2,4,4,5,4]]",
+        "output": "450"
+      },
+      {
+        "input": "[[3,3,3]]",
+        "output": "300"
+      },
+      {
+        "input": "[[1,5,1,5,1]]",
+        "output": "1100"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "score",
+    "starter_code": "def score(dice):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-15",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 15,
+    "code": "CW5-15",
+    "title": "Периметр квадратов в прямоугольнике",
+    "statement": "По мотивам ката CodeWars 5 kyu «Perimeter of squares in a rectangle».\n\n## Что нужно сделать\n\nРассмотрим прямоугольник, составленный из квадратов. Длины сторон квадратов равны числам Фибоначчи: 1, 1, 2, 3, 5, 8, … Квадраты прикладываются друг к другу так, что получается прямоугольник. Дано целое число `n`. Верните суммарный периметр первых `n + 1` квадратов этой последовательности.\n\n## Пример\n\n`perimeter(5)` → `80`\n\n## Что проверяется\n\nФункция `perimeter(n)` возвращает целое число и ничего не печатает. Проверяются маленькие значения, где легко посчитать вручную, и `n = 20`, где ответ уже большой.",
+    "input_format": "`n` — целое число от 1 до 100.",
+    "output_format": "Целое число — суммарный периметр квадратов.",
+    "sample_input": "perimeter(5)",
+    "sample_output": "80",
+    "tests": [
+      {
+        "input": "[5]",
+        "output": "80"
+      },
+      {
+        "input": "[1]",
+        "output": "8"
+      },
+      {
+        "input": "[2]",
+        "output": "16"
+      },
+      {
+        "input": "[3]",
+        "output": "28"
+      },
+      {
+        "input": "[7]",
+        "output": "216"
+      },
+      {
+        "input": "[20]",
+        "output": "114624"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "perimeter",
+    "starter_code": "def perimeter(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-16",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 16,
+    "code": "CW5-16",
+    "title": "Произведение соседних чисел Фибоначчи",
+    "statement": "По мотивам ката CodeWars 5 kyu «Product of consecutive Fib numbers».\n\n## Что нужно сделать\n\nДано неотрицательное целое число `prod`. Найдите такие два соседних числа Фибоначчи `F(n)` и `F(n + 1)`, что их произведение равно `prod`. Если такого произведения нет, верните первую пару соседних чисел Фибоначчи, произведение которых больше `prod`. Результат — список `[F(n), F(n + 1), True]`, если произведение равно `prod`, и `[F(n), F(n + 1), False]` иначе. Последовательность начинается с `0, 1`.\n\n## Пример\n\n`product_fib(4895)` → `[55, 89, True]`\n\n## Что проверяется\n\nФункция `product_fib(prod)` возвращает список и ничего не печатает. Проверяются ноль, единица, точное произведение, промежуточное значение и отсутствие точного совпадения.",
+    "input_format": "`prod` — целое число от 0 до 10^15.",
+    "output_format": "Список `[F(n), F(n + 1), True]` или `[F(n), F(n + 1), False]`.",
+    "sample_input": "product_fib(4895)",
+    "sample_output": "[55, 89, True]",
+    "tests": [
+      {
+        "input": "[4895]",
+        "output": "[55,89,true]"
+      },
+      {
+        "input": "[5895]",
+        "output": "[89,144,false]"
+      },
+      {
+        "input": "[800]",
+        "output": "[34,55,false]"
+      },
+      {
+        "input": "[0]",
+        "output": "[0,1,true]"
+      },
+      {
+        "input": "[1]",
+        "output": "[1,1,true]"
+      },
+      {
+        "input": "[2]",
+        "output": "[1,2,true]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "product_fib",
+    "starter_code": "def product_fib(prod):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-17",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 17,
+    "code": "CW5-17",
+    "title": "Лучшее путешествие",
+    "statement": "По мотивам ката CodeWars 5 kyu «Best travel».\n\n## Что нужно сделать\n\nДжон хочет посетить ровно `k` городов из списка `ls`, где каждое число — расстояние до города. Суммарное расстояние не должно превышать `t`. Верните максимально возможную сумму расстояний для ровно `k` различных городов, не превосходящую `t`. Если выбрать `k` городов невозможно, верните `None`.\n\n## Пример\n\n`choose_best_sum(163, 3, [50, 55, 56, 57, 58])` → `163`\n\n## Что проверяется\n\nФункция `choose_best_sum(t, k, ls)` возвращает целое число или `None` и ничего не печатает. Проверяются слишком короткий список, точное попадание в лимит, несколько вариантов и случай, когда подходящей суммы нет.",
+    "input_format": "`t` — максимальное расстояние; `k` — количество городов; `ls` — список положительных целых расстояний.",
+    "output_format": "Максимальная сумма ровно `k` расстояний, не большая `t`, или `None`.",
+    "sample_input": "choose_best_sum(163, 3, [50, 55, 56, 57, 58])",
+    "sample_output": "163",
+    "tests": [
+      {
+        "input": "[163,3,[50,55,56,57,58]]",
+        "output": "163"
+      },
+      {
+        "input": "[230,3,[91,74,73,85,73,81,87]]",
+        "output": "228"
+      },
+      {
+        "input": "[163,3,[50]]",
+        "output": "null"
+      },
+      {
+        "input": "[100,1,[50,60,40]]",
+        "output": "60"
+      },
+      {
+        "input": "[100,2,[10,20,30,40,50]]",
+        "output": "90"
+      },
+      {
+        "input": "[100,3,[20,20,20,20]]",
+        "output": "60"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "choose_best_sum",
+    "starter_code": "def choose_best_sum(t, k, ls):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-18",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 18,
+    "code": "CW5-18",
+    "title": "Максимальная сумма подмассива",
+    "statement": "По мотивам ката CodeWars 5 kyu «Maximum subarray sum».\n\n## Что нужно сделать\n\nДан список целых чисел `arr`. Найдите максимальную сумму непрерывного подмассива. Если список пуст или все числа отрицательны, верните `0`: пустой подмассив тоже допустим и имеет сумму 0.\n\n## Пример\n\n`max_sequence([-2, 1, -3, 4, -1, 2, 1, -5, 4])` → `6`\n\n## Что проверяется\n\nФункция `max_sequence(arr)` возвращает целое число и ничего не печатает. Проверяются пустой список, только отрицательные числа, только положительные числа, нули и чередование знаков.",
+    "input_format": "`arr` — список целых чисел; может быть пустым.",
+    "output_format": "Целое число — максимальная сумма подмассива.",
+    "sample_input": "max_sequence([-2, 1, -3, 4, -1, 2, 1, -5, 4])",
+    "sample_output": "6",
+    "tests": [
+      {
+        "input": "[[-2,1,-3,4,-1,2,1,-5,4]]",
+        "output": "6"
+      },
+      {
+        "input": "[[]]",
+        "output": "0"
+      },
+      {
+        "input": "[[-2,-1,-3]]",
+        "output": "0"
+      },
+      {
+        "input": "[[1,2,3,4]]",
+        "output": "10"
+      },
+      {
+        "input": "[[2,-1,2]]",
+        "output": "3"
+      },
+      {
+        "input": "[[-1,0,-2]]",
+        "output": "0"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "max_sequence",
+    "starter_code": "def max_sequence(arr):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu",
+    "method_note": "Используйте алгоритм Кадане: поддерживайте текущую сумму и максимум. Если текущая сумма стала отрицательной, начните заново с 0. Пустой массив даёт 0."
+  },
+  {
+    "id": "cw-5kyu-19",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 19,
+    "code": "CW5-19",
+    "title": "Количество IP-адресов",
+    "statement": "По мотивам ката CodeWars 5 kyu «Count IP Addresses».\n\n## Что нужно сделать\n\nДаны два IPv4-адреса `start` и `end` в виде строк. Верните количество адресов в полуинтервале от `start` включительно до `end` не включая. Иными словами, вычислите разность 32-битных целых представлений этих адресов.\n\n## Пример\n\n`ips_between(\"10.0.0.0\", \"10.0.0.50\")` → `50`\n\n## Что проверяется\n\nФункция `ips_between(start, end)` возвращает целое число и ничего не печатает. Проверяются одинаковые адреса, переход через границу октета, весь диапазон IPv4 и минимальные различия.",
+    "input_format": "`start` и `end` — строки с IPv4-адресами; `end >= start`.",
+    "output_format": "Целое число — количество адресов в интервале.",
+    "sample_input": "ips_between(\"10.0.0.0\", \"10.0.0.50\")",
+    "sample_output": "50",
+    "tests": [
+      {
+        "input": "[\"10.0.0.0\",\"10.0.0.50\"]",
+        "output": "50"
+      },
+      {
+        "input": "[\"20.0.0.10\",\"20.0.1.0\"]",
+        "output": "246"
+      },
+      {
+        "input": "[\"1.0.0.0\",\"1.0.0.0\"]",
+        "output": "0"
+      },
+      {
+        "input": "[\"0.0.0.0\",\"255.255.255.255\"]",
+        "output": "4294967295"
+      },
+      {
+        "input": "[\"10.0.0.0\",\"10.0.1.0\"]",
+        "output": "256"
+      },
+      {
+        "input": "[\"1.2.3.4\",\"1.2.3.5\"]",
+        "output": "1"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "ips_between",
+    "starter_code": "def ips_between(start, end):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu",
+    "method_note": "Переведите каждый октет в число и соберите адрес как `a * 256**3 + b * 256**2 + c * 256 + d`. Ответ — разность двух чисел."
+  },
+  {
+    "id": "cw-5kyu-20",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 20,
+    "code": "CW5-20",
+    "title": "int32 в IPv4",
+    "statement": "По мотивам ката CodeWars 5 kyu «int32 to IPv4».\n\n## Что нужно сделать\n\nДано беззнаковое 32-битное целое число `int32`. Верните его представление в виде IPv4-адреса: четыре десятичных октета, разделённых точками, без ведущих нулей.\n\n## Пример\n\n`int32_to_ip(2154959208)` → `\"128.114.17.104\"`\n\n## Что проверяется\n\nФункция `int32_to_ip(int32)` возвращает строку и ничего не печатает. Проверяются ноль, максимальное значение, числа, дающие нули в октетах, и значение, где меняется только последний октет.",
+    "input_format": "`int32` — целое число от 0 до 4294967295.",
+    "output_format": "Строка с IPv4-адресом.",
+    "sample_input": "int32_to_ip(2154959208)",
+    "sample_output": "128.114.17.104",
+    "tests": [
+      {
+        "input": "[2154959208]",
+        "output": "\"128.114.17.104\""
+      },
+      {
+        "input": "[0]",
+        "output": "\"0.0.0.0\""
+      },
+      {
+        "input": "[2149583361]",
+        "output": "\"128.32.10.1\""
+      },
+      {
+        "input": "[32]",
+        "output": "\"0.0.0.32\""
+      },
+      {
+        "input": "[4294967295]",
+        "output": "\"255.255.255.255\""
+      },
+      {
+        "input": "[16777216]",
+        "output": "\"1.0.0.0\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "int32_to_ip",
+    "starter_code": "def int32_to_ip(int32):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu",
+    "method_note": "Последовательно делите число на 256 с остатком: остатки дадут октеты справа налево. Соберите их через точку."
+  },
+  {
+    "id": "cw-5kyu-21",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 21,
+    "code": "CW5-21",
+    "title": "Вес числа",
+    "statement": "По мотивам ката CodeWars 5 kyu «Weight for weight».\n\n## Что нужно сделать\n\nДана строка `text` с натуральными числами, разделёнными пробелами. «Вес» числа — сумма его цифр. Отсортируйте числа по возрастанию веса. Если веса равны, сравнивайте числа как строки в лексикографическом порядке. Верните числа через один пробел в новом порядке; повторяющиеся числа сохраняются.\n\n## Пример\n\n`order_weight(\"103 123 4444 99 2000\")` → `\"2000 103 123 4444 99\"`\n\n## Что проверяется\n\nФункция `order_weight(text)` возвращает строку и ничего не печатает. Проверяются одинаковые веса, числа с ведущими единицами и нулями, а также длинные последовательности.",
+    "input_format": "`text` — строка с натуральными числами, разделёнными пробелами.",
+    "output_format": "Строка с числами в новом порядке через пробел.",
+    "sample_input": "order_weight(\"103 123 4444 99 2000\")",
+    "sample_output": "2000 103 123 4444 99",
+    "tests": [
+      {
+        "input": "[\"103 123 4444 99 2000\"]",
+        "output": "\"2000 103 123 4444 99\""
+      },
+      {
+        "input": "[\"2000 10003 1234000 44444444 9999 11 11 22 123\"]",
+        "output": "\"11 11 2000 10003 22 123 1234000 44444444 9999\""
+      },
+      {
+        "input": "[\"1 2 3 4\"]",
+        "output": "\"1 2 3 4\""
+      },
+      {
+        "input": "[\"10 100 1000\"]",
+        "output": "\"10 100 1000\""
+      },
+      {
+        "input": "[\"99 180 9\"]",
+        "output": "\"180 9 99\""
+      },
+      {
+        "input": "[\"56 65 74 100 99 68 86 180 90\"]",
+        "output": "\"100 180 90 56 65 74 68 86 99\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "order_weight",
+    "starter_code": "def order_weight(text):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-22",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 22,
+    "code": "CW5-22",
+    "title": "Где мои анаграммы?",
+    "statement": "По мотивам ката CodeWars 5 kyu «Where my anagrams at?».\n\n## Что нужно сделать\n\nДано слово `word` и список слов `words`. Верните список слов из `words`, которые являются анаграммами слова `word`: состоят из тех же букв с той же кратностью. Порядок слов в результате должен совпадать с порядком в исходном списке. Все строки состоят из строчных латинских букв.\n\n## Пример\n\n`anagrams(\"abba\", [\"aabb\", \"abcd\", \"bbaa\", \"dada\"])` → `['aabb', 'bbaa']`\n\n## Что проверяется\n\nФункция `anagrams(word, words)` возвращает список и ничего не печатает. Проверяются пустое слово, пустой список, повторяющиеся анаграммы и слова, которые не являются анаграммами.",
+    "input_format": "`word` — строка; `words` — список строк; все строки из строчных латинских букв.",
+    "output_format": "Список анаграмм в исходном порядке.",
+    "sample_input": "anagrams(\"abba\", [\"aabb\", \"abcd\", \"bbaa\", \"dada\"])",
+    "sample_output": "['aabb', 'bbaa']",
+    "tests": [
+      {
+        "input": "[\"abba\",[\"aabb\",\"abcd\",\"bbaa\",\"dada\"]]",
+        "output": "[\"aabb\",\"bbaa\"]"
+      },
+      {
+        "input": "[\"racer\",[\"crazer\",\"carer\",\"racar\",\"caers\",\"racer\"]]",
+        "output": "[\"carer\",\"racer\"]"
+      },
+      {
+        "input": "[\"laser\",[\"lazing\",\"lazing\",\"lacer\",\"laser\",\"saler\"]]",
+        "output": "[\"laser\",\"saler\"]"
+      },
+      {
+        "input": "[\"\",[\"\",\"a\"]]",
+        "output": "[\"\"]"
+      },
+      {
+        "input": "[\"a\",[\"a\",\"b\",\"a\"]]",
+        "output": "[\"a\",\"a\"]"
+      },
+      {
+        "input": "[\"abc\",[]]",
+        "output": "[]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "anagrams",
+    "starter_code": "def anagrams(word, words):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-23",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 23,
+    "code": "CW5-23",
+    "title": "Наименьшее общее кратное",
+    "statement": "По мотивам ката CodeWars 5 kyu «Least Common Multiple».\n\n## Что нужно сделать\n\nДано два или больше натуральных чисел. Верните их наименьшее общее кратное (НОК). Функция принимает произвольное число позиционных аргументов.\n\n## Пример\n\n`lcm(4, 6)` → `12`\n\n## Что проверяется\n\nФункция `lcm(*numbers)` возвращает целое число и ничего не печатает. Проверяются два и три аргумента, взаимно простые числа, единицы и случай, когда одно число делится на другое.",
+    "input_format": "`numbers` — два или больше натуральных чисел, переданных как отдельные аргументы.",
+    "output_format": "Целое число — НОК всех аргументов.",
+    "sample_input": "lcm(4, 6)",
+    "sample_output": "12",
+    "tests": [
+      {
+        "input": "[4,6]",
+        "output": "12"
+      },
+      {
+        "input": "[2,3,4]",
+        "output": "12"
+      },
+      {
+        "input": "[21,6]",
+        "output": "42"
+      },
+      {
+        "input": "[5,7,11]",
+        "output": "385"
+      },
+      {
+        "input": "[1,1]",
+        "output": "1"
+      },
+      {
+        "input": "[12,15,20]",
+        "output": "60"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "lcm",
+    "starter_code": "def lcm(*numbers):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-24",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 24,
+    "code": "CW5-24",
+    "title": "Иосиф Флавий",
+    "statement": "По мотивам ката CodeWars 5 kyu «Josephus Survivor».\n\n## Что нужно сделать\n\nВ кругу стоят `n` человек с номерами от 1 до `n`. Счёт начинается с человека номер 1; каждого `k`-го человека удаляют из круга, после чего счёт продолжается со следующего за удалённым. Верните номер последнего оставшегося человека.\n\n## Пример\n\n`josephus_survivor(7, 3)` → `4`\n\n## Что проверяется\n\nФункция `josephus_survivor(n, k)` возвращает целое число и ничего не печатает. Проверяются один человек, шаг 1, шаг больше числа людей и большие значения `n` и `k`.",
+    "input_format": "`n` и `k` — натуральные числа; `n >= 1`.",
+    "output_format": "Целое число — номер выжившего (от 1 до `n`).",
+    "sample_input": "josephus_survivor(7, 3)",
+    "sample_output": "4",
+    "tests": [
+      {
+        "input": "[7,3]",
+        "output": "4"
+      },
+      {
+        "input": "[11,19]",
+        "output": "10"
+      },
+      {
+        "input": "[1,300]",
+        "output": "1"
+      },
+      {
+        "input": "[14,2]",
+        "output": "13"
+      },
+      {
+        "input": "[100,1]",
+        "output": "100"
+      },
+      {
+        "input": "[7,7]",
+        "output": "5"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "josephus_survivor",
+    "starter_code": "def josephus_survivor(n, k):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu",
+    "method_note": "Нумеруйте людей с 1. На каждом шаге удаляйте `(k - 1) % len(people)`-го и продолжайте со следующего. Для больших `n` подойдёт рекурсия `J(n, k) = (J(n - 1, k) + k) % n`."
+  },
+  {
+    "id": "cw-5kyu-25",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 25,
+    "code": "CW5-25",
+    "title": "Спираль по часовой стрелке",
+    "statement": "По мотивам ката CodeWars 5 kyu «The Clockwise Spiral».\n\n## Что нужно сделать\n\nДано целое число `n`. Постройте квадратную матрицу `n × n`, заполненную числами от 1 до `n²` по спирали по часовой стрелке. Заполнение начинается в левом верхнем углу и идёт вправо. Верните матрицу как список списков. Если `n <= 0`, верните пустой список.\n\n## Пример\n\n`create_spiral(3)` → `[[1, 2, 3], [8, 9, 4], [7, 6, 5]]`\n\n## Что проверяется\n\nФункция `create_spiral(n)` возвращает список списков и ничего не печатает. Проверяются `n = 1`, чётные и нечётные размеры, большая матрица и неположительное `n`.",
+    "input_format": "`n` — целое число; может быть неположительным.",
+    "output_format": "Матрица `n × n` со спиральным заполнением или `[]` при `n <= 0`.",
+    "sample_input": "create_spiral(3)",
+    "sample_output": "[[1, 2, 3], [8, 9, 4], [7, 6, 5]]",
+    "tests": [
+      {
+        "input": "[3]",
+        "output": "[[1,2,3],[8,9,4],[7,6,5]]"
+      },
+      {
+        "input": "[1]",
+        "output": "[[1]]"
+      },
+      {
+        "input": "[2]",
+        "output": "[[1,2],[4,3]]"
+      },
+      {
+        "input": "[4]",
+        "output": "[[1,2,3,4],[12,13,14,5],[11,16,15,6],[10,9,8,7]]"
+      },
+      {
+        "input": "[5]",
+        "output": "[[1,2,3,4,5],[16,17,18,19,6],[15,24,25,20,7],[14,23,22,21,8],[13,12,11,10,9]]"
+      },
+      {
+        "input": "[0]",
+        "output": "[]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "create_spiral",
+    "starter_code": "def create_spiral(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-26",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 26,
+    "code": "CW5-26",
+    "title": "Простая дробь в смешанное число",
+    "statement": "По мотивам ката CodeWars 5 kyu «Simple fraction to mixed number converter».\n\n## Что нужно сделать\n\nДана строка `fraction` вида `\"a/b\"`, где `a` и `b` — целые числа, а `b` не равно нулю. Сократите дробь и запишите её в виде смешанного числа: целая часть, пробел, правильная дробь. Если дробь сокращается до целого числа, верните только целую часть. Если целая часть равна нулю, верните только правильную дробь. Знак минус ставится перед всей записью. Для нулевого числителя верните `\"0\"`.\n\n## Пример\n\n`mixed_fraction(\"42/9\")` → `\"4 2/3\"`\n\n## Что проверяется\n\nФункция `mixed_fraction(fraction)` возвращает строку и ничего не печатает. Проверяются сократимые дроби, целые значения, отрицательные дроби, ноль и обыкновенная правильная дробь.",
+    "input_format": "`fraction` — строка `\"a/b\"` с целыми `a` и `b`, `b != 0`.",
+    "output_format": "Строка с сокращённым смешанным числом.",
+    "sample_input": "mixed_fraction(\"42/9\")",
+    "sample_output": "4 2/3",
+    "tests": [
+      {
+        "input": "[\"42/9\"]",
+        "output": "\"4 2/3\""
+      },
+      {
+        "input": "[\"6/3\"]",
+        "output": "\"2\""
+      },
+      {
+        "input": "[\"-10/7\"]",
+        "output": "\"-1 3/7\""
+      },
+      {
+        "input": "[\"0/2\"]",
+        "output": "\"0\""
+      },
+      {
+        "input": "[\"7/3\"]",
+        "output": "\"2 1/3\""
+      },
+      {
+        "input": "[\"-4/6\"]",
+        "output": "\"-2/3\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "mixed_fraction",
+    "starter_code": "def mixed_fraction(fraction):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-27",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 27,
+    "code": "CW5-27",
+    "title": "Сумма пар",
+    "statement": "По мотивам ката CodeWars 5 kyu «Sum of Pairs».\n\n## Что нужно сделать\n\nДан список целых чисел `ints` и целое число `s`. Найдите первую пару различных элементов списка, сумма которых равна `s`, и верните её как `[первый, второй]`. Первой считается пара, у которой второй элемент имеет наименьший индекс. Если подходящей пары нет, верните `None`.\n\n## Пример\n\n`sum_pairs([11, 3, 7, 5], 10)` → `[3, 7]`\n\n## Что проверяется\n\nФункция `sum_pairs(ints, s)` возвращает список или `None` и ничего не печатает. Проверяются пара из двух элементов, отсутствие пары, повторяющиеся числа, ноль и два одинаковых значения в разных позициях.",
+    "input_format": "`ints` — список целых чисел; `s` — целое число.",
+    "output_format": "Список из двух чисел `[a, b]`, где `a + b == s`, или `None`.",
+    "sample_input": "sum_pairs([11, 3, 7, 5], 10)",
+    "sample_output": "[3, 7]",
+    "tests": [
+      {
+        "input": "[[11,3,7,5],10]",
+        "output": "[3,7]"
+      },
+      {
+        "input": "[[4,3,2,3,4],6]",
+        "output": "[4,2]"
+      },
+      {
+        "input": "[[1,4,8,7,3,15],8]",
+        "output": "[1,7]"
+      },
+      {
+        "input": "[[1,2],3]",
+        "output": "[1,2]"
+      },
+      {
+        "input": "[[1],2]",
+        "output": "null"
+      },
+      {
+        "input": "[[0,0,1],0]",
+        "output": "[0,0]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "sum_pairs",
+    "starter_code": "def sum_pairs(ints, s):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-28",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 28,
+    "code": "CW5-28",
+    "title": "Разложение факториала",
+    "statement": "По мотивам ката CodeWars 5 kyu «Factorial decomposition».\n\n## Что нужно сделать\n\nДано целое число `n >= 2`. Разложите `n!` на простые множители и верните строку с разложением. Каждый простой множитель записывается как `p` или `p^k`, где `k` — его степень; множители заключаются в круглые скобки и разделяются строкой `\" * \"`. Простые множители идут по возрастанию.\n\n## Пример\n\n`decomp(5)` → `\"2^3 * 3 * 5\"`\n\n## Что проверяется\n\nФункция `decomp(n)` возвращает строку и ничего не печатает. Проверяются простое число, степень двойки, небольшие факториалы и `n = 25` с большим количеством множителей.",
+    "input_format": "`n` — целое число от 2 до 10 000.",
+    "output_format": "Строка с разложением `n!` на простые множители в указанном формате.",
+    "sample_input": "decomp(5)",
+    "sample_output": "2^3 * 3 * 5",
+    "tests": [
+      {
+        "input": "[5]",
+        "output": "\"2^3 * 3 * 5\""
+      },
+      {
+        "input": "[2]",
+        "output": "\"2\""
+      },
+      {
+        "input": "[10]",
+        "output": "\"2^8 * 3^4 * 5^2 * 7\""
+      },
+      {
+        "input": "[17]",
+        "output": "\"2^15 * 3^6 * 5^3 * 7^2 * 11 * 13 * 17\""
+      },
+      {
+        "input": "[22]",
+        "output": "\"2^19 * 3^9 * 5^4 * 7^3 * 11^2 * 13 * 17 * 19\""
+      },
+      {
+        "input": "[25]",
+        "output": "\"2^22 * 3^10 * 5^6 * 7^3 * 11^2 * 13 * 17 * 19 * 23\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "decomp",
+    "starter_code": "def decomp(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-29",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 29,
+    "code": "CW5-29",
+    "title": "Двойная кола",
+    "statement": "По мотивам ката CodeWars 5 kyu «Double Cola».\n\n## Что нужно сделать\n\nВ очереди за колой стоят пять человек; их имена заданы в списке `names` в порядке очереди. Первый человек берёт банку, выпивает её и встаёт в конец очереди дважды (то есть размножается). Затем то же делает следующий, и так далее. Дано натуральное число `r`. Верните имя человека, который возьмёт `r`-ю банку.\n\n## Пример\n\n`who_is_next([\"Sheldon\", \"Leonard\", \"Penny\", \"Rajesh\", \"Howard\"], 1)` → `\"Sheldon\"`\n\n## Что проверяется\n\nФункция `who_is_next(names, r)` возвращает строку и ничего не печатает. Проверяются первые банки, конец первого круга, очень большое `r` и очередь из пяти человек с другими именами.",
+    "input_format": "`names` — список из пяти строк; `r` — натуральное число.",
+    "output_format": "Имя человека, который возьмёт `r`-ю банку.",
+    "sample_input": "who_is_next([\"Sheldon\", \"Leonard\", \"Penny\", \"Rajesh\", \"Howard\"], 1)",
+    "sample_output": "Sheldon",
+    "tests": [
+      {
+        "input": "[[\"Sheldon\",\"Leonard\",\"Penny\",\"Rajesh\",\"Howard\"],1]",
+        "output": "\"Sheldon\""
+      },
+      {
+        "input": "[[\"Sheldon\",\"Leonard\",\"Penny\",\"Rajesh\",\"Howard\"],52]",
+        "output": "\"Penny\""
+      },
+      {
+        "input": "[[\"Sheldon\",\"Leonard\",\"Penny\",\"Rajesh\",\"Howard\"],7230702951]",
+        "output": "\"Leonard\""
+      },
+      {
+        "input": "[[\"A\",\"B\",\"C\",\"D\",\"E\"],6]",
+        "output": "\"A\""
+      },
+      {
+        "input": "[[\"A\",\"B\",\"C\",\"D\",\"E\"],5]",
+        "output": "\"E\""
+      },
+      {
+        "input": "[[\"A\",\"B\",\"C\",\"D\",\"E\"],100]",
+        "output": "\"B\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "who_is_next",
+    "starter_code": "def who_is_next(names, r):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-30",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 30,
+    "code": "CW5-30",
+    "title": "Инкремент строки",
+    "statement": "По мотивам ката CodeWars 5 kyu «String incrementer».\n\n## Что нужно сделать\n\nДана строка `text`. Если она заканчивается числом, увеличьте это число на 1, сохранив ведущие нули и ширину числа. Если при увеличении число становится длиннее, лишние ведущие нули отбрасываются: `\"foo9\"` превращается в `\"foo10\"`, а `\"foo099\"` — в `\"foo100\"`. Если строка не заканчивается цифрой, припишите к ней `\"1\"`. Пустая строка даёт `\"1\"`.\n\n## Пример\n\n`increment_string(\"foo\")` → `\"foo1\"`\n\n## Что проверяется\n\nФункция `increment_string(text)` возвращает строку и ничего не печатает. Проверяются ведущие нули, рост разрядности, строка без цифр, цифры в середине и пустая строка.",
+    "input_format": "`text` — строка из строчных латинских букв и цифр; может быть пустой.",
+    "output_format": "Новая строка с увеличенным числовым окончанием.",
+    "sample_input": "increment_string(\"foo\")",
+    "sample_output": "foo1",
+    "tests": [
+      {
+        "input": "[\"foo\"]",
+        "output": "\"foo1\""
+      },
+      {
+        "input": "[\"foobar23\"]",
+        "output": "\"foobar24\""
+      },
+      {
+        "input": "[\"foo0042\"]",
+        "output": "\"foo0043\""
+      },
+      {
+        "input": "[\"foo9\"]",
+        "output": "\"foo10\""
+      },
+      {
+        "input": "[\"foo099\"]",
+        "output": "\"foo100\""
+      },
+      {
+        "input": "[\"\"]",
+        "output": "\"1\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "increment_string",
+    "starter_code": "def increment_string(text):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-31",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 31,
+    "code": "CW5-31",
+    "title": "Диофантово уравнение",
+    "statement": "По мотивам ката CodeWars 5 kyu «Diophantine Equation».\n\n## Что нужно сделать\n\nДано натуральное число `n`. Найдите все пары положительных целых чисел `(x, y)`, удовлетворяющие уравнению `x² - 4*y² = n`. Верните список пар `[x, y]`, упорядоченный по убыванию `x`. Если решений нет, верните пустой список.\n\n## Пример\n\n`sol_equa(9001)` → `[[4501, 2250]]`\n\n## Что проверяется\n\nФункция `sol_equa(n)` возвращает список списков и ничего не печатает. Проверяются отсутствие решений, одно решение, несколько решений и число 90005 с четырьмя парами.",
+    "input_format": "`n` — натуральное число.",
+    "output_format": "Список пар `[x, y]`, отсортированный по убыванию `x`, или `[]`.",
+    "sample_input": "sol_equa(9001)",
+    "sample_output": "[[4501, 2250]]",
+    "tests": [
+      {
+        "input": "[9001]",
+        "output": "[[4501,2250]]"
+      },
+      {
+        "input": "[90005]",
+        "output": "[[45003,22501],[9003,4499],[981,467],[309,37]]"
+      },
+      {
+        "input": "[5]",
+        "output": "[[3,1]]"
+      },
+      {
+        "input": "[12]",
+        "output": "[[4,1]]"
+      },
+      {
+        "input": "[65]",
+        "output": "[[33,16],[9,2]]"
+      },
+      {
+        "input": "[3]",
+        "output": "[]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "sol_equa",
+    "starter_code": "def sol_equa(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-32",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 32,
+    "code": "CW5-32",
+    "title": "Пары друзей",
+    "statement": "По мотивам ката CodeWars 5 kyu «Buddy Pairs».\n\n## Что нужно сделать\n\nНазовём числом друзей `S(m)` сумму собственных делителей `m`, которые больше 1: всех делителей, кроме 1 и самого `m`. Два разных числа `m` и `n` — друзья, если `S(m) = n` и `S(n) = m`. Даны числа `start` и `limit`. Найдите первое `m` в диапазоне от `start` до `limit` включительно, у которого есть друг `n > m`, и верните `[m, n]`. Если такой пары нет, верните строку `\"Nothing\"`. Друг `n` может быть больше `limit`.\n\n## Пример\n\n`buddy(10, 50)` → `[48, 75]`\n\n## Что проверяется\n\nФункция `buddy(start, limit)` возвращает список или строку и ничего не печатает. Проверяются отсутствие пары, несколько известных пар и большие диапазоны, где нужен эффективный подсчёт суммы делителей.",
+    "input_format": "`start` и `limit` — натуральные числа; `start <= limit`.",
+    "output_format": "Список `[m, n]` с `m < n` или строка `\"Nothing\"`.",
+    "sample_input": "buddy(10, 50)",
+    "sample_output": "[48, 75]",
+    "tests": [
+      {
+        "input": "[10,50]",
+        "output": "[48,75]"
+      },
+      {
+        "input": "[2177,4357]",
+        "output": "\"Nothing\""
+      },
+      {
+        "input": "[57345,90061]",
+        "output": "[62744,75495]"
+      },
+      {
+        "input": "[1071625,1103735]",
+        "output": "[1081184,1331967]"
+      },
+      {
+        "input": "[100,500]",
+        "output": "[140,195]"
+      },
+      {
+        "input": "[1,47]",
+        "output": "\"Nothing\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "buddy",
+    "starter_code": "def buddy(start, limit):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-33",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 33,
+    "code": "CW5-33",
+    "title": "Поиск пиков",
+    "statement": "По мотивам ката CodeWars 5 kyu «Pick peaks».\n\n## Что нужно сделать\n\nДан список целых чисел `arr`. Пик — элемент, который строго больше соседей слева и справа. Если несколько одинаковых элементов подряд образуют плато-пик, верните позицию первого элемента плато. Элементы на краях списка пиками не считаются. Верните словарь `{\"pos\": [...], \"peaks\": [...]}` с позициями и значениями пиков.\n\n## Пример\n\n`pick_peaks([1, 2, 3, 6, 4, 1, 2, 3, 2, 1, 2, 3])` → `{'pos': [3, 7], 'peaks': [6, 3]}`\n\n## Что проверяется\n\nФункция `pick_peaks(arr)` возвращает словарь и ничего не печатает. Проверяются отсутствие пиков, пик на плато, нисходящее плато, пики на краях и несколько пиков подряд.",
+    "input_format": "`arr` — список целых чисел; может быть пустым.",
+    "output_format": "Словарь с ключами `pos` и `peaks` — списками одинаковой длины.",
+    "sample_input": "pick_peaks([1, 2, 3, 6, 4, 1, 2, 3, 2, 1, 2, 3])",
+    "sample_output": "{'pos': [3, 7], 'peaks': [6, 3]}",
+    "tests": [
+      {
+        "input": "[[1,2,3,6,4,1,2,3,2,1,2,3]]",
+        "output": "{\"peaks\":[6,3],\"pos\":[3,7]}"
+      },
+      {
+        "input": "[[1,2,2,2,1]]",
+        "output": "{\"peaks\":[2],\"pos\":[1]}"
+      },
+      {
+        "input": "[[3,2,2,2,1]]",
+        "output": "{\"peaks\":[],\"pos\":[]}"
+      },
+      {
+        "input": "[[1,2,3]]",
+        "output": "{\"peaks\":[],\"pos\":[]}"
+      },
+      {
+        "input": "[[3,2,1]]",
+        "output": "{\"peaks\":[],\"pos\":[]}"
+      },
+      {
+        "input": "[[1,3,3,2]]",
+        "output": "{\"peaks\":[3],\"pos\":[1]}"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "pick_peaks",
+    "starter_code": "def pick_peaks(arr):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-34",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 34,
+    "code": "CW5-34",
+    "title": "Общие знаменатели",
+    "statement": "По мотивам ката CodeWars 5 kyu «Common Denominators».\n\n## Что нужно сделать\n\nДан список дробей `fractions`, где каждая дробь — пара `[числитель, знаменатель]`. Приведите все дроби к общему знаменателю, равному наименьшему общему кратному исходных знаменателей, и верните новый список пар в исходном порядке. Для пустого списка верните `[]`. Сами дроби сокращать не нужно — нужно только привести их к общему знаменателю.\n\n## Пример\n\n`convert_fracts([[1, 2], [1, 3], [1, 4]])` → `[[6, 12], [4, 12], [3, 12]]`\n\n## Что проверяется\n\nФункция `convert_fracts(fractions)` возвращает список пар и ничего не печатает. Проверяются одна дробь, пустой список, взаимно простые знаменатели и известный пример с тремя дробями.",
+    "input_format": "`fractions` — список пар `[numerator, denominator]` с положительными знаменателями; может быть пустым.",
+    "output_format": "Список пар `[new_numerator, common_denominator]` в исходном порядке.",
+    "sample_input": "convert_fracts([[1, 2], [1, 3], [1, 4]])",
+    "sample_output": "[[6, 12], [4, 12], [3, 12]]",
+    "tests": [
+      {
+        "input": "[[[1,2],[1,3],[1,4]]]",
+        "output": "[[6,12],[4,12],[3,12]]"
+      },
+      {
+        "input": "[[[69,130],[87,1310],[3,4]]]",
+        "output": "[[18078,34060],[2262,34060],[25545,34060]]"
+      },
+      {
+        "input": "[[[1,2]]]",
+        "output": "[[1,2]]"
+      },
+      {
+        "input": "[[]]",
+        "output": "[]"
+      },
+      {
+        "input": "[[[2,3],[5,7]]]",
+        "output": "[[14,21],[15,21]]"
+      },
+      {
+        "input": "[[[3,4],[1,2]]]",
+        "output": "[[3,4],[2,4]]"
+      }
+    ],
+    "mode": "function",
+    "entry_point": "convert_fracts",
+    "starter_code": "def convert_fracts(fractions):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu"
+  },
+  {
+    "id": "cw-5kyu-35",
+    "block": "cw-5kyu",
+    "block_title": "5 kyu",
+    "number": 35,
+    "code": "CW5-35",
+    "title": "Простые множители",
+    "statement": "По мотивам ката CodeWars 5 kyu «Primes in numbers».\n\n## Что нужно сделать\n\nДано натуральное число `n`. Разложите его на простые множители и верните строку в формате `(p1**k1)(p2**k2)...`, где `p1 < p2 < ...` — простые числа, а `k` — их степени. Если степень равна единице, `**1` не пишется. Для `n = 1` верните пустую строку.\n\n## Пример\n\n`prime_factors(7775460)` → `\"(2**2)(3**3)(5)(7)(11**2)(17)\"`\n\n## Что проверяется\n\nФункция `prime_factors(n)` возвращает строку и ничего не печатает. Проверяются простое число, степень двойки, несколько простых множителей и `n = 1`.",
+    "input_format": "`n` — целое число от 1 до 10^12.",
+    "output_format": "Строка с разложением на простые множители в указанном формате.",
+    "sample_input": "prime_factors(7775460)",
+    "sample_output": "(2**2)(3**3)(5)(7)(11**2)(17)",
+    "tests": [
+      {
+        "input": "[7775460]",
+        "output": "\"(2**2)(3**3)(5)(7)(11**2)(17)\""
+      },
+      {
+        "input": "[86240]",
+        "output": "\"(2**5)(5)(7**2)(11)\""
+      },
+      {
+        "input": "[2]",
+        "output": "\"(2)\""
+      },
+      {
+        "input": "[17]",
+        "output": "\"(17)\""
+      },
+      {
+        "input": "[100]",
+        "output": "\"(2**2)(5**2)\""
+      },
+      {
+        "input": "[1]",
+        "output": "\"\""
+      }
+    ],
+    "mode": "function",
+    "entry_point": "prime_factors",
+    "starter_code": "def prime_factors(n):\n    # ваш код\n    pass\n",
+    "time_limit_seconds": 8,
+    "budget_seconds": 30,
+    "course": "CodeWars",
+    "lesson": "5 kyu",
+    "method_note": "Делите число на 2, затем перебирайте нечётные делители до корня. Каждый найденный простой множитель добавляйте в ответ со степенью."
   }
 ]

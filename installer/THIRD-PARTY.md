@@ -16,6 +16,8 @@ upstream license texts.
 | NumPy | BSD-3-Clause | https://github.com/numpy/numpy |
 | Kaggle learntools | Apache-2.0 | https://github.com/Kaggle/learntools |
 | psutil | BSD-3-Clause | https://github.com/giampaolo/psutil |
+| py-mini-racer | ISC | https://github.com/sqreen/PyMiniRacer |
+| V8 | BSD-3-Clause | https://v8.dev/ |
 | CodeMirror 5 | MIT | https://github.com/codemirror/codemirror5 |
 
 The bundled CodeMirror license text is in `LICENSES/CodeMirror.txt`. The

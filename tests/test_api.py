@@ -93,6 +93,27 @@ def test_state_and_save(client: TestClient) -> None:
     assert len(state["tasks"]) == 5
 
 
+def test_saved_language_is_restored(client: TestClient) -> None:
+    session_id, config = _start_exam(client, "abramyan")
+    task_id = config["tasks"][0]["id"]
+    saved = client.post(
+        f"/api/exam/{session_id}/save",
+        json={
+            "task_id": task_id,
+            "code": "const n = Number(input());\nprint(n);\n",
+            "language": "javascript",
+        },
+    )
+    assert saved.status_code == 200
+    page = client.get(f"/exam/{session_id}")
+    assert page.status_code == 200
+    match = re.search(
+        rf'<textarea[^>]*data-code="{re.escape(task_id)}"[^>]*>', page.text
+    )
+    assert match is not None
+    assert 'data-language="javascript"' in match.group(0)
+
+
 def test_run_counts_attempts_and_rejects_after_limit(client: TestClient) -> None:
     session_id, config = _start(client)
     task_id = config["tasks"][0]["id"]

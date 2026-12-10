@@ -15,6 +15,11 @@ uv sync --extra dev
 
 echo "==> Building sandbox runner (onedir, includes pandas/numpy)"
 rm -rf build/runner-dist build/runner-work build/spec
+MINI_RACER="$(uv run python -c "import pathlib, py_mini_racer; p = pathlib.Path(py_mini_racer.__file__).parent; print(next(p.glob('libmini_racer*')))")"
+if [[ ! -f "$MINI_RACER" ]]; then
+  echo "mini_racer shared library not found" >&2
+  exit 1
+fi
 uv run pyinstaller \
   --clean --noconfirm --onedir \
   --name exam-runner \
@@ -24,6 +29,8 @@ uv run pyinstaller \
   --hidden-import pandas \
   --hidden-import numpy \
   --collect-data pandas \
+  --hidden-import py_mini_racer \
+  --add-binary "$MINI_RACER:." \
   --add-data "$ROOT/app/content/kaggle_learn/learntools:learntools" \
   --add-data "$ROOT/app/content/kaggle_learn/IPython:IPython" \
   --distpath build/runner-dist \

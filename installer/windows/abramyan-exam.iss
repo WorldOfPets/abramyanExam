@@ -1,5 +1,5 @@
 #define MyAppName "Abramyan Exam"
-#define MyAppVersion "1.6.0"
+#define MyAppVersion "1.7.0"
 #define MyAppPublisher "abramyanExam"
 #define MyAppExeName "abramyan-exam.exe"
 
@@ -36,6 +36,8 @@ Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\release\README.md"; DestDir: "{app}"; DestName: "README-USER.md"; Flags: ignoreversion
 Source: "..\..\installer\THIRD-PARTY.md"; DestDir: "{app}\LICENSES"; Flags: ignoreversion
 Source: "..\..\app\static\vendor\codemirror\LICENSE"; DestDir: "{app}\LICENSES"; DestName: "CodeMirror.txt"; Flags: ignoreversion
+Source: "..\..\installer\LICENSES\PyMiniRacer.txt"; DestDir: "{app}\LICENSES"; Flags: ignoreversion
+Source: "..\..\installer\LICENSES\V8.txt"; DestDir: "{app}\LICENSES"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

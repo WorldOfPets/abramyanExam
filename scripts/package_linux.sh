@@ -5,7 +5,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-VERSION="1.6.0"
+VERSION="1.7.0"
 BIN="$ROOT/release/abramyan-exam-linux-x86_64"
 ARCHIVE="$ROOT/release/abramyan-exam-linux-x86_64.tar.gz"
 DEB="$ROOT/release/abramyan-exam_${VERSION}_amd64.deb"
@@ -25,6 +25,8 @@ install -m 644 "$ROOT/README.md" "$STAGE/README.md"
 install -m 644 "$ROOT/release/README.md" "$STAGE/README-USER.md"
 install -d "$STAGE/LICENSES"
 install -m 644 "$ROOT/app/static/vendor/codemirror/LICENSE" "$STAGE/LICENSES/CodeMirror.txt"
+install -m 644 "$ROOT/installer/LICENSES/PyMiniRacer.txt" "$STAGE/LICENSES/PyMiniRacer.txt"
+install -m 644 "$ROOT/installer/LICENSES/V8.txt" "$STAGE/LICENSES/V8.txt"
 install -m 644 "$ROOT/installer/THIRD-PARTY.md" "$STAGE/LICENSES/THIRD-PARTY.md"
 (cd "$STAGE" && sha256sum abramyan-exam > SHA256SUMS)
 tar -czf "$ARCHIVE" -C "$STAGE" .
@@ -43,6 +45,8 @@ install -m 644 "$ROOT/app/static/icon.svg" "$DEB_ROOT/usr/share/icons/hicolor/sc
 install -m 644 "$ROOT/installer/THIRD-PARTY.md" "$DEB_ROOT/usr/share/doc/abramyan-exam/THIRD-PARTY.md"
 install -m 644 "$ROOT/release/README.md" "$DEB_ROOT/usr/share/doc/abramyan-exam/README-USER.md"
 install -m 644 "$ROOT/app/static/vendor/codemirror/LICENSE" "$DEB_ROOT/usr/share/doc/abramyan-exam/CodeMirror.txt"
+install -m 644 "$ROOT/installer/LICENSES/PyMiniRacer.txt" "$DEB_ROOT/usr/share/doc/abramyan-exam/PyMiniRacer.txt"
+install -m 644 "$ROOT/installer/LICENSES/V8.txt" "$DEB_ROOT/usr/share/doc/abramyan-exam/V8.txt"
 cat > "$DEB_ROOT/usr/share/applications/abramyan-exam.desktop" <<EOF
 [Desktop Entry]
 Type=Application
@@ -65,8 +69,8 @@ Maintainer: abramyanExam
 Depends: libc6 (>= 2.35)
 Recommends: chromium | google-chrome-stable | microsoft-edge-stable | firefox-esr | firefox
 Description: Protected desktop exams for Abramyan, CodeWars and Kaggle tasks
- A local Python exam application with three offline task packs, a 30 or 90
- minute timer, hidden tests, and a native kiosk guard for Windows and Linux.
+ A local Python exam application with three offline task packs, a 30, 60 or
+ 90 minute timer, hidden tests, and a native kiosk guard for Windows and Linux.
 EOF
 mkdir -p "$ROOT/release"
 dpkg-deb --build --root-owner-group "$DEB_ROOT" "$DEB" >/dev/null

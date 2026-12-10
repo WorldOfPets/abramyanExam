@@ -60,7 +60,7 @@ def test_session_authentication_and_view(repo: Repository, settings: Settings) -
     assert len(tasks) == 5
     view = build_exam_view(session, tasks, settings, at=1010.0)
     assert view["remaining_seconds"] == 30 * 60 - 10
-    assert all(task["attempts_left"] == 10 for task in view["tasks"])
+    assert all(task["attempts_left"] == 15 for task in view["tasks"])
     assert all("tests" not in task for task in view["tasks"])
 
 
@@ -149,8 +149,8 @@ def test_sweep_expires_and_bans(repo: Repository, settings: Settings) -> None:
 
 def test_per_exam_attempt_limits(settings: Settings) -> None:
     assert attempts_limit("kaggle", settings) == 15
-    assert attempts_limit("abramyan", settings) == 10
-    assert attempts_limit("codewars", settings) == 10
+    assert attempts_limit("abramyan", settings) == 15
+    assert attempts_limit("codewars", settings) == 15
 
 
 def test_output_comparison() -> None:

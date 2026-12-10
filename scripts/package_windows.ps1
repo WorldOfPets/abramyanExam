@@ -13,6 +13,8 @@ $Hash = (Get-FileHash $Exe -Algorithm SHA256).Hash.ToLower()
 $Readme = Join-Path $Root "README.md"
 $ThirdParty = Join-Path $Root "installer\THIRD-PARTY.md"
 $CodeMirrorLicense = Join-Path $Root "app\static\vendor\codemirror\LICENSE"
+$MiniRacerLicense = Join-Path $Root "installer\LICENSES\PyMiniRacer.txt"
+$V8License = Join-Path $Root "installer\LICENSES\V8.txt"
 
 $Portable = Join-Path $Root "release\abramyan-exam-windows-x86_64.zip"
 $Stage = Join-Path $env:TEMP ("abramyan-portable-" + [guid]::NewGuid().ToString("N"))
@@ -22,6 +24,8 @@ Copy-Item $Readme "$Stage\README.md"
 Copy-Item (Join-Path $Root "release\README.md") "$Stage\README-USER.md"
 Copy-Item $ThirdParty "$Stage\LICENSES\THIRD-PARTY.md"
 Copy-Item $CodeMirrorLicense "$Stage\LICENSES\CodeMirror.txt"
+Copy-Item $MiniRacerLicense "$Stage\LICENSES\PyMiniRacer.txt"
+Copy-Item $V8License "$Stage\LICENSES\V8.txt"
 Copy-Item "$Root\release\SHA256SUMS-windows" "$Stage\SHA256SUMS-windows"
 Compress-Archive -Path "$Stage\*" -DestinationPath $Portable -Force
 Remove-Item $Stage -Recurse -Force
@@ -37,6 +41,8 @@ Copy-Item $Readme "$Stage\README.md"
 Copy-Item (Join-Path $Root "release\README.md") "$Stage\README-USER.md"
 Copy-Item $ThirdParty "$Stage\LICENSES\THIRD-PARTY.md"
 Copy-Item $CodeMirrorLicense "$Stage\LICENSES\CodeMirror.txt"
+Copy-Item $MiniRacerLicense "$Stage\LICENSES\PyMiniRacer.txt"
+Copy-Item $V8License "$Stage\LICENSES\V8.txt"
 Copy-Item "$Root\release\SHA256SUMS-windows" "$Stage\SHA256SUMS-windows"
 @"
 Установка без прав администратора

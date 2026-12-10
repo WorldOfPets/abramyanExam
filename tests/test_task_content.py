@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from app.exam import public_task
 from app.tasks import (
     BLOCK_ORDER,
     all_tasks,
@@ -14,6 +15,7 @@ from app.tasks import (
     exams,
     tasks_by_block,
     tasks_by_exam,
+    tasks_by_id,
 )
 
 CONTENT = Path(__file__).resolve().parents[1] / "app" / "content"
@@ -44,12 +46,12 @@ def codewars_builder():
 
 
 def test_catalogue_has_expected_counts() -> None:
-    expected = {"abramyan": 100, "codewars": 50, "kaggle": 113}
+    expected = {"abramyan": 100, "codewars": 150, "kaggle": 113}
     assert {exam.id: len(tasks_by_exam()[exam.id]) for exam in exams()} == expected
-    assert len(all_tasks()) == 263
+    assert len(all_tasks()) == 363
     catalog = {item["id"]: item for item in exam_catalog()}
     assert catalog["abramyan"]["task_count"] == 100
-    assert catalog["codewars"]["task_count"] == 50
+    assert catalog["codewars"]["task_count"] == 150
     assert catalog["kaggle"]["task_count"] == 113
 
 
@@ -107,16 +109,24 @@ def test_abramyan_reference_solutions(abramyan_builder) -> None:
         assert sample == task.sample_output, task.id
 
 
+def test_method_notes_are_exposed_for_complex_tasks() -> None:
+    task = tasks_by_id()["cw-5kyu-02"]
+    assert task.method_note
+    assert "hex" in task.method_note.lower()
+    public = public_task(task, "codewars")
+    assert public["method_note"] == task.method_note
+
+
 def test_codewars_pack_matches_generator(codewars_builder) -> None:
     tasks, solvers = codewars_builder.build_tasks()
     stored = {task.id: task for task in tasks_by_exam()["codewars"]}
     assert set(stored) == {task["id"] for task in tasks}
-    assert len(tasks) == 50
+    assert len(tasks) == 150
     assert Counter(task["block"] for task in tasks) == {
-        "cw-8kyu": 15,
-        "cw-7kyu": 15,
-        "cw-6kyu": 10,
-        "cw-5kyu": 10,
+        "cw-8kyu": 40,
+        "cw-7kyu": 40,
+        "cw-6kyu": 35,
+        "cw-5kyu": 35,
     }
     for item in tasks:
         task = stored[item["id"]]

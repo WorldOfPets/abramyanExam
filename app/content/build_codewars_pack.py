@@ -406,6 +406,11 @@ SPECS: list[dict[str, Any]] = [
             "    pass\n"
         ),
         "sample_call": "make_readable(359999)",
+        "method_note": (
+            "Сначала выделите часы, минуты и секунды через целочисленное "
+            "деление и остаток: `h = seconds // 3600`, `m = (seconds % 3600) // 60`, "
+            "`s = seconds % 60`. Затем выведите каждое число двумя цифрами."
+        ),
         "cases": [
             ([359999], "99:59:59"),
             ([0], "00:00:00"),
@@ -441,6 +446,11 @@ SPECS: list[dict[str, Any]] = [
             "    pass\n"
         ),
         "sample_call": "rgb(148, 0, 211)",
+        "method_note": (
+            "Сначала ограничьте каждую компоненту диапазоном 0–255. Затем "
+            "переведите её в hex и дополните нулём до двух цифр: `148 → 94`, "
+            "`0 → 00`, `211 → D3`. Итог — три пары без `#`."
+        ),
         "cases": [
             ([148, 0, 211], "9400D3"),
             ([255, 255, 255], "FFFFFF"),
@@ -494,6 +504,7 @@ def build_tasks() -> tuple[list[dict[str, Any]], dict[str, Callable[[str], str]]
             "tests": tests,
             "mode": "function",
             "entry_point": spec["entry_point"],
+            "method_note": spec.get("method_note", ""),
             "starter_code": spec["starter_code"],
             "time_limit_seconds": 8,
             "budget_seconds": 30,

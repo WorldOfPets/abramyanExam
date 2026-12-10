@@ -18,6 +18,8 @@
     solved: {},
     attempts: {},
     totals: {},
+    languages: {},
+    codeCache: {},
     saveTimers: new Map(),
     saveChains: new Map(),
     announced: new Set(),
@@ -30,6 +32,18 @@
     "zip", "math", "sqrt", "pi", "if", "elif", "else", "for", "while", "def",
     "return", "True", "False", "None", "and", "or", "not", "in", "is", "break",
     "continue", "try", "except", "pass", "import", "from",
+  ];
+  const JS_HINTS = [
+    "break", "case", "catch", "class", "const", "continue", "debugger",
+    "default", "delete", "do", "else", "export", "extends", "finally", "for",
+    "function", "if", "import", "in", "instanceof", "let", "new", "return",
+    "super", "switch", "this", "throw", "try", "typeof", "var", "void",
+    "while", "with", "yield", "async", "await", "true", "false", "null",
+    "undefined", "console", "log", "print", "input", "Math", "Number",
+    "String", "Boolean", "Array", "Object", "JSON", "parseInt", "parseFloat",
+    "isNaN", "map", "filter", "reduce", "forEach", "join", "split", "slice",
+    "length", "push", "pop", "sort", "includes", "indexOf", "trim",
+    "toString",
   ];
 
   const tabId = window.crypto && typeof window.crypto.randomUUID === "function"
@@ -309,13 +323,13 @@
     label.textContent = `${cursor.line + 1}:${cursor.ch + 1}`;
   }
 
-  function pythonHint(editor) {
+  function wordHint(editor, hints) {
     const cursor = editor.getCursor();
     const before = editor.getLine(cursor.line).slice(0, cursor.ch);
-    const match = before.match(/[A-Za-z_]\w*$/);
+    const match = before.match(/[A-Za-z_$][\w$]*$/);
     if (!match) return null;
     const word = match[0];
-    const list = PY_HINTS.filter((hint) =>
+    const list = hints.filter((hint) =>
       hint.toLowerCase().startsWith(word.toLowerCase())
     );
     if (!list.length) return null;
@@ -326,19 +340,55 @@
     };
   }
 
+  function pythonHint(editor) {
+    return wordHint(editor, PY_HINTS);
+  }
+
+  function javascriptHint(editor) {
+    return wordHint(editor, JS_HINTS);
+  }
+
+  function hintFor(taskId) {
+    return (state.languages[taskId] || "python") === "python"
+      ? pythonHint
+      : javascriptHint;
+  }
+
   function showHints(taskId) {
     const editor = editors.get(taskId);
     if (!editor) return;
     editor.focus();
-    editor.showHint({ hint: pythonHint, completeSingle: false });
+    editor.showHint({ hint: hintFor(taskId), completeSingle: false });
+  }
+
+  function setLanguage(taskId, language) {
+    const editor = editors.get(taskId);
+    const textarea = document.querySelector(`[data-code="${taskId}"]`);
+    if (!editor || !textarea || language === state.languages[taskId]) return;
+    const previous = state.languages[taskId] || "python";
+    if (!state.codeCache[taskId]) state.codeCache[taskId] = {};
+    state.codeCache[taskId][previous] = editor.getValue();
+    const fallback =
+      language === "javascript"
+        ? textarea.dataset.starterJs
+        : textarea.dataset.starterPython;
+    const next = state.codeCache[taskId][language] ?? fallback ?? "";
+    state.languages[taskId] = language;
+    editor.setOption("mode", language === "javascript" ? "javascript" : "python");
+    editor.setValue(next);
+    $$(`[data-language-task="${taskId}"]`).forEach((button) => {
+      button.classList.toggle("active", button.dataset.language === language);
+    });
+    queueSave(taskId, true);
   }
 
   function setupEditors() {
     if (!window.CodeMirror) return;
     $$("[data-code]").forEach((textarea) => {
       const taskId = textarea.dataset.code;
+      state.languages[taskId] = textarea.dataset.language || "python";
       const editor = window.CodeMirror.fromTextArea(textarea, {
-        mode: "python",
+        mode: state.languages[taskId] === "javascript" ? "javascript" : "python",
         theme: "exam-dark",
         lineNumbers: true,
         indentUnit: 4,
@@ -359,7 +409,8 @@
           "Shift-Tab": (cm) => cm.indentSelection("subtract"),
           "Ctrl-Enter": () => runTask(taskId),
           "Cmd-Enter": () => runTask(taskId),
-          "Ctrl-Space": (cm) => cm.showHint({ hint: pythonHint, completeSingle: false }),
+          "Ctrl-Space": (cm) =>
+            cm.showHint({ hint: hintFor(taskId), completeSingle: false }),
           "Ctrl-/": "toggleComment",
           "Cmd-/": "toggleComment",
           "Ctrl-F": "find",
@@ -374,6 +425,11 @@
       if (input) input.setAttribute("aria-label", `Код решения ${taskId}`);
       editors.set(taskId, editor);
       updateCursor(taskId, editor);
+    });
+    $$("[data-language-task]").forEach((button) => {
+      button.addEventListener("click", () => {
+        setLanguage(button.dataset.languageTask, button.dataset.language);
+      });
     });
     requestAnimationFrame(() => editors.forEach((editor) => editor.refresh()));
   }
@@ -408,7 +464,11 @@
     }
     setSaveStatus(taskId, "сохранение…", true);
     try {
-      const { response, data } = await postJson(cfg.saveUrl, { task_id: taskId, code });
+      const { response, data } = await postJson(cfg.saveUrl, {
+        task_id: taskId,
+        code,
+        language: state.languages[taskId] || "python",
+      });
       if (response.status === 403) return redirectToBanned();
       if (!response.ok) {
         if (data.status === "banned") return redirectToBanned();
@@ -456,7 +516,11 @@
     writeResult(taskId, "Выполняем скрытые тесты…", "warn");
 
     try {
-      const { response, data } = await postJson(cfg.runUrl, { task_id: taskId, code });
+      const { response, data } = await postJson(cfg.runUrl, {
+        task_id: taskId,
+        code,
+        language: state.languages[taskId] || "python",
+      });
       if (response.status === 403) return redirectToBanned();
 
       if (data.status === "banned") return redirectToBanned();
@@ -766,6 +830,197 @@
     if (!state.fullscreenArmed || state.finished || state.navigating || state.banSent) return;
     sendViolation("fullscreen_exit");
   }
+
+  // ---------------------------------------------------------------- calculator
+  const calculatorModal = $("#calculator-modal");
+  const calculatorDisplay = $("#calculator-display");
+  const calculatorError = $("#calculator-error");
+  const calculatorButton = $("#calculator-button");
+  let calculatorTrigger = null;
+
+  function calcTokens(expression) {
+    const tokens = [];
+    let index = 0;
+    while (index < expression.length) {
+      const char = expression[index];
+      if (/\s/.test(char)) {
+        index += 1;
+        continue;
+      }
+      if (/[0-9.]/.test(char)) {
+        let number = "";
+        let dots = 0;
+        while (index < expression.length && /[0-9.]/.test(expression[index])) {
+          if (expression[index] === ".") dots += 1;
+          if (dots > 1) throw new Error("Лишняя точка");
+          number += expression[index];
+          index += 1;
+        }
+        if (number === ".") throw new Error("Не число");
+        tokens.push(number);
+        continue;
+      }
+      if ("+-*/%()".includes(char)) {
+        tokens.push(char);
+        index += 1;
+        continue;
+      }
+      throw new Error("Недопустимый символ");
+    }
+    return tokens;
+  }
+
+  function calcEvaluate(expression) {
+    const tokens = calcTokens(expression);
+    if (!tokens.length) throw new Error("Пустое выражение");
+    const output = [];
+    const operators = [];
+    const precedence = { "+": 1, "-": 1, "*": 2, "/": 2, "%": 2, "u-": 3 };
+    let previous = null;
+    for (const token of tokens) {
+      if (/^[0-9.]+$/.test(token)) {
+        output.push(Number(token));
+      } else if (token === "(") {
+        operators.push(token);
+      } else if (token === ")") {
+        while (operators.length && operators[operators.length - 1] !== "(") {
+          output.push(operators.pop());
+        }
+        if (!operators.length) throw new Error("Лишняя )");
+        operators.pop();
+      } else if (precedence[token]) {
+        const unary = token === "-" && (previous === null || previous === "(" || precedence[previous]);
+        if (unary) {
+          operators.push("u-");
+        } else {
+          while (
+            operators.length
+            && operators[operators.length - 1] !== "("
+            && precedence[operators[operators.length - 1]] >= precedence[token]
+          ) {
+            output.push(operators.pop());
+          }
+          operators.push(token);
+        }
+      }
+      previous = token;
+    }
+    while (operators.length) {
+      const operator = operators.pop();
+      if (operator === "(") throw new Error("Лишняя (");
+      output.push(operator);
+    }
+    const stack = [];
+    for (const token of output) {
+      if (typeof token === "number") {
+        stack.push(token);
+        continue;
+      }
+      if (token === "u-") {
+        if (!stack.length) throw new Error("Недостаточно чисел");
+        stack.push(-stack.pop());
+        continue;
+      }
+      if (stack.length < 2) throw new Error("Недостаточно чисел");
+      const right = stack.pop();
+      const left = stack.pop();
+      if (token === "+") stack.push(left + right);
+      else if (token === "-") stack.push(left - right);
+      else if (token === "*") stack.push(left * right);
+      else if (token === "/") {
+        if (right === 0) throw new Error("Деление на ноль");
+        stack.push(left / right);
+      } else if (token === "%") {
+        if (right === 0) throw new Error("Деление на ноль");
+        stack.push(left % right);
+      }
+    }
+    if (stack.length !== 1 || !Number.isFinite(stack[0])) {
+      throw new Error("Ошибка выражения");
+    }
+    return String(Math.round(stack[0] * 1e12) / 1e12);
+  }
+
+  function updateCalculatorDisplay(value) {
+    if (!calculatorDisplay) return;
+    calculatorDisplay.textContent = value || "0";
+  }
+
+  function calculatorInput(key) {
+    if (!calculatorDisplay) return;
+    if (calculatorError) calculatorError.textContent = "";
+    let value = calculatorDisplay.textContent === "0" ? "" : calculatorDisplay.textContent;
+    if (key === "C") {
+      updateCalculatorDisplay("0");
+      return;
+    }
+    if (key === "back") {
+      updateCalculatorDisplay(value.slice(0, -1) || "0");
+      return;
+    }
+    if (key === "neg") {
+      updateCalculatorDisplay(value.startsWith("-") ? value.slice(1) : `-${value}`);
+      return;
+    }
+    if (key === "=") {
+      try {
+        updateCalculatorDisplay(calcEvaluate(value || "0"));
+      } catch (error) {
+        if (calculatorError) calculatorError.textContent = error.message;
+      }
+      return;
+    }
+    if (key === "." && /(^|[+\-*/%(])\.?$/.test(value)) {
+      // Allow decimals after an operator or at the start.
+    }
+    updateCalculatorDisplay(value + key);
+  }
+
+  function openCalculator() {
+    if (!calculatorModal) return;
+    calculatorTrigger = document.activeElement;
+    calculatorModal.hidden = false;
+    updateCalculatorDisplay("0");
+    if (calculatorError) calculatorError.textContent = "";
+    setTimeout(() => calculatorDisplay?.focus(), 0);
+  }
+
+  function closeCalculator() {
+    if (!calculatorModal) return;
+    calculatorModal.hidden = true;
+    calculatorTrigger?.focus?.();
+  }
+
+  calculatorButton?.addEventListener("click", openCalculator);
+  $("#calculator-close")?.addEventListener("click", closeCalculator);
+  calculatorModal?.addEventListener("click", (event) => {
+    if (event.target === calculatorModal) closeCalculator();
+  });
+  $$("[data-calc]").forEach((button) => {
+    button.addEventListener("click", () => calculatorInput(button.dataset.calc));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!calculatorModal || calculatorModal.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeCalculator();
+      return;
+    }
+    if (event.key === "Enter" || event.key === "=") {
+      event.preventDefault();
+      calculatorInput("=");
+      return;
+    }
+    if (event.key === "Backspace") {
+      event.preventDefault();
+      calculatorInput("back");
+      return;
+    }
+    if (/^[0-9.+\-*/%()]$/.test(event.key)) {
+      event.preventDefault();
+      calculatorInput(event.key);
+    }
+  });
 
   // ---------------------------------------------------------------- wiring
   $$("[data-task-tab]").forEach((tab) => {

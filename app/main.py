@@ -62,6 +62,7 @@ templates = Jinja2Templates(directory=str(TEMPLATE_DIR))
 class CodePayload(BaseModel):
     task_id: str = Field(min_length=1, max_length=40)
     code: str = Field(default="", max_length=100_000)
+    language: str = Field(default="python", pattern="^(python|javascript)$")
 
 
 class ViolationPayload(BaseModel):
@@ -114,7 +115,58 @@ def _inline_code(value: object) -> Markup:
     return Markup(rendered)
 
 
+def _markdown_lite(value: object) -> Markup:
+    """Render the small Markdown subset used by task statements."""
+
+    def inline(chunk: str) -> str:
+        rendered = html_module.escape(chunk)
+        rendered = re.sub(r"`([^`]+)`", r"<code>\1</code>", rendered)
+        return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", rendered)
+
+    blocks: list[str] = []
+    paragraph: list[str] = []
+    items: list[str] = []
+
+    def flush_paragraph() -> None:
+        if paragraph:
+            blocks.append(
+                "<p>" + "<br>".join(inline(line) for line in paragraph) + "</p>"
+            )
+            paragraph.clear()
+
+    def flush_items() -> None:
+        if items:
+            body = "".join(f"<li>{inline(item)}</li>" for item in items)
+            blocks.append(f"<ul>{body}</ul>")
+            items.clear()
+
+    for raw_line in str(value).replace("\r\n", "\n").split("\n"):
+        line = raw_line.strip()
+        if not line:
+            flush_paragraph()
+            flush_items()
+            continue
+        if line.startswith("## "):
+            flush_paragraph()
+            flush_items()
+            blocks.append(f"<h4>{inline(line[3:].strip())}</h4>")
+        elif line.startswith("# "):
+            flush_paragraph()
+            flush_items()
+            blocks.append(f"<h4>{inline(line[2:].strip())}</h4>")
+        elif line.startswith("- "):
+            flush_paragraph()
+            items.append(line[2:].strip())
+        else:
+            flush_items()
+            paragraph.append(line)
+    flush_paragraph()
+    flush_items()
+    return Markup("\n".join(blocks))
+
+
 templates.env.filters["ts"] = _format_ts
+templates.env.filters["markdown_lite"] = _markdown_lite
 templates.env.filters["inline_code"] = _inline_code
 templates.env.globals["status_labels"] = STATUS_LABELS
 templates.env.globals["reason_labels"] = REASON_LABELS
@@ -239,7 +291,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Экзамен: Абрамян, CodeWars, Kaggle",
-        version="1.6.0",
+        version="1.7.0",
         lifespan=lifespan,
     )
     application.state.settings = settings
@@ -417,7 +469,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return JSONResponse(
                 {"error": "code_too_long", "limit": settings.max_code_chars}, status_code=413
             )
-        repo.save_code(session_id, payload.task_id, code)
+        language = "python" if session["exam_id"] == "kaggle" else payload.language
+        repo.save_code(session_id, payload.task_id, code, language=language)
         return JSONResponse({"ok": True, "saved_at": time.time()})
 
     @application.post("/api/exam/{session_id}/run")
@@ -458,11 +511,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 status_code=429 if error == "attempts_exhausted" else 409,
             )
         assert attempt is not None
-        repo.save_code(session_id, payload.task_id, code)
+        language = payload.language
+        if task.mode == "notebook" or session["exam_id"] == "kaggle":
+            language = "python"
+        repo.save_code(
+            session_id, payload.task_id, code, language=language
+        )
         if task.mode == "notebook":
             outcome = run_notebook(code, task, settings)
         elif task.mode == "function":
-            outcome = run_function_tests(code, task, settings)
+            outcome = run_function_tests(code, task, settings, language=language)
         else:
             outcome = run_tests(
                 code,
@@ -470,6 +528,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 settings,
                 timeout_seconds=task.time_limit_seconds,
                 budget_seconds=task.budget_seconds,
+                language=language,
             )
         repo.record_result(
             session_id,

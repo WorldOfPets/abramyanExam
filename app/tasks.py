@@ -74,6 +74,7 @@ class Task:
     check_code: str = ""
     question_var: str = "q1"
     entry_point: str = ""
+    method_note: str = ""
     source_url: str = ""
     course: str = ""
     lesson: str = ""
@@ -168,6 +169,7 @@ def all_tasks() -> tuple[Task, ...]:
                     check_code=item.get("check_code", ""),
                     question_var=item.get("question_var", "q1"),
                     entry_point=item.get("entry_point", ""),
+                    method_note=item.get("method_note", ""),
                     source_url=item.get("source_url", ""),
                     course=item.get("course", ""),
                     lesson=item.get("lesson", ""),

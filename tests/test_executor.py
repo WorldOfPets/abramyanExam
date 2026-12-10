@@ -34,6 +34,24 @@ def test_correct_solution_passes_all_tests(settings: Settings) -> None:
     assert outcome.solved
 
 
+def test_javascript_stdin_solution(settings: Settings) -> None:
+    task = tasks_by_id()["integer-01"]
+    code = "const l = Number(input());\nprint(Math.floor(l / 100));\n"
+    outcome = run_tests(code, task.tests, settings, language="javascript")
+    assert outcome.solved
+
+
+def test_javascript_function_solution(settings: Settings) -> None:
+    task = tasks_by_id()["cw-8kyu-01"]
+    code = (
+        "function positive_sum(numbers) {\n"
+        "  return numbers.filter((x) => x > 0).reduce((a, b) => a + b, 0);\n"
+        "}\n"
+    )
+    outcome = run_function_tests(code, task, settings, language="javascript")
+    assert outcome.solved
+
+
 def test_debug_print_is_ignored_and_returned(settings: Settings) -> None:
     task = tasks_by_id()["integer-01"]
     code = "l = int(input())\nprint('DEBUG:', l)\nprint(l // 100)\n"

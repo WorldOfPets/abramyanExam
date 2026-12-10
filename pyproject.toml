@@ -1,6 +1,6 @@
 [project]
 name = "abramyan-exam"
-version = "1.6.0"
+version = "1.7.0"
 description = "Защищённые экзамены: Абрамян, CodeWars и Kaggle"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -11,6 +11,7 @@ dependencies = [
     "python-multipart>=0.0.12",
     "psutil>=6.0.0",
     "pandas>=2.2.0",
+    "py-mini-racer>=0.6.0",
     "python-xlib>=0.33; sys_platform == 'linux'",
 ]
 

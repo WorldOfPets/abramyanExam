@@ -27,6 +27,7 @@
       <b id="timer" role="timer">{{ "%02d:%02d"|format(view.remaining_seconds // 60, view.remaining_seconds % 60) }}</b>
       <span id="time-status" class="sr-only" role="status" aria-live="polite"></span>
     </div>
+    <button class="btn btn-ghost" id="calculator-button" type="button">Калькулятор</button>
     <button class="btn btn-ghost" id="finish-button" type="button">Завершить</button>
   </div>
 </header>
@@ -82,7 +83,7 @@
                 {% endif %}
               </div>
             {% else %}
-              <div class="statement">{{ task.statement|inline_code }}</div>
+              <div class="statement statement-markdown">{{ task.statement|markdown_lite }}</div>
               <div class="io-grid">
                 <div class="io-card">
                   <span>{% if task.mode == "function" %}Аргументы{% else %}Формат ввода{% endif %}</span>
@@ -118,11 +119,26 @@
                 </div>
               {% endif %}
             {% endif %}
+            {% if task.method_note %}
+              <details class="notebook-note method-note">
+                <summary>Подсказка по методу</summary>
+                <p>{{ task.method_note|inline_code }}</p>
+              </details>
+            {% endif %}
           </section>
 
           <section class="editor-block">
             <div class="editor-head">
-              <span>Решение на Python</span>
+              <span>Решение</span>
+              {% if view.exam.id in ("abramyan", "codewars") %}
+                <div class="language-switch" data-language-switch="{{ task.id }}"
+                     role="group" aria-label="Язык программирования">
+                  <button class="language-button {% if task.saved_language != 'javascript' %}active{% endif %}"
+                          type="button" data-language="python" data-language-task="{{ task.id }}">Python</button>
+                  <button class="language-button {% if task.saved_language == 'javascript' %}active{% endif %}"
+                          type="button" data-language="javascript" data-language-task="{{ task.id }}">JavaScript</button>
+                </div>
+              {% endif %}
               <span class="editor-meta">
                 <span class="editor-cursor" data-cursor="{{ task.id }}">1:1</span>
                 <span class="save-status" data-save-status="{{ task.id }}">сохранено</span>
@@ -130,12 +146,11 @@
             </div>
             <textarea class="code-editor" data-code="{{ task.id }}" spellcheck="false"
                       autocomplete="off" autocapitalize="off" wrap="off"
+                      data-language="{{ task.saved_language }}"
+                      data-starter-python="{{ task.starter_code }}"
+                      data-starter-js="{{ task.starter_code_js }}"
                       maxlength="{{ config.maxCodeChars }}"
-                      aria-label="Код решения {{ task.code }}">{% if task.saved_code %}{{ task.saved_code }}{% elif task.mode == "notebook" %}{{ task.starter_code }}{% elif task.mode == "function" %}{{ task.starter_code }}{% elif view.exam.id == "kaggle" %}# dataset: входной CSV уже открыт как файловый объект
-# import pandas as pd
-# df = pd.read_csv(dataset)
-# Выведите ответ через print(){% else %}# {{ task.code }}
-# Читайте данные через input(), выводите ответ через print(){% endif %}</textarea>
+                      aria-label="Код решения {{ task.code }}">{% if task.saved_code %}{{ task.saved_code }}{% elif task.saved_language == "javascript" %}{{ task.starter_code_js }}{% else %}{{ task.starter_code }}{% endif %}</textarea>
             <div class="editor-actions">
               <div class="editor-buttons">
                 <button class="btn run-button" type="button" data-run="{{ task.id }}"
@@ -192,11 +207,50 @@
   </div>
 </div>
 
+<div class="modal calculator-modal" id="calculator-modal" hidden>
+  <div class="modal-card calculator-card" role="dialog" aria-modal="true"
+       aria-labelledby="calculator-title">
+    <div class="calculator-head">
+      <h2 id="calculator-title">Калькулятор</h2>
+      <button class="calculator-close" type="button" id="calculator-close"
+              aria-label="Закрыть калькулятор">×</button>
+    </div>
+    <output class="calculator-display" id="calculator-display" tabindex="-1"
+            aria-live="polite">0</output>
+    <div class="calculator-grid">
+      <button type="button" data-calc="C" class="calc-key calc-clear">C</button>
+      <button type="button" data-calc="(" class="calc-key">(</button>
+      <button type="button" data-calc=")" class="calc-key">)</button>
+      <button type="button" data-calc="back" class="calc-key" aria-label="Удалить символ">⌫</button>
+      <button type="button" data-calc="7" class="calc-key">7</button>
+      <button type="button" data-calc="8" class="calc-key">8</button>
+      <button type="button" data-calc="9" class="calc-key">9</button>
+      <button type="button" data-calc="/" class="calc-key calc-op">÷</button>
+      <button type="button" data-calc="4" class="calc-key">4</button>
+      <button type="button" data-calc="5" class="calc-key">5</button>
+      <button type="button" data-calc="6" class="calc-key">6</button>
+      <button type="button" data-calc="*" class="calc-key calc-op">×</button>
+      <button type="button" data-calc="1" class="calc-key">1</button>
+      <button type="button" data-calc="2" class="calc-key">2</button>
+      <button type="button" data-calc="3" class="calc-key">3</button>
+      <button type="button" data-calc="-" class="calc-key calc-op">−</button>
+      <button type="button" data-calc="0" class="calc-key">0</button>
+      <button type="button" data-calc="." class="calc-key">.</button>
+      <button type="button" data-calc="%" class="calc-key calc-op">%</button>
+      <button type="button" data-calc="+" class="calc-key calc-op">+</button>
+      <button type="button" data-calc="neg" class="calc-key">±</button>
+      <button type="button" data-calc="=" class="calc-key calc-equals">=</button>
+    </div>
+    <p class="calculator-error" id="calculator-error" role="alert"></p>
+  </div>
+</div>
+
 <script type="application/json" id="exam-config">{{ config|tojson }}</script>
 {% endblock %}
 {% block scripts %}
 <script src="/static/vendor/codemirror/codemirror.js" defer></script>
 <script src="/static/vendor/codemirror/mode/python/python.js" defer></script>
+<script src="/static/vendor/codemirror/mode/javascript/javascript.js" defer></script>
 <script src="/static/vendor/codemirror/addon/edit/closebrackets.js" defer></script>
 <script src="/static/vendor/codemirror/addon/edit/matchbrackets.js" defer></script>
 <script src="/static/vendor/codemirror/addon/selection/active-line.js" defer></script>
