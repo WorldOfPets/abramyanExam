@@ -5,7 +5,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-VERSION="1.5.0"
+VERSION="1.6.0"
 BIN="$ROOT/release/abramyan-exam-linux-x86_64"
 ARCHIVE="$ROOT/release/abramyan-exam-linux-x86_64.tar.gz"
 DEB="$ROOT/release/abramyan-exam_${VERSION}_amd64.deb"

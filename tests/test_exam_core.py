@@ -10,7 +10,7 @@ from app.config import Settings
 from app.db import Repository
 from app.exam import attempts_limit, build_exam_view, choose_tasks, start_exam
 from app.grading import compare_output
-from app.tasks import BLOCK_ORDER
+from app.tasks import BLOCK_ORDER, get_exam
 
 
 @pytest.fixture
@@ -27,6 +27,14 @@ def test_choose_tasks_one_per_block() -> None:
     tasks = choose_tasks()
     assert len(tasks) == 5
     assert {task.block for task in tasks} == set(BLOCK_ORDER)
+
+
+def test_kaggle_ticket_covers_every_course() -> None:
+    tasks = choose_tasks("kaggle", rng=random.Random(11))
+    assert len(tasks) == 17
+    assert {task.block for task in tasks} == {
+        section.id for section in get_exam("kaggle").sections
+    }
 
 
 def test_codewars_ticket_has_requested_kyu_distribution() -> None:
@@ -159,7 +167,7 @@ def test_exam_durations_and_task_sets(repo: Repository, settings: Settings) -> N
     for exam_id, minutes, count in (
         ("abramyan", 30, 5),
         ("codewars", 60, 10),
-        ("kaggle", 90, 10),
+        ("kaggle", 90, 17),
     ):
         session_id, _ = start_exam(
             repo, settings, f"Student {exam_id}", None, at=1000.0, exam_id=exam_id
@@ -174,4 +182,6 @@ def test_exam_durations_and_task_sets(repo: Repository, settings: Settings) -> N
             assert len({row["block"] for row in rows}) == 5
         if exam_id == "codewars":
             assert len({row["block"] for row in rows}) == 4
+        if exam_id == "kaggle":
+            assert len({row["block"] for row in rows}) == 17
 

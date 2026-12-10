@@ -37,7 +37,7 @@ def start_exam(client: httpx.Client, exam_id: str) -> tuple[str, dict]:
     response.raise_for_status()
     config = parse_config(response.text)
     assert config["examId"] == exam_id, config
-    expected = 10 if exam_id in {"kaggle", "codewars"} else 5
+    expected = 17 if exam_id == "kaggle" else (10 if exam_id == "codewars" else 5)
     assert len(config["tasks"]) == expected, config
     return config["sessionId"], config
 

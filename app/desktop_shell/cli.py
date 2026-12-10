@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
     if args.version:
-        print("abramyan-exam 1.5.0")
+        print("abramyan-exam 1.6.0")
         return 0
     settings = _settings(args)
     _setup_logging(settings.data_dir)

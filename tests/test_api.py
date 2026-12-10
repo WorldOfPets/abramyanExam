@@ -307,7 +307,7 @@ def test_start_codewars_exam(client: TestClient) -> None:
 def test_start_kaggle_exam(client: TestClient) -> None:
     session_id, config = _start_exam(client, "kaggle")
     assert config["examId"] == "kaggle"
-    assert len(config["tasks"]) == 10
+    assert len(config["tasks"]) == 17
     assert all(task["id"].startswith("kl-") for task in config["tasks"])
     assert config["remainingSeconds"] > 5300
     page = client.get(f"/exam/{session_id}")
