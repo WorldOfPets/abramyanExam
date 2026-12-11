@@ -13,7 +13,7 @@ if [[ ! -x "$BIN" ]]; then
   exit 1
 fi
 
-EXAM_PORT="$PORT" EXAM_DATA_DIR="$DATA_DIR" EXAM_OPEN_BROWSER=0 "$BIN" >"$LOG" 2>&1 &
+EXAM_PORT="$PORT" EXAM_DATA_DIR="$DATA_DIR" EXAM_OPEN_BROWSER=0 "$BIN" --web --no-browser >"$LOG" 2>&1 &
 PID=$!
 cleanup() {
   kill "$PID" 2>/dev/null || true

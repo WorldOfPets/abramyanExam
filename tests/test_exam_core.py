@@ -190,6 +190,19 @@ def test_output_comparison() -> None:
     assert not compare_output("1.0", "1.1")
     assert not compare_output("1", "1\nподсказка")
 
+
+def test_output_comparison_json_mode() -> None:
+    assert compare_output('"a b"', '"a b"', json_mode=True)
+    assert compare_output('["Hello","hEllo"]', '["Hello", "hEllo"]', json_mode=True)
+    assert compare_output('{"value": 1.0000001}', '{"value": 1}', json_mode=True)
+    assert compare_output('"42"', '"42"', json_mode=True)
+    # Whitespace inside JSON strings is significant.
+    assert not compare_output('"a b"', '"a  b"', json_mode=True)
+    assert not compare_output('"ha ha "', '"ha ha"', json_mode=True)
+    assert not compare_output('["  *  "]', '[" * "]', json_mode=True)
+    assert not compare_output('"x"', '"y"', json_mode=True)
+    assert not compare_output('"x"', "x", json_mode=True)
+
 def test_exam_durations_and_task_sets(repo: Repository, settings: Settings) -> None:
     for exam_id, minutes, count in (
         ("abramyan", 30, 5),

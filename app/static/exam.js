@@ -1009,6 +1009,21 @@
   });
   document.addEventListener("keydown", (event) => {
     if (!calculatorModal || calculatorModal.hidden) return;
+    if (event.key === "Tab") {
+      const focusable = Array.from(
+        calculatorModal.querySelectorAll(
+          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((element) => !element.hidden);
+      if (focusable.length) {
+        event.preventDefault();
+        const current = focusable.indexOf(document.activeElement);
+        const step = event.shiftKey ? -1 : 1;
+        const next = (current + step + focusable.length) % focusable.length;
+        focusable[next].focus();
+      }
+      return;
+    }
     if (event.key === "Escape") {
       event.preventDefault();
       closeCalculator();

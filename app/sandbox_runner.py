@@ -198,8 +198,20 @@ def check_ast(tree: ast.AST, *, notebook: bool = False) -> None:
                 if alias.name not in ALLOWED_IMPORTS:
                     raise PermissionError(f"import {alias.name} is not allowed")
         elif isinstance(node, ast.ImportFrom):
-            if node.module not in ALLOWED_IMPORTS:
-                raise PermissionError(f"import from {node.module} is not allowed")
+            module = node.module or ""
+            if module not in ALLOWED_IMPORTS:
+                raise PermissionError(f"import from {module} is not allowed")
+            for alias in node.names:
+                # ``from pandas import read_pickle`` would bypass the SafePandas
+                # proxy, so reject the same helpers that the proxy blocks.
+                if module == "pandas" and (
+                    alias.name == "*"
+                    or alias.name in BLOCKED_PANDAS
+                    or (alias.name.startswith("read_") and alias.name != "read_csv")
+                ):
+                    raise PermissionError(f"import {alias.name} from pandas is not allowed")
+                if module == "operator" and alias.name in {"attrgetter", "methodcaller"}:
+                    raise PermissionError(f"import {alias.name} is not allowed")
         elif isinstance(node, ast.Name):
             if node.id == "____":
                 continue
@@ -209,6 +221,10 @@ def check_ast(tree: ast.AST, *, notebook: bool = False) -> None:
             attr = node.attr
             if attr.startswith("__"):
                 raise PermissionError("dunder attributes are not allowed")
+            if attr in {"methodcaller", "attrgetter"}:
+                # These helpers build arbitrary method calls, which would let a
+                # submission reach blocked methods such as DataFrame.to_csv.
+                raise PermissionError(f"attribute {attr} is not allowed")
             if attr.startswith("to_") or attr in {"save", "savefig", "write", "writelines"}:
                 raise PermissionError(f"attribute {attr} is not allowed")
             if notebook and (attr == "read_csv" or attr.startswith("read_")):

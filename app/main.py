@@ -208,11 +208,18 @@ templates.env.globals["status_labels"] = STATUS_LABELS
 templates.env.globals["reason_labels"] = REASON_LABELS
 
 
-def _set_session_cookie(response: Response, session_id: str, token: str, settings: Settings) -> None:
+def _set_session_cookie(
+    response: Response,
+    session_id: str,
+    token: str,
+    settings: Settings,
+    max_age: int | None = None,
+) -> None:
+    ttl = max_age if max_age is not None else int(settings.exam_seconds) + 3600
     response.set_cookie(
         COOKIE_NAME,
         f"{session_id}.{token}",
-        max_age=int(settings.exam_seconds) + 3600,
+        max_age=ttl,
         httponly=True,
         samesite="lax",
         path="/",
@@ -327,7 +334,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Экзамен: Абрамян, CodeWars, Kaggle",
-        version="1.7.1",
+        version="1.7.2",
         lifespan=lifespan,
     )
     application.state.settings = settings
@@ -415,8 +422,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             at=time.time(),
             exam_id=exam_id,
         )
+        created = repo.get_session(session_id)
+        max_age = int(settings.exam_seconds) + 3600
+        if created is not None:
+            max_age = max(60, int(created["deadline"] - time.time()) + 3600)
         response = RedirectResponse(f"/exam/{session_id}", status_code=303)
-        _set_session_cookie(response, session_id, token, settings)
+        _set_session_cookie(response, session_id, token, settings, max_age=max_age)
         return response
 
     @application.get("/exam/{session_id}", response_class=HTMLResponse)
@@ -799,28 +810,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         catalogue = tasks_by_id()
         buffer = io.StringIO()
         writer = csv.writer(buffer, delimiter=";")
-        writer.writerow(
-            [
-                "id",
-                "student",
-                "exam",
-                "started_at",
-                "finished_at",
-                "status",
-                "score",
-                "reason",
-                "task_1",
-                "passed_1",
-                "task_2",
-                "passed_2",
-                "task_3",
-                "passed_3",
-                "task_4",
-                "passed_4",
-                "task_5",
-                "passed_5",
-            ]
+        task_columns = max(
+            (len(items) for items in mapping.values()),
+            default=0,
         )
+        header = [
+            "id",
+            "student",
+            "exam",
+            "started_at",
+            "finished_at",
+            "status",
+            "score",
+            "reason",
+        ]
+        for index in range(1, task_columns + 1):
+            header.extend([f"task_{index}", f"passed_{index}"])
+        writer.writerow(header)
         for session in sessions:
             row = [
                 session["id"],
@@ -832,8 +838,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 session["score"],
                 REASON_LABELS.get(session["ban_reason"], session["ban_reason"] or ""),
             ]
-            for item in mapping[session["id"]]:
-                row.extend([catalogue[item["task_id"]].code, f"{item['best_passed']}/{item['total_tests']}"])
+            items = mapping[session["id"]]
+            for position in range(task_columns):
+                if position < len(items):
+                    item = items[position]
+                    row.extend(
+                        [
+                            catalogue[item["task_id"]].code,
+                            f"{item['best_passed']}/{item['total_tests']}",
+                        ]
+                    )
+                else:
+                    row.extend(["", ""])
             writer.writerow(row)
         data = "\ufeff" + buffer.getvalue()
         headers = {"Content-Disposition": "attachment; filename=exam-results.csv"}

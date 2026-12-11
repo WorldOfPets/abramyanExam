@@ -381,7 +381,9 @@ def run_tests(
             if extract_result is not None
             else result.stdout
         )
-        if compare_output(case["output"], actual):
+        if compare_output(
+            case["output"], actual, json_mode=extract_result is not None
+        ):
             passed += 1
         else:
             error_kind = error_kind or "wrong_answer"
@@ -468,6 +470,7 @@ def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
         "",  # replaced with the absolute task path below
     ]
     started = time.monotonic()
+    memory_exceeded = False
     with tempfile.TemporaryDirectory(prefix="exam-notebook-") as tmp:
         root = Path(tmp)
         workdir = root / "run"
@@ -506,8 +509,36 @@ def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
             env=_minimal_env(workdir),
             **kwargs,
         )
-        job = attach_kill_job(process.pid, 1024) if os.name == "nt" else None
+        job = (
+            attach_kill_job(process.pid, settings.runner_memory_mb)
+            if os.name == "nt"
+            else None
+        )
         timed_out = False
+        monitor_stop = threading.Event()
+
+        def watch_memory() -> None:
+            nonlocal memory_exceeded
+            try:
+                import psutil
+            except ImportError:
+                return
+            try:
+                monitored = psutil.Process(process.pid)
+            except psutil.Error:
+                return
+            limit = max(64, settings.runner_memory_mb) * 1024 * 1024
+            while not monitor_stop.wait(0.05):
+                try:
+                    if monitored.memory_info().rss > limit:
+                        memory_exceeded = True
+                        _kill(process)
+                        return
+                except psutil.Error:
+                    return
+
+        monitor = threading.Thread(target=watch_memory, daemon=True)
+        monitor.start()
         try:
             stdout, stderr = process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -515,12 +546,16 @@ def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
             _kill(process)
             stdout, stderr = process.communicate()
         finally:
+            monitor_stop.set()
+            monitor.join(timeout=0.2)
             close_job(job)
         duration_ms = int((time.monotonic() - started) * 1000)
     message = ""
     passed = False
     debug_output = ""
-    if timed_out:
+    if memory_exceeded:
+        message = "Превышен лимит памяти при проверке задания."
+    elif timed_out:
         message = "Превышено время проверки задания."
     else:
         try:
@@ -544,10 +579,16 @@ def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
             "actual": message or "Проверка не пройдена.",
             "message": message or None,
         }
+    if memory_exceeded:
+        error_kind = "memory_limit"
+    elif timed_out:
+        error_kind = "timeout"
+    else:
+        error_kind = "wrong_answer"
     return TestOutcome(
         passed=1 if passed else 0,
         total=1,
-        error_kind=None if passed else ("timeout" if timed_out else "wrong_answer"),
+        error_kind=None if passed else error_kind,
         duration_ms=duration_ms,
         first_failure=failure,
         failed_tests=() if passed else (1,),

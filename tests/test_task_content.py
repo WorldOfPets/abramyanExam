@@ -208,6 +208,12 @@ def test_kaggle_exact_translations_are_complete() -> None:
         assert any("А" <= char <= "я" or char in "Ёё" for char in translation["statement"])
 
 
+def test_kaggle_statements_do_not_leak_markdown_escapes() -> None:
+    for task in tasks_by_exam()["kaggle"]:
+        assert "\\$" not in task.statement, task.id
+        assert "\\$" not in task.statement_html, task.id
+
+
 def test_task_statements_are_russian() -> None:
     for task in all_tasks():
         if task.exam == "codewars":

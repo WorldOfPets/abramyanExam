@@ -179,7 +179,7 @@ bash scripts/package_linux.sh
 - `release/abramyan-exam-linux-x86_64` — портативный ELF;
 - `release/abramyan-exam-linux-x86_64.tar.gz` — архив с `install-user.sh`,
   который ставит приложение в `~/.local` без root;
-- `release/abramyan-exam_1.7.1_amd64.deb` — системный пакет (требует root).
+- `release/abramyan-exam_1.7.2_amd64.deb` — системный пакет (требует root).
 
 Целевая машина Linux: x86_64, glibc 2.35+. Нужен установленный Chrome, Chromium,
 Edge или Firefox. Права администратора для запуска портативной версии не нужны.

@@ -57,7 +57,7 @@ tar -xzf abramyan-exam-linux-x86_64.tar.gz
 ### Системный пакет
 
 ```bash
-sudo apt install ./abramyan-exam_1.7.1_amd64.deb
+sudo apt install ./abramyan-exam_1.7.2_amd64.deb
 ```
 
 ## Важно

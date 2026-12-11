@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 
 FLOAT_TOLERANCE = 1e-6
@@ -9,6 +10,40 @@ FLOAT_TOLERANCE = 1e-6
 
 def _is_bool(token: str) -> bool:
     return token in {"True", "False"}
+
+
+def _numbers_match(expected: float, actual: float) -> bool:
+    if isinstance(expected, int) and isinstance(actual, int):
+        return expected == actual
+    expected_number = float(expected)
+    actual_number = float(actual)
+    if math.isnan(expected_number) or math.isnan(actual_number):
+        return False
+    if math.isinf(expected_number) or math.isinf(actual_number):
+        return expected_number == actual_number
+    tolerance = FLOAT_TOLERANCE * max(1.0, abs(expected_number))
+    return abs(expected_number - actual_number) <= tolerance
+
+
+def _json_values_match(expected: object, actual: object) -> bool:
+    """Compare decoded JSON values structurally, preserving string whitespace."""
+    if isinstance(expected, bool) or isinstance(actual, bool):
+        return isinstance(expected, bool) and isinstance(actual, bool) and expected == actual
+    if isinstance(expected, (int, float)) and isinstance(actual, (int, float)):
+        return _numbers_match(expected, actual)
+    if isinstance(expected, str) or isinstance(actual, str):
+        return isinstance(expected, str) and isinstance(actual, str) and expected == actual
+    if expected is None or actual is None:
+        return expected is None and actual is None
+    if isinstance(expected, list) and isinstance(actual, list):
+        return len(expected) == len(actual) and all(
+            _json_values_match(left, right) for left, right in zip(expected, actual)
+        )
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        return expected.keys() == actual.keys() and all(
+            _json_values_match(expected[key], actual[key]) for key in expected
+        )
+    return False
 
 
 def tokens_match(expected: str, actual: str) -> bool:
@@ -51,5 +86,17 @@ def _without_debug(text: str) -> str:
     )
 
 
-def compare_output(expected: str, actual: str) -> bool:
-    return tokens_match(expected, _without_debug(actual))
+def compare_output(expected: str, actual: str, *, json_mode: bool = False) -> bool:
+    cleaned = _without_debug(actual).strip()
+    if json_mode:
+        try:
+            expected_value = json.loads(expected)
+        except ValueError:
+            pass
+        else:
+            try:
+                actual_value = json.loads(cleaned)
+            except ValueError:
+                return False
+            return _json_values_match(expected_value, actual_value)
+    return tokens_match(expected, cleaned)

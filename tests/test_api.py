@@ -304,6 +304,30 @@ def test_teacher_page_and_csv(client: TestClient) -> None:
     assert client.get("/teacher?token=wrong").status_code == 404
 
 
+def test_csv_export_has_columns_for_every_task(client: TestClient) -> None:
+    _start_exam(client, "kaggle")
+    response = client.get("/teacher/export.csv?token=teacher-token")
+    assert response.status_code == 200
+    lines = response.text.lstrip("\ufeff").splitlines()
+    header = lines[0].split(";")
+    assert "task_17" in header
+    assert "passed_17" in header
+    assert "task_18" not in header
+    assert len(lines[1].split(";")) == len(header)
+
+
+def test_kaggle_cookie_lasts_until_exam_deadline(client: TestClient) -> None:
+    response = client.post(
+        "/start",
+        data={"name": "Анна", "consent": "yes", "exam": "kaggle"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    match = re.search(r"Max-Age=(\d+)", response.headers["set-cookie"])
+    assert match is not None
+    assert int(match.group(1)) > 7000
+
+
 def test_timeout_finishes_session(settings: Settings) -> None:
     short = Settings(
         data_dir=settings.data_dir,

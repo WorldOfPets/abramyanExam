@@ -195,6 +195,42 @@ def test_forbidden_module_is_rejected(settings: Settings) -> None:
     assert outcome.error_kind == "not_allowed_or_syntax"
 
 
+def test_pandas_from_import_blocks_file_readers(settings: Settings) -> None:
+    task = tasks_by_id()["kl-pandas-01"]
+    outcome = run_tests(
+        "from pandas import read_pickle\nprint(1)\n",
+        task.tests,
+        settings,
+    )
+    assert outcome.error_kind == "not_allowed_or_syntax"
+
+
+def test_operator_methodcaller_is_rejected(settings: Settings) -> None:
+    task = tasks_by_id()["cw-8kyu-01"]
+    for code in (
+        "import operator\noperator.methodcaller('to_csv', 'x')\n",
+        "from operator import methodcaller\nmethodcaller('to_csv', 'x')\n",
+    ):
+        outcome = run_tests(code, task.tests, settings)
+        assert outcome.error_kind == "not_allowed_or_syntax"
+
+
+def test_pandas_from_import_read_csv_stays_available(settings: Settings) -> None:
+    task = tasks_by_id()["kl-pandas-01"]
+    timeout_settings = replace(
+        settings, run_timeout_seconds=8, run_budget_seconds=30
+    )
+    outcome = run_tests(
+        "from pandas import read_csv\n"
+        "df = read_csv(dataset)\n"
+        "print(df.shape[0])\n"
+        "print(df.shape[1])\n",
+        task.tests,
+        timeout_settings,
+    )
+    assert outcome.solved
+
+
 def test_typing_escape_is_rejected(settings: Settings) -> None:
     task = tasks_by_id()["cw-8kyu-01"]
     outcome = run_tests(
@@ -261,6 +297,19 @@ def test_function_task_rejects_print_instead_of_return(settings: Settings) -> No
     assert not outcome.solved
     assert outcome.first_failure is not None
     assert outcome.first_failure["expected"] == "11"
+
+
+def test_function_task_preserves_string_whitespace(settings: Settings) -> None:
+    task = tasks_by_id()["cw-8kyu-08"]
+    outcome = run_function_tests(
+        "def repeat_str(n, s):\n"
+        "    return (s * n).rstrip()\n",
+        task,
+        settings,
+    )
+    assert not outcome.solved
+    assert outcome.first_failure is not None
+    assert outcome.first_failure["reason"] == "wrong_answer"
 
 
 def test_notebook_task_uses_learntools_check(settings: Settings) -> None:
