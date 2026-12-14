@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,6 +50,30 @@ def _windows_candidates() -> list[Path]:
     return result
 
 
+def _is_windows() -> bool:
+    return os.name == "nt"
+
+
+def _is_macos() -> bool:
+    return sys.platform == "darwin"
+
+
+def _mac_candidates() -> list[Path]:
+    roots = (Path("/Applications"), Path.home() / "Applications")
+    bundles = (
+        ("Google Chrome.app", "Google Chrome"),
+        ("Chromium.app", "Chromium"),
+        ("Microsoft Edge.app", "Microsoft Edge"),
+        ("Brave Browser.app", "Brave Browser"),
+        ("Firefox.app", "firefox"),
+    )
+    result = []
+    for bundle, executable in bundles:
+        for root in roots:
+            result.append(root / bundle / "Contents" / "MacOS" / executable)
+    return result
+
+
 def _choice(path: Path) -> BrowserChoice:
     path = path.expanduser().resolve()
     return BrowserChoice(
@@ -66,11 +91,16 @@ def detect_browser(override: str = "") -> BrowserChoice | None:
             return _choice(Path(found))
         return None
 
-    if os.name == "nt":
+    if _is_windows():
         for path in _windows_candidates():
             if path.is_file():
                 return _choice(path)
         return None
+
+    if _is_macos():
+        for path in _mac_candidates():
+            if path.is_file() and os.access(path, os.X_OK):
+                return _choice(path)
 
     for name in CHROMIUM_NAMES:
         found = shutil.which(name)

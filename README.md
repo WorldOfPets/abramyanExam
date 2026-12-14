@@ -75,6 +75,13 @@ uv run abramyan-exam --browser "C:\Program Files\Google\Chrome\Application\chrom
 в kiosk-режиме с отдельным временным профилем. Никаких Python/Node/Electron
 зависимостей у пользователя нет.
 
+### macOS
+
+Запуск на macOS поддерживается в режиме best-effort: приложение ищет Chrome,
+Chromium, Edge, Brave или Firefox в `/Applications` и `~/Applications`. Нативный
+guard здесь focus-only (`FallbackGuard`): клавиатура и указатель не блокируются
+на уровне ОС, но потеря фокуса окна по-прежнему приводит к бану.
+
 ### Windows
 
 - низкоуровневый keyboard hook блокирует `Alt+Tab`, `Alt+F4`, `Win`, `F1–F12`,

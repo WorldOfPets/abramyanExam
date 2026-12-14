@@ -196,7 +196,8 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
                     "Не найден браузер",
                     "Установите Google Chrome, Microsoft Edge, Chromium или Firefox. "
                     "На Windows Edge уже установлен; на Linux используйте пакет "
-                    "chromium или google-chrome.",
+                    "chromium или google-chrome; на macOS установите Chrome, "
+                    "Chromium, Edge, Brave или Firefox в /Applications.",
                 )
                 return 1
 
