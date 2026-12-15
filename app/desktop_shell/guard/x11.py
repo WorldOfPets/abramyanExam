@@ -11,18 +11,23 @@ from __future__ import annotations
 
 import logging
 import os
+import select
 import threading
 import time
 
 import psutil
 
-from app.desktop_shell.guard import BaseGuard
+from app.desktop_shell.guard import GUARD_TIMEOUT, BaseGuard
 from app.desktop_shell.guard.reporter import Reporter
 
 X11_ATOMS = (
     "_NET_CLIENT_LIST",
     "_NET_ACTIVE_WINDOW",
     "_NET_WM_PID",
+    "_NET_WM_STATE",
+    "_NET_WM_STATE_HIDDEN",
+    "_NET_WM_STATE_FULLSCREEN",
+    "WM_STATE",
 )
 
 ALT_KEYS = ("Tab", "F4", "space", "Return", "Left", "Right", "Escape", "Home")
@@ -81,7 +86,8 @@ class X11Guard(BaseGuard):
         self._thread: threading.Thread | None = None
         self._window = None
         self._window_id = 0
-        self._window_seen = False
+        self._ready = threading.Event()
+        self._fullscreen_seen = False
         self._grabs: set[tuple[int, int]] = set()
         self._grabbed = False
         self._pids: set[int] = {browser_pid}
@@ -89,7 +95,7 @@ class X11Guard(BaseGuard):
         self._pids_lock = threading.Lock()
         self._armed = False
         self._last_force = 0.0
-        self._last_check = 0.0
+        self._last_probe = 0.0
         self._num_mask = self._num_lock_mask()
 
     # ------------------------------------------------------------------ public
@@ -115,13 +121,16 @@ class X11Guard(BaseGuard):
     def wait_for_window(self, timeout: float = 20.0) -> bool:
         # The loop thread owns the display connection. The launcher should not
         # touch it concurrently; the browser window is normally already mapped.
-        time.sleep(min(timeout, 2.0))
-        return True
+        return self._ready.wait(timeout) and self.window_alive()
 
     def window_alive(self) -> bool:
-        # Before the first successful lookup we cannot distinguish "not mapped
-        # yet" from "lost"; the page's focus watchdog remains active.
-        return (not self._window_seen) or self._window is not None
+        healthy = bool(
+            self._thread and self._thread.is_alive() and self._window is not None
+            and time.monotonic() - self._last_probe < GUARD_TIMEOUT
+        )
+        if not healthy:
+            self.reporter.report("guard_lost")
+        return healthy
 
     # ------------------------------------------------------------------ windows
     def _process_ids(self) -> set[int]:
@@ -183,6 +192,59 @@ class X11Guard(BaseGuard):
             self.logger.debug("X11 active window probe failed", exc_info=True)
         return 0
 
+    def _state_flags(self):
+        state = self._window.get_full_property(
+            self.atoms["_NET_WM_STATE"], self._X.AnyPropertyType
+        )
+        return state.value if state is not None else ()
+
+    def _is_minimized(self, flags) -> bool:
+        if self.atoms["_NET_WM_STATE_HIDDEN"] in flags:
+            return True
+        # ICCCM window managers can expose IconicState before EWMH is updated.
+        wm = self._window.get_full_property(self.atoms["WM_STATE"], self._X.AnyPropertyType)
+        return bool(wm is not None and len(wm.value) and wm.value[0] == 3)
+
+    def _window_violation(self) -> str | None:
+        flags = self._state_flags()
+        if self._is_minimized(flags):
+            return "window_minimized"
+        if self._window.get_attributes().map_state != self._X.IsViewable:
+            return "window_hidden"
+        if self.atoms["_NET_WM_STATE_FULLSCREEN"] in flags:
+            self._fullscreen_seen = True
+        elif self._fullscreen_seen:
+            return "kiosk_exit"
+        return None
+
+    def _handle_event(self, event) -> None:
+        if not self._armed or getattr(getattr(event, "window", None), "id", None) != self._window_id:
+            return
+        if event.type == self._X.DestroyNotify:
+            self.reporter.report("window_closed")
+            self._stop.set()
+            return
+        if event.type == self._X.UnmapNotify or (
+            event.type == self._X.VisibilityNotify
+            and event.state == self._X.VisibilityFullyObscured
+        ):
+            reason = "window_hidden"
+        elif (
+            event.type == self._X.FocusOut
+            and event.mode == self._X.NotifyNormal
+            and event.detail != self._X.NotifyInferior
+        ):
+            reason = "focus_lost"
+        else:
+            return
+        # Never discard the original event, even after an immediate remap.
+        try:
+            if self._is_minimized(self._state_flags()):
+                reason = "window_minimized"
+        except Exception:
+            self.logger.debug("X11 window state unavailable after event", exc_info=True)
+        self.reporter.report(reason)
+
     def _num_lock_mask(self) -> int:
         try:
             from Xlib import XK
@@ -211,7 +273,7 @@ class X11Guard(BaseGuard):
         return result
 
     def _install_grabs(self) -> None:
-        from Xlib import X
+        from Xlib import X, error
 
         if self._grabbed:
             return
@@ -235,39 +297,39 @@ class X11Guard(BaseGuard):
                                        "Left", "Right", "Delete")):
             combos.append((keycode, ctrl | alt))
             combos.append((keycode, ctrl | alt | shift))
-        for keycode in self._keycodes(("Tab", "space", "Left", "Right")):
+        for keycode in self._keycodes(("Tab", "space", "Left", "Right", "Down", "d", "m", "h")):
             combos.append((keycode, meta))
         for keycode in self._keycodes(("Super_L", "Super_R")):
             combos.append((keycode, 0))
 
         masks = (0, X.LockMask, self._num_mask, X.LockMask | self._num_mask)
-        installed = 0
+        requested = {}
         for keycode, modifiers in combos:
             for extra in masks:
                 full = modifiers | extra
-                if (keycode, full) in self._grabs:
+                if (keycode, full) in requested:
                     continue
                 try:
+                    failed = error.CatchError(error.BadAccess)
                     self.root.grab_key(
                         keycode,
                         full,
                         False,
                         X.GrabModeAsync,
                         X.GrabModeAsync,
+                        onerror=failed,
                     )
-                    self._grabs.add((keycode, full))
-                    installed += 1
+                    requested[keycode, full] = failed
                 except Exception:
                     # BadAccess means the window manager already owns this
                     # shortcut; the focus watchdog still covers it.
                     self.logger.debug("X11 key grab unavailable", exc_info=True)
                     continue
-        try:
-            self.display.sync()
-        except Exception:
-            self.logger.debug("X11 key grab sync failed", exc_info=True)
+        # X11 reports a key already held by the WM asynchronously at sync.
+        self.display.sync()
+        self._grabs = {key for key, result in requested.items() if not result.get_error()}
         self._grabbed = True
-        self.logger.info("X11 key grabs installed: %d", installed)
+        self.logger.info("X11 key grabs installed: %d/%d", len(self._grabs), len(requested))
 
     def _ungrab(self) -> None:
         if not self._grabs:
@@ -286,11 +348,13 @@ class X11Guard(BaseGuard):
             self.logger.debug("X11 ungrab sync failed", exc_info=True)
 
     def _force_active(self) -> None:
-        from Xlib import X, protocol
+        from Xlib import X, error, protocol
 
         if self._window is None:
             return
         try:
+            if self._window.get_attributes().map_state != X.IsViewable:
+                self._window.map()
             event = protocol.event.ClientMessage(
                 window=self._window,
                 client_type=self.atoms["_NET_ACTIVE_WINDOW"],
@@ -301,7 +365,10 @@ class X11Guard(BaseGuard):
                 event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask,
             )
             self._window.configure(stack_mode=X.Above)
-            self._window.set_input_focus(X.RevertToParent, X.CurrentTime)
+            if self._window.get_attributes().map_state == X.IsViewable:
+                self._window.set_input_focus(
+                    X.RevertToParent, X.CurrentTime, onerror=error.CatchError(error.BadMatch)
+                )
             self.display.flush()
         except Exception:
             self.logger.debug("could not re-activate the kiosk window", exc_info=True)
@@ -316,29 +383,24 @@ class X11Guard(BaseGuard):
             while not self._stop.is_set():
                 try:
                     while self.display.pending_events():
-                        self.display.next_event()
+                        self._handle_event(self.display.next_event())
+                    if self._stop.is_set():
+                        break
                 except Exception:
                     self.logger.exception("X11 event queue failed")
+                    if self._armed:
+                        self.reporter.report("guard_lost")
                     break
                 try:
                     if self._window is None:
                         self._window = self._find_window()
                         if self._window is not None:
-                            self._window_seen = True
-                        self._window_id = (
-                            self._window.id if self._window is not None else 0
-                        )
-                    elif not self._window_id:
-                        self._window_id = self._window.id
+                            self._window_id = self._window.id
+                            self._window.change_attributes(
+                                event_mask=X.StructureNotifyMask | X.FocusChangeMask | X.VisibilityChangeMask
+                            )
+                            self.display.sync()
                     now = time.monotonic()
-                    if self._window is not None and now - self._last_check >= 1.0:
-                        self._last_check = now
-                        attrs = self._window.get_attributes()
-                        if attrs.map_state != X.IsViewable:
-                            self._ungrab()
-                            self._window = None
-                            self._window_id = 0
-                            self._armed = False
                     if self._window is None:
                         self._ungrab()
                         time.sleep(0.3)
@@ -346,28 +408,38 @@ class X11Guard(BaseGuard):
                     if not self._grabbed:
                         self._install_grabs()
                     active = self._active_window_id()
+                    reason = self._window_violation()
+                    self._last_probe = now
                     if not self._armed:
-                        if active == self._window_id:
+                        if active == self._window_id and not reason:
                             if focus_since is None:
                                 focus_since = now
                             elif now - focus_since >= 0.9:
                                 self._armed = True
+                                self._ready.set()
                                 self.logger.info("X11 focus armed")
                         else:
                             focus_since = None
                             if now - started > 1.5 and now - self._last_force > 1.0:
                                 self._force_active()
                                 self._last_force = now
-                    elif active != self._window_id and now - self._last_force > 0.7:
-                        self.reporter.report("focus_lost")
-                        self._force_active()
-                        self._last_force = now
+                    elif reason or active != self._window_id:
+                        self.reporter.report(reason or "focus_lost")
+                        if now - self._last_force > 0.7:
+                            self._force_active()
+                            self._last_force = now
                 except Exception:
                     self.logger.exception("X11 guard iteration failed")
+                    if self._armed:
+                        self.reporter.report("guard_lost")
+                        break
                     self._ungrab()
                     self._window = None
                     self._window_id = 0
+                    focus_since = None
                     time.sleep(0.5)
-                time.sleep(0.1)
+                # Wake on queued events immediately, with polling as a backup.
+                if not self.display.pending_events():
+                    select.select([self.display], [], [], 0.1)
         finally:
             self._ungrab()

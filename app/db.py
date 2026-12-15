@@ -34,6 +34,9 @@ CREATE TABLE IF NOT EXISTS sessions (
     total_tasks INTEGER NOT NULL DEFAULT 5,
     client_ip TEXT,
     tab_id TEXT,
+    page_ready INTEGER NOT NULL DEFAULT 0,
+    heartbeat_seq INTEGER NOT NULL DEFAULT 0,
+    guard_level TEXT NOT NULL DEFAULT 'unknown',
     exam_id TEXT NOT NULL DEFAULT 'abramyan'
 );
 
@@ -48,6 +51,7 @@ CREATE TABLE IF NOT EXISTS session_tasks (
     best_passed INTEGER NOT NULL DEFAULT 0,
     total_tests INTEGER NOT NULL,
     solved INTEGER NOT NULL DEFAULT 0,
+    checking INTEGER NOT NULL DEFAULT 0,
     updated_at REAL NOT NULL,
     PRIMARY KEY (session_id, task_id)
 );
@@ -83,8 +87,25 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+def _elapsed_time() -> float:
+    # Linux CLOCK_MONOTONIC pauses during suspend. Include that time in the
+    # heartbeat grace period as well as in the exam countdown.
+    if hasattr(time, "CLOCK_BOOTTIME"):
+        return time.clock_gettime(time.CLOCK_BOOTTIME)
+    return time.monotonic()
+
+
+_START_EPOCH = time.time()
+_START_MONOTONIC = _elapsed_time()
+
+
 def now() -> float:
-    return time.time()
+    """Keep elapsed exam time independent of changes to the workstation clock."""
+    return _START_EPOCH + (_elapsed_time() - _START_MONOTONIC)
+
+
+class KioskOccupied(ValueError):
+    pass
 
 
 class Repository:
@@ -97,6 +118,9 @@ class Repository:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
         self._lock = threading.RLock()
+        self._notice_lock = threading.Lock()
+        self._watched_session: str | None = None
+        self._window_notice: tuple[str, float, str] | None = None
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
 
@@ -125,6 +149,12 @@ class Repository:
             }
             if "tab_id" not in columns:
                 connection.execute("ALTER TABLE sessions ADD COLUMN tab_id TEXT")
+            if "page_ready" not in columns:
+                connection.execute("ALTER TABLE sessions ADD COLUMN page_ready INTEGER NOT NULL DEFAULT 0")
+            if "heartbeat_seq" not in columns:
+                connection.execute("ALTER TABLE sessions ADD COLUMN heartbeat_seq INTEGER NOT NULL DEFAULT 0")
+            if "guard_level" not in columns:
+                connection.execute("ALTER TABLE sessions ADD COLUMN guard_level TEXT NOT NULL DEFAULT 'unknown'")
             if "exam_id" not in columns:
                 connection.execute(
                     "ALTER TABLE sessions ADD COLUMN exam_id TEXT NOT NULL DEFAULT 'abramyan'"
@@ -135,6 +165,8 @@ class Repository:
                     "PRAGMA table_info(session_tasks)"
                 ).fetchall()
             }
+            if "checking" not in task_columns:
+                connection.execute("ALTER TABLE session_tasks ADD COLUMN checking INTEGER NOT NULL DEFAULT 0")
             if "language" not in task_columns:
                 connection.execute(
                     "ALTER TABLE session_tasks ADD COLUMN language TEXT NOT NULL DEFAULT 'python'"
@@ -149,15 +181,26 @@ class Repository:
         deadline: float,
         client_ip: str | None,
         exam_id: str = "abramyan",
+        guard_level: str = "web",
     ) -> tuple[str, str]:
+        kiosk = guard_level != "web"
         session_id = secrets.token_hex(12)
         token = secrets.token_urlsafe(32)
         task_list = list(tasks)
         with self._lock, self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if kiosk and connection.execute(
+                "SELECT 1 FROM sessions WHERE status = 'active' LIMIT 1"
+            ).fetchone():
+                raise KioskOccupied
+            if kiosk:
+                with self._notice_lock:
+                    self._watched_session = session_id
+                    self._window_notice = None
             connection.execute(
                 "INSERT INTO sessions (id, token_hash, student_name, started_at, deadline, "
-                "last_seen, total_tasks, client_ip, exam_id) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "last_seen, total_tasks, client_ip, exam_id, guard_level) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     session_id,
                     hash_token(token),
@@ -168,6 +211,7 @@ class Repository:
                     len(task_list),
                     client_ip,
                     exam_id,
+                    guard_level,
                 ),
             )
             for position, task in enumerate(task_list):
@@ -212,65 +256,79 @@ class Repository:
                 (session_id, task_id),
             ).fetchone()
 
-    def latest_active_session(self) -> sqlite3.Row | None:
-        with self._connection() as connection:
-            return connection.execute(
-                "SELECT * FROM sessions WHERE status = 'active' "
-                "ORDER BY started_at DESC LIMIT 1"
-            ).fetchone()
+    def active_kiosk_session(self) -> sqlite3.Row | None:
+        with self._notice_lock:
+            session_id = self._watched_session
+        if session_id is None:
+            return None
+        row = self.get_session(session_id)
+        return row if row and row["status"] == "active" else None
 
-    def active_sessions(self) -> list[sqlite3.Row]:
-        with self._connection() as connection:
-            return list(
-                connection.execute(
-                    "SELECT * FROM sessions WHERE status = 'active' ORDER BY started_at"
-                )
-            )
-
-    def touch(self, session_id: str, at: float | None = None) -> None:
-        at = now() if at is None else at
-        with self._lock, self._connection() as connection:
-            connection.execute(
-                "UPDATE sessions SET last_seen = ? WHERE id = ? AND status = 'active'",
-                (at, session_id),
-            )
-
-    def bind_tab(
-        self, session_id: str, tab_id: str, at: float | None = None
-    ) -> str:
-        """Bind a session to the first browser tab that talks to it.
-
-        A second tab with a different random ID is an attempt to run the same
-        exam twice; the caller turns ``duplicate_tab`` into a ban.
-        """
-        at = now() if at is None else at
+    def close_interrupted_kiosks(self) -> None:
+        """Only called on a fresh startup under the desktop instance lock."""
         with self._lock, self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            session = connection.execute(
-                "SELECT status, tab_id FROM sessions WHERE id = ?", (session_id,)
-            ).fetchone()
-            if session is None:
-                connection.rollback()
-                return "not_found"
-            if session["status"] != "active":
-                connection.rollback()
-                return str(session["status"])
-            current = session["tab_id"]
-            if current is None:
-                connection.execute(
-                    "UPDATE sessions SET tab_id = ?, last_seen = ? WHERE id = ?",
-                    (tab_id, at, session_id),
-                )
-                connection.commit()
-                return "ok"
-            if not secrets.compare_digest(str(current), tab_id):
-                connection.rollback()
-                return "duplicate_tab"
-            connection.execute(
-                "UPDATE sessions SET last_seen = ? WHERE id = ?", (at, session_id)
+            interrupted = connection.execute(
+                "SELECT id FROM sessions WHERE status = 'active' "
+                "AND guard_level IN ('hard', 'focus', 'off')"
+            ).fetchall()
+            for row in interrupted:
+                self._ban(connection, row["id"], "guard_lost", now())
+
+    def report_window_violation(self, reason: str) -> bool:
+        # Native callbacks never wait for SQLite or the browser. Latch the
+        # first observation even if the window is restored before the next poll.
+        with self._notice_lock:
+            if self._watched_session is not None and self._window_notice is None:
+                self._window_notice = (self._watched_session, now(), reason)
+                return True
+            return False
+
+    def window_violation_pending(self, session_id: str) -> bool:
+        with self._notice_lock:
+            return self._window_notice is not None and self._window_notice[0] == session_id
+
+    def _apply_window_notice(self, connection: sqlite3.Connection) -> None:
+        with self._notice_lock:
+            notice = self._window_notice
+        if notice is None:
+            return
+        session_id, at, reason = notice
+        if connection.execute(
+            "SELECT 1 FROM sessions WHERE id = ? AND status = 'active' AND deadline > ?",
+            (session_id, at),
+        ).fetchone():
+            self._ban(connection, session_id, reason, at)
+
+    def claim_page(self, session_id: str, page_key: str) -> bool:
+        """Only the first rendering may issue a key for an active session."""
+        with self._lock, self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            self._apply_window_notice(connection)
+            claimed = connection.execute(
+                "UPDATE sessions SET tab_id = ? WHERE id = ? AND status = 'active' "
+                "AND tab_id IS NULL",
+                (hash_token(page_key), session_id),
             )
-            connection.commit()
-            return "ok"
+            if claimed.rowcount:
+                return True
+            self._ban(connection, session_id, "duplicate_tab", now())
+            return False
+
+    def heartbeat(
+        self, session_id: str, at: float, grace: float, ready: bool, sequence: int,
+    ) -> bool:
+        with self._lock, self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            self._apply_window_notice(connection)
+            return connection.execute(
+                "UPDATE sessions SET last_seen = MAX(last_seen, ?), page_ready = ?, "
+                "heartbeat_seq = heartbeat_seq + 1 "
+                "WHERE id = ? AND status = 'active' AND deadline > ? "
+                "AND last_seen >= ? AND tab_id IS NOT NULL AND page_ready <= ? "
+                "AND heartbeat_seq = ?",
+                (at, int(ready), session_id, at, at - grace, int(ready), sequence),
+            ).rowcount == 1
 
     def save_code(
         self,
@@ -279,18 +337,18 @@ class Repository:
         code: str,
         at: float | None = None,
         language: str | None = None,
-    ) -> None:
+    ) -> bool:
         at = now() if at is None else at
         with self._lock, self._connection() as connection:
-            connection.execute(
+            connection.execute("BEGIN IMMEDIATE")
+            self._apply_window_notice(connection)
+            return connection.execute(
                 "UPDATE session_tasks SET code = ?, language = COALESCE(?, language), "
-                "updated_at = ? WHERE session_id = ? AND task_id = ?",
-                (code, language, at, session_id, task_id),
-            )
-            connection.execute(
-                "UPDATE sessions SET last_seen = ? WHERE id = ? AND status = 'active'",
-                (at, session_id),
-            )
+                "updated_at = ? WHERE session_id = ? AND task_id = ? "
+                "AND EXISTS (SELECT 1 FROM sessions WHERE id = ? AND status = 'active' "
+                "AND deadline > ?)",
+                (code, language, at, session_id, task_id, session_id, at),
+            ).rowcount == 1
 
     def add_event(self, session_id: str, kind: str, detail: str | None = None) -> None:
         with self._lock, self._connection() as connection:
@@ -314,43 +372,44 @@ class Repository:
         """
         with self._lock, self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            self._apply_window_notice(connection)
             session = connection.execute(
                 "SELECT status, deadline FROM sessions WHERE id = ?", (session_id,)
             ).fetchone()
             if session is None:
-                connection.rollback()
                 return None, "not_found"
             if session["status"] != "active":
-                connection.rollback()
                 return None, "not_active"
             if session["deadline"] <= at:
-                connection.rollback()
                 return None, "timeout"
             task = connection.execute(
-                "SELECT attempts_used, solved FROM session_tasks "
+                "SELECT attempts_used, solved, checking FROM session_tasks "
                 "WHERE session_id = ? AND task_id = ?",
                 (session_id, task_id),
             ).fetchone()
             if task is None:
-                connection.rollback()
                 return None, "task_not_found"
+            if task["checking"]:
+                return None, "checking"
             if task["solved"]:
-                connection.rollback()
                 return None, "solved"
             if task["attempts_used"] >= max_attempts:
-                connection.rollback()
                 return None, "attempts_exhausted"
             attempt = int(task["attempts_used"]) + 1
             connection.execute(
-                "UPDATE session_tasks SET attempts_used = ?, updated_at = ? "
+                "UPDATE session_tasks SET attempts_used = ?, updated_at = ?, checking = 1 "
                 "WHERE session_id = ? AND task_id = ?",
                 (attempt, at, session_id, task_id),
             )
-            connection.execute(
-                "UPDATE sessions SET last_seen = ? WHERE id = ?", (at, session_id)
-            )
-            connection.commit()
             return attempt, None
+
+    def abort_check(self, session_id: str, task_id: str, attempt: int) -> None:
+        with self._lock, self._connection() as connection:
+            connection.execute(
+                "UPDATE session_tasks SET checking = 0 WHERE session_id = ? "
+                "AND task_id = ? AND attempts_used = ?",
+                (session_id, task_id, attempt),
+            )
 
     def record_result(
         self,
@@ -363,10 +422,22 @@ class Repository:
         duration_ms: int,
         code: str,
         at: float | None = None,
-    ) -> None:
-        at = now() if at is None else at
+    ) -> bool:
         with self._lock, self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            at = now() if at is None else at
+            self._apply_window_notice(connection)
+            # Reserve, complete or cancel each attempt exactly once. A late
+            # result cannot change a closed exam or replace a newer submission.
+            current = connection.execute(
+                "UPDATE session_tasks SET checking = 0 WHERE session_id = ? AND task_id = ? "
+                "AND checking = 1 AND attempts_used = ? AND total_tests = ? "
+                "AND EXISTS (SELECT 1 FROM sessions WHERE id = ? AND status = 'active' "
+                "AND deadline > ?)",
+                (session_id, task_id, attempt, total, session_id, at),
+            )
+            if current.rowcount != 1:
+                return False
             connection.execute(
                 "INSERT INTO runs (session_id, task_id, attempt, passed, total, error_kind, "
                 "duration_ms, created_at, code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -384,11 +455,13 @@ class Repository:
                 "WHERE id = ?",
                 (session_id, session_id),
             )
-            connection.commit()
+            return True
 
     def finish_session(self, session_id: str, reason: str, at: float | None = None) -> None:
         at = now() if at is None else at
         with self._lock, self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            self._apply_window_notice(connection)
             connection.execute(
                 "UPDATE sessions SET status = 'finished', finished_at = ?, finish_reason = ?, "
                 "score = (SELECT COUNT(*) FROM session_tasks WHERE session_id = ? AND solved = 1) "
@@ -396,41 +469,46 @@ class Repository:
                 (at, reason, session_id, session_id),
             )
 
-    def ban_session(self, session_id: str, reason: str, at: float | None = None) -> None:
-        at = now() if at is None else at
-        with self._lock, self._connection() as connection:
-            connection.execute(
-                "UPDATE sessions SET status = 'banned', banned_at = ?, ban_reason = ?, "
-                "finished_at = ?, finish_reason = 'banned', "
-                "score = (SELECT COUNT(*) FROM session_tasks WHERE session_id = ? AND solved = 1) "
-                "WHERE id = ? AND status = 'active'",
-                (at, reason, at, session_id, session_id),
-            )
+    @staticmethod
+    def _ban(connection: sqlite3.Connection, session_id: str, reason: str, at: float) -> None:
+        changed = connection.execute(
+            "UPDATE sessions SET status = 'banned', banned_at = ?, ban_reason = ?, "
+            "finished_at = ?, finish_reason = 'banned' "
+            "WHERE id = ? AND status = 'active'",
+            (at, reason, at, session_id),
+        )
+        if changed.rowcount:
             connection.execute(
                 "INSERT INTO events (session_id, kind, detail, created_at) VALUES (?, ?, ?, ?)",
                 (session_id, "banned", reason, at),
             )
 
+    def ban_session(self, session_id: str, reason: str, at: float | None = None) -> None:
+        with self._lock, self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            self._apply_window_notice(connection)
+            self._ban(connection, session_id, reason, now() if at is None else at)
+
     # ------------------------------------------------------------------ sweep/results
     def sweep(self, at: float, grace_seconds: float) -> None:
+        # Keep the check and the transition in the same transaction. An overdue
+        # heartbeat cannot be revived by a save or a delayed browser request.
         with self._lock, self._connection() as connection:
-            expired = list(
-                connection.execute(
-                    "SELECT id FROM sessions WHERE status = 'active' AND deadline <= ?", (at,)
-                )
+            connection.execute("BEGIN IMMEDIATE")
+            self._apply_window_notice(connection)
+            stale = connection.execute(
+                "SELECT id FROM sessions WHERE status = 'active' AND last_seen < ? "
+                "AND (deadline > ? OR (tab_id IS NOT NULL AND last_seen + ? < deadline))",
+                (at - grace_seconds, at, grace_seconds),
+            ).fetchall()
+            for row in stale:
+                self._ban(connection, row["id"], "browser_closed", at)
+            connection.execute(
+                "UPDATE sessions SET status = 'finished', finished_at = deadline, "
+                "finish_reason = 'timeout' "
+                "WHERE status = 'active' AND deadline <= ?",
+                (at,),
             )
-            stale = list(
-                connection.execute(
-                    "SELECT id FROM sessions WHERE status = 'active' AND last_seen < ?",
-                    (at - grace_seconds,),
-                )
-            )
-        for row in expired:
-            self.finish_session(row["id"], "timeout", at)
-        for row in stale:
-            if row["id"] in {item["id"] for item in expired}:
-                continue
-            self.ban_session(row["id"], "browser_closed", at)
 
     def list_sessions(self, limit: int = 500) -> list[sqlite3.Row]:
         with self._connection() as connection:

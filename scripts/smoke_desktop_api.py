@@ -36,6 +36,11 @@ def start_exam(client: httpx.Client, exam_id: str) -> tuple[str, dict]:
     )
     response.raise_for_status()
     config = parse_config(response.text)
+    client.headers["X-Exam-Page"] = config["pageKey"]
+    state = client.post(config["stateUrl"], headers={
+        "X-Exam-Mode": "fullscreen", "X-Exam-Heartbeat": config["heartbeatKey"],
+    })
+    assert state.json()["status"] == "active"
     assert config["examId"] == exam_id, config
     expected = 17 if exam_id == "kaggle" else (10 if exam_id == "codewars" else 5)
     assert len(config["tasks"]) == expected, config

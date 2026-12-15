@@ -1,4 +1,4 @@
-"""HTTP reporter used by the native guard to ban the active exam session."""
+"""Report kiosk events directly to the local server with an HTTP fallback."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from typing import Any
 
 LOGGER = logging.getLogger(__name__)
@@ -18,6 +19,7 @@ class Reporter:
         self.base_url = base_url.rstrip("/")
         self.token = token
         self.timeout = timeout
+        self.local_report: Callable[[str], None] | None = None
         self._lock = threading.Lock()
         self._last: dict[str, float] = {}
         # A localhost guard must never be routed through an HTTP proxy from
@@ -31,6 +33,9 @@ class Reporter:
         }
 
     def report(self, reason: str, debounce: float = 1.5) -> None:
+        if self.local_report is not None:
+            self.local_report(reason)
+            return
         now = time.monotonic()
         with self._lock:
             previous = self._last.get(reason, 0.0)

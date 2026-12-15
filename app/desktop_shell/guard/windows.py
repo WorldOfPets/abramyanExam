@@ -10,7 +10,7 @@ from ctypes import wintypes
 
 import psutil
 
-from app.desktop_shell.guard import BaseGuard
+from app.desktop_shell.guard import GUARD_TIMEOUT, BaseGuard
 from app.desktop_shell.guard.reporter import Reporter
 from app.desktop_shell.guard.rules import is_blocked_mouse, is_blocked_vk
 
@@ -22,6 +22,7 @@ WM_KEYUP = 0x0101
 WM_SYSKEYDOWN = 0x0104
 WM_SYSKEYUP = 0x0105
 WM_QUIT = 0x0012
+WM_GUARD_PING = 0x8001  # WM_APP + 1, private to the hook thread
 WM_MOUSEMOVE = 0x0200
 WM_LBUTTONDOWN = 0x0201
 WM_LBUTTONUP = 0x0202
@@ -32,6 +33,20 @@ WM_MBUTTONUP = 0x0208
 WM_XBUTTONDOWN = 0x020B
 WM_XBUTTONUP = 0x020C
 WM_XBUTTONDBLCLK = 0x020D
+
+EVENT_SYSTEM_MINIMIZESTART = 0x0016
+EVENT_OBJECT_DESTROY = 0x8001
+EVENT_OBJECT_HIDE = 0x8003
+EVENT_OBJECT_CLOAKED = 0x8017
+WINEVENT_OUTOFCONTEXT = 0
+DWMWA_CLOAKED = 14
+MONITOR_DEFAULTTONULL = 0
+WINDOW_EVENTS = {
+    EVENT_SYSTEM_MINIMIZESTART: "window_minimized",
+    EVENT_OBJECT_HIDE: "window_hidden",
+    EVENT_OBJECT_CLOAKED: "window_hidden",
+    EVENT_OBJECT_DESTROY: "window_closed",
+}
 
 VK_CONTROL = 0x11
 VK_MENU = 0x12
@@ -60,9 +75,41 @@ LPARAM = ctypes.c_ssize_t
 HHOOK = ctypes.c_void_p
 HOOKPROC = ctypes.WINFUNCTYPE(LRESULT, ctypes.c_int, WPARAM, LPARAM)
 WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+WINEVENTPROC = ctypes.WINFUNCTYPE(
+    None, HHOOK, wintypes.DWORD, wintypes.HWND, wintypes.LONG, wintypes.LONG,
+    wintypes.DWORD, wintypes.DWORD,
+)
+
+
+class MONITORINFO(ctypes.Structure):
+    _fields_ = [
+        ("cbSize", wintypes.DWORD),
+        ("rcMonitor", wintypes.RECT),
+        ("rcWork", wintypes.RECT),
+        ("dwFlags", wintypes.DWORD),
+    ]
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+dwmapi = ctypes.WinDLL("dwmapi", use_last_error=True)
+
+user32.SetWinEventHook.argtypes = [
+    wintypes.DWORD, wintypes.DWORD, wintypes.HMODULE, WINEVENTPROC,
+    wintypes.DWORD, wintypes.DWORD, wintypes.DWORD,
+]
+user32.SetWinEventHook.restype = HHOOK
+user32.UnhookWinEvent.argtypes = [HHOOK]
+user32.UnhookWinEvent.restype = wintypes.BOOL
+user32.IsIconic.argtypes = [wintypes.HWND]
+user32.IsIconic.restype = wintypes.BOOL
+user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+user32.MonitorFromWindow.restype = wintypes.HANDLE
+user32.GetMonitorInfoW.argtypes = [wintypes.HANDLE, ctypes.POINTER(MONITORINFO)]
+user32.GetMonitorInfoW.restype = wintypes.BOOL
+dwmapi.DwmGetWindowAttribute.argtypes = [
+    wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD,
+]
+dwmapi.DwmGetWindowAttribute.restype = wintypes.LONG
 
 user32.SetWindowsHookExW.argtypes = [ctypes.c_int, HOOKPROC, wintypes.HINSTANCE, wintypes.DWORD]
 user32.SetWindowsHookExW.restype = HHOOK
@@ -145,6 +192,77 @@ def _down(vk: int) -> bool:
     return bool(user32.GetAsyncKeyState(vk) & 0x8000)
 
 
+def window_violation(hwnd: int) -> str | None:
+    """Inspect the actual kiosk surface independently of foreground focus."""
+    if not user32.IsWindow(hwnd):
+        return "window_closed"
+    if user32.IsIconic(hwnd):
+        return "window_minimized"
+    if not user32.IsWindowVisible(hwnd):
+        return "window_hidden"
+    cloaked = wintypes.DWORD()
+    result = dwmapi.DwmGetWindowAttribute(
+        hwnd, DWMWA_CLOAKED, ctypes.byref(cloaked), ctypes.sizeof(cloaked)
+    )
+    if result == 0 and cloaked.value:
+        return "window_hidden"
+    monitor = user32.MonitorFromWindow(hwnd, MONITOR_DEFAULTTONULL)
+    if not monitor:
+        return "window_hidden"
+    info = MONITORINFO(cbSize=ctypes.sizeof(MONITORINFO))
+    bounds = wintypes.RECT()
+    if not user32.GetMonitorInfoW(monitor, ctypes.byref(info)) or not user32.GetWindowRect(
+        hwnd, ctypes.byref(bounds)
+    ):
+        return "kiosk_exit"
+    # Both rectangles use the caller's coordinate space. Allow a small
+    # invisible resize border, including monitors with a negative origin.
+    screen = info.rcMonitor
+    if (
+        bounds.left > screen.left + 12 or bounds.top > screen.top + 12
+        or bounds.right < screen.right - 12 or bounds.bottom < screen.bottom - 12
+    ):
+        return "kiosk_exit"
+    return None
+
+
+class WindowEvents:
+    """Receive short minimize/hide cycles even between watchdog samples."""
+
+    def __init__(self, hwnd: int, reporter: Reporter) -> None:
+        self.hwnd = hwnd
+        self.reporter = reporter
+        self._callback = WINEVENTPROC(self._event)
+        self._handles: list[int] = []
+
+    def install(self) -> None:
+        pid = wintypes.DWORD()
+        thread = user32.GetWindowThreadProcessId(self.hwnd, ctypes.byref(pid))
+        if not thread or not pid.value:
+            raise RuntimeError("The kiosk window is no longer available")
+        for event in WINDOW_EVENTS:
+            handle = user32.SetWinEventHook(
+                event, event, None, self._callback, pid.value, 0, WINEVENT_OUTOFCONTEXT
+            )
+            if not handle:
+                error = ctypes.get_last_error()
+                self.close()
+                raise ctypes.WinError(error)
+            self._handles.append(handle)
+
+    def _event(self, hook, event, hwnd, object_id, child_id, thread, timestamp) -> None:
+        if hwnd != self.hwnd or object_id != 0 or child_id != 0:
+            return
+        reason = WINDOW_EVENTS.get(event)
+        if reason:
+            self.reporter.report(reason)
+
+    def close(self) -> None:
+        for handle in self._handles:
+            user32.UnhookWinEvent(handle)
+        self._handles.clear()
+
+
 class WindowsGuard(BaseGuard):
     level = "hard"
 
@@ -163,6 +281,8 @@ class WindowsGuard(BaseGuard):
         self._hook_thread: threading.Thread | None = None
         self._hook_thread_id = 0
         self._hook_ready = threading.Event()
+        self._last_hook_ack = 0.0
+        self._last_probe = 0.0
         self._keyboard_hook: int | None = None
         self._mouse_hook: int | None = None
         self._keyboard_callback = HOOKPROC(self._keyboard_proc)
@@ -199,17 +319,27 @@ class WindowsGuard(BaseGuard):
             self._focus_thread.join(timeout=2.0)
 
     def wait_for_window(self, timeout: float = 20.0) -> bool:
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline and not self._stop.is_set():
-            window = self._find_window()
-            if window is not None:
-                self._window = window
-                return True
-            time.sleep(0.25)
-        return False
+        # The watchdog pins one HWND. Do not have a second thread select a
+        # different browser window while the hooks are being installed.
+        return self._hook_ready.wait(timeout) and self.window_alive()
 
     def window_alive(self) -> bool:
-        return self._window is not None and bool(user32.IsWindow(self._window))
+        if not (self._window and user32.IsWindow(self._window)):
+            self.reporter.report("window_closed")
+            return False
+        now = time.monotonic()
+        healthy = bool(
+            self._hook_thread_id
+            and self._focus_thread and self._focus_thread.is_alive()
+            and self._hook_thread and self._hook_thread.is_alive()
+            and self._keyboard_hook and self._mouse_hook
+            and now - self._last_probe < GUARD_TIMEOUT
+            and now - self._last_hook_ack < GUARD_TIMEOUT
+            and user32.PostThreadMessageW(self._hook_thread_id, WM_GUARD_PING, 0, 0)
+        )
+        if not healthy:
+            self.reporter.report("guard_lost")
+        return healthy
 
     # ------------------------------------------------------------------ windows
     def _process_ids(self) -> set[int]:
@@ -276,7 +406,8 @@ class WindowsGuard(BaseGuard):
 
     def _force_foreground(self, hwnd: int) -> None:
         try:
-            user32.ShowWindow(hwnd, SW_RESTORE)
+            if user32.IsIconic(hwnd) or not user32.IsWindowVisible(hwnd):
+                user32.ShowWindow(hwnd, SW_RESTORE)
             user32.SetWindowPos(
                 hwnd,
                 ctypes.c_void_p(HWND_TOPMOST),
@@ -311,6 +442,7 @@ class WindowsGuard(BaseGuard):
     def _focus_loop(self) -> None:
         started = time.monotonic()
         focus_since: float | None = None
+        resized_since: float | None = None
         last_forced = 0.0
         while not self._stop.is_set():
             try:
@@ -318,30 +450,51 @@ class WindowsGuard(BaseGuard):
                     break
                 hwnd = self._window
                 if hwnd is None or not user32.IsWindow(hwnd):
+                    if self._armed:
+                        self.reporter.report("window_closed")
+                        break
                     hwnd = self._find_window()
                     self._window = hwnd
+                    focus_since = None
                 if hwnd is None:
                     time.sleep(0.3)
                     continue
                 now = time.monotonic()
                 if not self._armed:
-                    if self._foreground_is_browser():
+                    if self._foreground_is_browser() and window_violation(hwnd) is None:
                         if focus_since is None:
                             focus_since = now
                         elif now - focus_since >= 0.9:
                             self._armed = True
+                            self._last_probe = now
                             self._install_hooks()
                     else:
                         focus_since = None
                         if now - started > 1.5 and now - last_forced > 1.0:
                             self._force_foreground(hwnd)
                             last_forced = now
-                elif not self._foreground_is_browser() and now - last_forced > 0.7:
-                    self.reporter.report("focus_lost")
-                    self._force_foreground(hwnd)
-                    last_forced = now
+                else:
+                    reason = window_violation(hwnd)
+                    self._last_probe = now
+                    if reason == "kiosk_exit":
+                        # Ignore transient resize frames during a display change.
+                        if resized_since is None:
+                            resized_since = now
+                        if now - resized_since < 0.3:
+                            reason = None
+                    else:
+                        resized_since = None
+                    if not reason and not self._foreground_is_browser():
+                        reason = "focus_lost"
+                    if reason:
+                        self.reporter.report(reason)
+                        if now - last_forced > 0.7:
+                            self._force_foreground(hwnd)
+                            last_forced = now
             except Exception:
                 self.logger.exception("focus watchdog iteration failed")
+                if self._armed:
+                    self.reporter.report("guard_lost")
                 time.sleep(0.5)
             time.sleep(0.12)
 
@@ -357,6 +510,16 @@ class WindowsGuard(BaseGuard):
         self._hook_ready.wait(timeout=3.0)
 
     def _hook_loop(self) -> None:
+        assert self._window is not None
+        events = WindowEvents(self._window, self.reporter)
+        try:
+            events.install()
+        except (OSError, RuntimeError):
+            self.logger.exception("cannot subscribe to kiosk window events")
+            self._hook_ready.set()
+            return
+        message = wintypes.MSG()
+        user32.PeekMessageW(ctypes.byref(message), None, 0, 0, 0)
         self._hook_thread_id = int(kernel32.GetCurrentThreadId())
         module = kernel32.GetModuleHandleW(None)
         self._keyboard_hook = user32.SetWindowsHookExW(
@@ -377,19 +540,22 @@ class WindowsGuard(BaseGuard):
             )
         if self._keyboard_hook and self._mouse_hook:
             self.logger.info("Windows keyboard and mouse hooks installed")
-        # Create the thread message queue before publishing the thread ID so
-        # stop() cannot race a not-yet-created queue with PostThreadMessage.
-        message = wintypes.MSG()
-        user32.PeekMessageW(ctypes.byref(message), None, 0, 0, 0)
+        self._last_hook_ack = time.monotonic()
         self._hook_ready.set()
         try:
-            while True:
+            while not self._stop.is_set():
                 result = user32.GetMessageW(ctypes.byref(message), None, 0, 0)
                 if result <= 0:
                     break
+                if message.message == WM_GUARD_PING and not message.hWnd:
+                    self._last_hook_ack = time.monotonic()
+                    continue
                 user32.TranslateMessage(ctypes.byref(message))
                 user32.DispatchMessageW(ctypes.byref(message))
         finally:
+            events.close()
+            if not self._stop.is_set():
+                self.reporter.report("guard_lost")
             if self._keyboard_hook:
                 user32.UnhookWindowsHookEx(self._keyboard_hook)
                 self._keyboard_hook = None

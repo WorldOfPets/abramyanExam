@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from httpx import Response
 
 from app.config import Settings
-from app.exam import start_exam
+from app.exam import build_exam_view, start_exam
 from app.main import COOKIE_NAME, create_app
 from app.tasks import tasks_by_id
 
@@ -35,20 +36,24 @@ def client(settings: Settings):
         yield test_client
 
 
-def _start(client: TestClient, name: str = "Анна Петрова") -> tuple[str, dict]:
-    response = client.post(
-        "/start",
-        data={"name": name, "consent": "yes"},
-        follow_redirects=False,
-    )
-    assert response.status_code == 303
-    location = response.headers["location"]
-    assert location.startswith("/exam/")
+def _activate_page(client: TestClient, location: str) -> tuple[Response, dict]:
     page = client.get(location)
     assert page.status_code == 200
     match = re.search(r'id="exam-config">(.*?)</script>', page.text, re.DOTALL)
     assert match
-    return location.rsplit("/", 1)[-1], json.loads(match.group(1))
+    config = json.loads(match.group(1))
+    client.headers["X-Exam-Page"] = config["pageKey"]
+    mode = "kiosk" if config["desktopMode"] else "fullscreen"
+    state = client.post(config["stateUrl"], headers={
+        "X-Exam-Mode": mode, "X-Exam-Heartbeat": config["heartbeatKey"],
+    })
+    assert state.json()["status"] == "active"
+    client.headers["X-Exam-Heartbeat"] = state.json()["heartbeatKey"]
+    return page, config
+
+
+def _start(client: TestClient, name: str = "Анна Петрова") -> tuple[str, dict]:
+    return _start_exam(client, "abramyan", name)
 
 
 def test_index_and_health(client: TestClient) -> None:
@@ -65,10 +70,9 @@ def test_start_requires_consent(client: TestClient) -> None:
 
 
 def test_exam_page_has_five_tasks_without_hidden_tests(client: TestClient) -> None:
-    session_id, config = _start(client)
+    page, config = _open_exam(client, "abramyan")
     assert len(config["tasks"]) == 5
     assert config["remainingSeconds"] > 1700
-    page = client.get(f"/exam/{session_id}")
     assert page.status_code == 200
     assert "Скрытые тесты" not in page.text
     assert '"tests"' not in page.text
@@ -94,6 +98,16 @@ def test_state_and_save(client: TestClient) -> None:
     assert len(state["tasks"]) == 5
 
 
+def _saved_language(client: TestClient, session_id: str, task_id: str) -> str:
+    # Inspect the saved view without opening a second copy of the active exam.
+    repo = client.app.state.repo
+    view = build_exam_view(
+        repo.get_session(session_id), repo.get_session_tasks(session_id),
+        client.app.state.settings, time.time(),
+    )
+    return next(t["saved_language"] for t in view["tasks"] if t["id"] == task_id)
+
+
 def test_saved_language_is_restored(client: TestClient) -> None:
     session_id, config = _start_exam(client, "abramyan")
     task_id = config["tasks"][0]["id"]
@@ -106,25 +120,14 @@ def test_saved_language_is_restored(client: TestClient) -> None:
         },
     )
     assert saved.status_code == 200
-    page = client.get(f"/exam/{session_id}")
-    assert page.status_code == 200
-    match = re.search(
-        rf'<textarea[^>]*data-code="{re.escape(task_id)}"[^>]*>', page.text
-    )
-    assert match is not None
-    assert 'data-language="javascript"' in match.group(0)
+    assert _saved_language(client, session_id, task_id) == "javascript"
 
     preserved = client.post(
         f"/api/exam/{session_id}/save",
         json={"task_id": task_id, "code": "const n = Number(input());\nprint(n);\n"},
     )
     assert preserved.status_code == 200
-    page = client.get(f"/exam/{session_id}")
-    match = re.search(
-        rf'<textarea[^>]*data-code="{re.escape(task_id)}"[^>]*>', page.text
-    )
-    assert match is not None
-    assert 'data-language="javascript"' in match.group(0)
+    assert _saved_language(client, session_id, task_id) == "javascript"
 
 
 def test_kaggle_save_forces_python(client: TestClient) -> None:
@@ -135,12 +138,7 @@ def test_kaggle_save_forces_python(client: TestClient) -> None:
         json={"task_id": task_id, "code": "print(1)\n", "language": "javascript"},
     )
     assert saved.status_code == 200
-    page = client.get(f"/exam/{session_id}")
-    match = re.search(
-        rf'<textarea[^>]*data-code="{re.escape(task_id)}"[^>]*>', page.text
-    )
-    assert match is not None
-    assert 'data-language="python"' in match.group(0)
+    assert _saved_language(client, session_id, task_id) == "python"
 
 
 def test_run_api_accepts_javascript(settings: Settings) -> None:
@@ -204,6 +202,7 @@ def test_correct_run_solves_task(client: TestClient, settings: Settings) -> None
         client_ip=None,
     )
     client.cookies.set(COOKIE_NAME, f"{session_id}.{token}")
+    _activate_page(client, f"/exam/{session_id}")
     code = "l = int(input())\nprint(l // 100)\n"
     response = client.post(
         f"/api/exam/{session_id}/run",
@@ -263,12 +262,14 @@ def test_focus_loss_bans_session(client: TestClient) -> None:
 
 def test_second_tab_bans_session(client: TestClient) -> None:
     session_id, _ = _start(client)
-    first = client.get(f"/api/exam/{session_id}/state?tab=tab-a")
+    first = client.get(f"/api/exam/{session_id}/state")
     assert first.status_code == 200
     assert first.json()["status"] == "active"
-    second = client.get(f"/api/exam/{session_id}/state?tab=tab-b")
-    assert second.status_code == 200
-    assert second.json()["status"] == "banned"
+    del client.headers["X-Exam-Page"]
+    second = client.get(f"/exam/{session_id}", follow_redirects=False)
+    assert second.status_code == 303
+    assert second.headers["location"] == f"/banned/{session_id}"
+    assert client.get(f"/api/exam/{session_id}/state").json() == {"status": "banned"}
     page = client.get(f"/banned/{session_id}")
     assert page.status_code == 200
     assert "вторая вкладка" in page.text
@@ -347,7 +348,8 @@ def test_timeout_finishes_session(settings: Settings) -> None:
         assert page.status_code == 200
         assert "Время вышло" in page.text
 
-def _start_exam(client: TestClient, exam_id: str, name: str = "Анна") -> tuple[str, dict]:
+
+def _open_exam(client: TestClient, exam_id: str, name: str = "Анна") -> tuple[Response, dict]:
     response = client.post(
         "/start",
         data={"name": name, "consent": "yes", "exam": exam_id},
@@ -356,11 +358,13 @@ def _start_exam(client: TestClient, exam_id: str, name: str = "Анна") -> tup
     assert response.status_code == 303, response.text
     location = response.headers["location"]
     assert location.startswith("/exam/"), location
-    page = client.get(location)
-    assert page.status_code == 200
-    match = re.search(r'id="exam-config">(.*?)</script>', page.text, re.DOTALL)
-    assert match
-    return location.rsplit("/", 1)[-1], json.loads(match.group(1))
+    return _activate_page(client, location)
+
+
+def _start_exam(client: TestClient, exam_id: str, name: str = "Анна") -> tuple[str, dict]:
+    page, config = _open_exam(client, exam_id, name)
+    assert page.url.path == f"/exam/{config['sessionId']}"
+    return config["sessionId"], config
 
 
 def test_index_lists_three_exams(client: TestClient) -> None:
@@ -373,7 +377,7 @@ def test_index_lists_three_exams(client: TestClient) -> None:
 
 
 def test_start_codewars_exam(client: TestClient) -> None:
-    session_id, config = _start_exam(client, "codewars")
+    page, config = _open_exam(client, "codewars")
     assert config["examId"] == "codewars"
     assert len(config["tasks"]) == 10
     assert config["remainingSeconds"] > 3500
@@ -395,18 +399,16 @@ def test_start_codewars_exam(client: TestClient) -> None:
         tasks_by_id()[task["id"]].mode == "function"
         for task in config["tasks"]
     )
-    page = client.get(f"/exam/{session_id}")
     assert page.status_code == 200
     assert "Не печатайте ответ" in page.text
 
 
 def test_start_kaggle_exam(client: TestClient) -> None:
-    session_id, config = _start_exam(client, "kaggle")
+    page, config = _open_exam(client, "kaggle")
     assert config["examId"] == "kaggle"
     assert len(config["tasks"]) == 17
     assert all(task["id"].startswith("kl-") for task in config["tasks"])
     assert config["remainingSeconds"] > 5300
-    page = client.get(f"/exam/{session_id}")
     assert "Kaggle" in page.text
 
 
@@ -434,7 +436,11 @@ def desktop_client(tmp_path: Path):
         run_budget_seconds=3,
     )
     app = create_app(settings)
-    with TestClient(app) as test_client:
+    with TestClient(app, base_url="http://127.0.0.1") as test_client:
+        key = app.state.kiosk_launch
+        app.state.guard_ready.set()
+        assert test_client.get(f"/kiosk/{key}").status_code == 200
+        assert test_client.get(f"/kiosk/{key}").status_code == 404
         yield test_client
 
 
@@ -504,7 +510,7 @@ def test_landing_has_steps_and_ticket_meta(client: TestClient) -> None:
 
 def test_kaggle_page_renders_inline_code(client: TestClient) -> None:
     for _ in range(10):
-        session_id, config = _start_exam(client, "kaggle")
+        page, config = _open_exam(client, "kaggle")
         if any(
             tasks_by_id()[task["id"]].mode == "notebook"
             for task in config["tasks"]
@@ -512,10 +518,215 @@ def test_kaggle_page_renders_inline_code(client: TestClient) -> None:
             break
     else:
         pytest.fail("no notebook task was selected in 10 kaggle sessions")
-    page = client.get(f"/exam/{session_id}")
     assert page.status_code == 200
     assert 'class="statement statement-markdown"' in page.text
     assert "notebook-note" in page.text
     assert 'role="timer"' in page.text
     assert 'aria-current="true"' in page.text
+
+
+@pytest.mark.parametrize("endpoint", ["state", "save", "run", "finish", "violation"])
+def test_session_cookie_alone_cannot_control_attempt(client: TestClient, endpoint: str) -> None:
+    session_id, cfg = _start(client)
+    repo = client.app.state.repo
+    row = repo.get_session(session_id)
+    assert row["tab_id"] and row["tab_id"] != cfg["pageKey"]
+    body = {"task_id": cfg["tasks"][0]["id"], "code": "print(1)"}
+    del client.headers["X-Exam-Page"]
+    url = f"/api/exam/{session_id}/{endpoint}"
+    assert client.post(url, json=body).status_code == 403
+    assert client.post(url, json=body, headers={"X-Exam-Page": "other"}).status_code == 403
+    assert repo.get_session(session_id)["last_seen"] == row["last_seen"]
+    assert repo.get_session(session_id)["status"] == "active"
+    assert repo.get_session_tasks(session_id)[0]["attempts_used"] == 0
+
+
+def test_duplicate_document_cannot_reuse_page_key(client: TestClient) -> None:
+    session_id, _ = _start(client)
+    second = client.get(f"/exam/{session_id}", follow_redirects=False)
+    assert second.headers["location"] == f"/banned/{session_id}"
+    assert client.app.state.repo.get_session(session_id)["ban_reason"] == "duplicate_tab"
+
+
+def test_fullscreen_required_before_save_run_and_finish(client: TestClient) -> None:
+    response = client.post("/start", data={"name": "Анна", "consent": "yes"})
+    match = re.search(r'id="exam-config">(.*?)</script>', response.text, re.DOTALL)
+    assert match
+    config = json.loads(match.group(1))
+    client.headers["X-Exam-Page"] = config["pageKey"]
+    state_url = config["stateUrl"]
+    for mode in ("kiosk", "unknown", ""):
+        assert client.post(state_url, headers={"X-Exam-Mode": mode}).status_code == 409
+    gate = client.post(state_url, headers={
+        "X-Exam-Mode": "gate", "X-Exam-Heartbeat": config["heartbeatKey"],
+    })
+    assert gate.status_code == 200
+    client.headers["X-Exam-Heartbeat"] = gate.json()["heartbeatKey"]
+    body = {"task_id": config["tasks"][0]["id"], "code": "print(1)"}
+    for url in ("runUrl", "saveUrl", "finishUrl"):
+        assert client.post(config[url], json=body).status_code == 409
+    assert client.post(state_url, headers={"X-Exam-Mode": "fullscreen"}).status_code == 200
+    assert client.post(state_url, headers={"X-Exam-Mode": "gate"}).status_code == 409
+    assert client.post(config["saveUrl"], json=body).status_code == 200
+
+
+def test_save_and_read_are_not_heartbeats(client: TestClient) -> None:
+    session_id, cfg = _start(client)
+    repo = client.app.state.repo
+    previous = repo.get_session(session_id)["last_seen"]
+    body = {"task_id": cfg["tasks"][0]["id"], "code": "print(1)"}
+    assert client.post(cfg["saveUrl"], json=body).is_success
+    assert client.get(cfg["stateUrl"]).is_success
+    assert repo.get_session(session_id)["last_seen"] == previous
+    assert client.post(cfg["stateUrl"], headers={"X-Exam-Mode": "fullscreen"}).is_success
+    assert repo.get_session(session_id)["last_seen"] > previous
+
+
+def test_late_heartbeat_cannot_reopen_session(client: TestClient, monkeypatch) -> None:
+    session_id, cfg = _start(client)
+    repo = client.app.state.repo
+    last_seen = repo.get_session(session_id)["last_seen"]
+    at = last_seen + client.app.state.settings.heartbeat_grace_seconds + 1
+    monkeypatch.setattr("app.main.now", lambda: at)
+    response = client.post(cfg["stateUrl"], headers={"X-Exam-Mode": "fullscreen"})
+    assert response.json() == {"status": "banned"}
+    assert repo.get_session(session_id)["ban_reason"] == "browser_closed"
+    assert repo.get_session(session_id)["last_seen"] == last_seen
+
+
+def test_heartbeat_cannot_come_from_another_origin(client: TestClient) -> None:
+    session_id, cfg = _start(client)
+    repo = client.app.state.repo
+    last_seen = repo.get_session(session_id)["last_seen"]
+    for headers in (
+        {"Origin": "https://example.invalid"}, {"Origin": "null"},
+        {"Sec-Fetch-Site": "cross-site"}, {"Sec-Fetch-Site": "same-site"},
+    ):
+        response = client.post(cfg["stateUrl"], headers={**headers, "X-Exam-Mode": "fullscreen"})
+        assert response.status_code == 403
+    assert repo.get_session(session_id)["last_seen"] == last_seen
+
+
+def test_browser_beacon_is_authenticated_and_idempotent(client: TestClient) -> None:
+    session_id, cfg = _start(client)
+    del client.headers["X-Exam-Page"]
+    for reason in ("window_minimized", "page_closed"):
+        response = client.post(
+            cfg["violationUrl"], json={"reason": reason, "page_key": cfg["pageKey"]}
+        )
+        assert response.status_code == 204
+    assert client.app.state.repo.get_session(session_id)["ban_reason"] == "window_minimized"
+    assert client.get(cfg["stateUrl"]).json() == {"status": "banned"}
+
+
+def test_only_launched_kiosk_can_start_or_submit(desktop_client: TestClient) -> None:
+    client = desktop_client
+    data = {"name": "Тест", "consent": "yes"}
+    assert client.post("/start", data=data, headers={"Host": "example.invalid"}).status_code == 403
+    session_id, cfg = _start(client)
+    assert client.post(cfg["stateUrl"], headers={"X-Exam-Mode": "fullscreen"}).status_code == 409
+    client.cookies.delete(COOKIE_NAME)
+    assert client.post("/start", data=data, follow_redirects=False).status_code == 409
+    client.cookies.clear()
+    assert client.post("/start", data=data).status_code == 403
+    assert client.post("/api/desktop/request-exit").status_code == 403
+    assert client.app.state.repo.get_session(session_id)["status"] == "active"
+
+
+@pytest.mark.parametrize("reason", ["window_minimized", "window_hidden", "guard_lost", "kiosk_exit"])
+def test_native_notice_wins_over_submission(desktop_client: TestClient, reason: str) -> None:
+    session_id, cfg = _start(desktop_client)
+    state = desktop_client.app.state
+    state.report_window_violation(reason)
+    state.report_window_violation("focus_lost")
+    response = desktop_client.post(cfg["finishUrl"], json={})
+    assert response.json() == {"status": "banned", "redirect": cfg["bannedUrl"]}
+    assert state.repo.get_session(session_id)["ban_reason"] == reason
+    assert desktop_client.get(cfg["stateUrl"]).json() == {"status": "banned"}
+    assert desktop_client.get(cfg["resultUrl"], follow_redirects=False).headers["location"] == cfg["bannedUrl"]
+    next_id, _ = _start(desktop_client)
+    assert state.repo.get_session(next_id)["status"] == "active"
+
+
+def test_attempt_interrupted_during_grading_cannot_receive_score(
+    desktop_client: TestClient, monkeypatch,
+) -> None:
+    from app.executor import TestOutcome
+
+    session_id, cfg = _start(desktop_client)
+    state = desktop_client.app.state
+    task_id = cfg["tasks"][0]["id"]
+    task = tasks_by_id()[task_id]
+
+    def interrupted(*args, **kwargs):
+        state.report_window_violation("window_minimized")
+        return TestOutcome(task.total_tests, task.total_tests, None, 25)
+
+    monkeypatch.setattr("app.main.run_tests", interrupted)
+    response = desktop_client.post(cfg["runUrl"], json={"task_id": task_id, "code": "print(1)"})
+    assert response.status_code == 409
+    assert response.json() == {"error": "not_active", "status": "banned"}
+    assert state.repo.count_runs(session_id) == 0
+    assert state.repo.get_session(session_id)["score"] == 0
+    assert state.repo.get_session_task(session_id, task_id)["checking"] == 0
+
+
+@pytest.mark.parametrize(
+    ("level", "label"),
+    [
+        ("off", "Контроль окна ОС отключён"),
+        ("focus", "Контроль фокуса браузером"),
+        ("hard", "Контроль окна средствами ОС"),
+        ("web", "Веб-режим, контроль браузером"),
+    ],
+)
+def test_guard_level_in_results_comes_from_launcher(settings, level, label) -> None:
+    configured = replace(settings, desktop_mode=level != "web", guard_level=level)
+    app = create_app(configured)
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        if level != "web":
+            app.state.guard_ready.set()
+            client.get(f"/kiosk/{app.state.kiosk_launch}").raise_for_status()
+        session_id, cfg = _start(client)
+        assert app.state.repo.get_session(session_id)["guard_level"] == level
+        client.post(cfg["finishUrl"], json={"guard_level": "hard"}).raise_for_status()
+        assert label in client.get(cfg["resultUrl"]).text
+        assert label in client.get("/teacher?token=teacher-token").text
+
+
+def test_heartbeat_replay_never_extends_liveness(client: TestClient) -> None:
+    session_id, cfg = _start(client)
+    repo = client.app.state.repo
+    initial = repo.get_session(session_id)
+    url = cfg["stateUrl"]
+    mode = {"X-Exam-Mode": "fullscreen"}
+    assert "heartbeatKey" not in client.get(url).json()
+    assert client.post(url, headers={**mode, "X-Exam-Heartbeat": ""}).status_code == 403
+    previous = {**mode, "X-Exam-Heartbeat": cfg["heartbeatKey"]}
+    for _ in range(3):
+        retry = client.post(url, headers=previous)
+        assert retry.status_code == 409
+        assert retry.json() == {"heartbeatKey": client.headers["X-Exam-Heartbeat"]}
+    assert repo.get_session(session_id)["last_seen"] == initial["last_seen"]
+    # Reach the server, lose the response, then recover with the prior challenge.
+    next_state = client.post(url, headers=mode)
+    assert next_state.is_success
+    assert next_state.json()["heartbeatKey"] != client.headers["X-Exam-Heartbeat"]
+    committed = repo.get_session(session_id)
+    retry = client.post(url, headers=mode)
+    assert retry.status_code == 409
+    assert retry.json()["heartbeatKey"] == next_state.json()["heartbeatKey"]
+    assert repo.get_session(session_id)["last_seen"] == committed["last_seen"]
+    assert client.post(url, headers=previous).status_code == 403
+    new_header = {**mode, "X-Exam-Heartbeat": retry.json()["heartbeatKey"]}
+    assert client.post(url, headers=new_header).json()["status"] == "active"
+    assert repo.get_session(session_id)["heartbeat_seq"] == initial["heartbeat_seq"] + 2
+
+
+def test_closing_kiosk_cannot_start_an_unwatched_attempt(desktop_client) -> None:
+    client = desktop_client
+    assert client.post("/api/desktop/request-exit").is_success
+    resp = client.post("/start", data={"name": "Анна", "consent": "yes"})
+    assert resp.status_code == 409
+    assert not client.app.state.repo.list_sessions()
 

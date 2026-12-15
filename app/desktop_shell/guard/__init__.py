@@ -12,6 +12,9 @@ if TYPE_CHECKING:
 
 LOGGER = logging.getLogger(__name__)
 
+# A stalled native monitor can remain alive while the browser is responsive.
+GUARD_TIMEOUT = 5.0
+
 
 def capability() -> str:
     """Return ``hard``, ``focus`` or ``off`` for the current session."""
@@ -100,12 +103,9 @@ def create_guard(
 
         return WindowsGuard(browser_pid, reporter, logger=logger)
     if sys.platform.startswith("linux") and level == "hard":
-        try:
-            from app.desktop_shell.guard.x11 import X11Guard
+        from app.desktop_shell.guard.x11 import X11Guard
 
-            return X11Guard(browser_pid, reporter, logger=logger)
-        except Exception:
-            logger.exception("cannot initialise the X11 guard, falling back to focus-only")
+        return X11Guard(browser_pid, reporter, logger=logger)
     return FallbackGuard(browser_pid)
 
 

@@ -20,6 +20,7 @@ from pathlib import Path
 import uvicorn
 
 from app.config import Settings
+from app.db import now
 from app.desktop_shell.browser import (
     detect_browser,
     launch_browser,
@@ -27,7 +28,6 @@ from app.desktop_shell.browser import (
 )
 from app.desktop_shell.guard import (
     BaseGuard,
-    FallbackGuard,
     capability,
     create_guard,
 )
@@ -154,8 +154,15 @@ def _cleanup_profile(path: Path) -> None:
     shutil.rmtree(path, ignore_errors=True)
 
 
-def _report_exit(reporter: Reporter, reason: str) -> None:
-    reporter.report_now(reason)
+def _report_exit(handle: ServerHandle, reporter: Reporter, reason: str) -> None:
+    # Persist a monitor failure even when the HTTP thread itself has stopped.
+    state = handle.application.state
+    try:
+        state.repo.report_window_violation(reason)
+        state.repo.sweep(now(), state.settings.heartbeat_grace_seconds)
+    except Exception:
+        LOGGER.exception("could not save local proctoring event during shutdown")
+        reporter.report_now(reason)
 
 
 def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
@@ -188,6 +195,8 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
         exit_reason = "requested"
         try:
             handle = start_server(desktop_settings)
+            handle.application.state.repo.close_interrupted_kiosks()
+            reporter.local_report = handle.application.state.report_window_violation
             if reporter.status() is None:
                 LOGGER.warning("desktop token check failed; bans may be rejected")
             choice = detect_browser(desktop_settings.browser)
@@ -204,7 +213,8 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
             url = f"http://127.0.0.1:{port}/"
             LOGGER.info("launching %s in kiosk mode: %s", choice.path, url)
             browser_process = launch_browser(
-                choice, url, profile_dir, kiosk=desktop_settings.kiosk
+                choice, f"{url}kiosk/{handle.application.state.kiosk_launch}",
+                profile_dir, kiosk=desktop_settings.kiosk,
             )
             browser_job = attach_kill_job(browser_process.pid)
             time.sleep(1.2)
@@ -222,13 +232,10 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
                 enabled=guard_enabled,
                 logger=LOGGER,
             )
-            try:
-                guard.start()
-            except Exception:
-                LOGGER.exception("native guard failed to start")
-                guard.stop()
-                guard = FallbackGuard(browser_process.pid)
-                guard.start()
+            # A failed native guard must never silently downgrade an exam.
+            if level == "hard" and guard.level != "hard":
+                raise RuntimeError("Не удалось включить контроль окна экзамена")
+            guard.start()
 
             if not guard.wait_for_window(20):
                 guard.stop()
@@ -242,7 +249,7 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
 
             LOGGER.info("desktop guard level: %s", guard.level)
             handle.application.state.guard_level = guard.level
-            started_watch = time.monotonic()
+            handle.application.state.guard_ready.set()
             while True:
                 if handle.application.state.desktop_exit.is_set():
                     exit_reason = "requested"
@@ -253,11 +260,7 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
                 if not handle.thread.is_alive():
                     exit_reason = "server_stopped"
                     break
-                if (
-                    time.monotonic() - started_watch > 10
-                    and guard is not None
-                    and not guard.window_alive()
-                ):
+                if guard is not None and not guard.window_alive():
                     exit_reason = "window_lost"
                     break
                 time.sleep(0.25)
@@ -275,18 +278,20 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
                 "Подробности записаны в desktop.log рядом с данными экзамена.",
             )
         finally:
+            if handle is not None:
+                handle.application.state.guard_ready.clear()
             if guard is not None:
                 try:
                     guard.stop()
                 except Exception:
                     LOGGER.exception("guard stop failed")
-            if exit_reason == "window_lost":
-                _report_exit(reporter, "window_closed")
-            elif exit_reason in {"browser_closed", "interrupted", "crash"}:
-                _report_exit(
-                    reporter,
-                    "browser_closed" if exit_reason == "browser_closed" else "kiosk_exit",
-                )
+            if handle is not None and exit_reason != "requested":
+                reason = {
+                    "window_lost": "window_closed",
+                    "browser_closed": "browser_closed",
+                    "server_stopped": "guard_lost",
+                }.get(exit_reason, "kiosk_exit")
+                _report_exit(handle, reporter, reason)
             if browser_process is not None:
                 terminate_browser(browser_process)
             close_job(browser_job)
