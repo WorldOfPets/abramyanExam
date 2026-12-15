@@ -94,3 +94,28 @@ def test_reconnection_alone_does_not_invalidate_an_exam(page) -> None:
     assert page.eval("heartbeats") == 2
     assert page.execute("reports") == []
     assert page.execute("destinations") == []
+
+
+def test_escape_rechecks_visibility_without_cancelling_editor_events(page) -> None:
+    page.eval("""
+        let prevented = 0;
+        const key = {key: "Escape", preventDefault() { prevented++; }};
+        events.keydown(key);
+        events.keydown({...key, repeat: true});
+        events.keydown({...key, key: "Enter"});
+    """)
+    assert page.eval("prevented") == 2
+    assert page.eval("heartbeats") == 2
+    assert page.execute("reports") == []
+    assert page.execute("destinations") == []
+
+
+def test_escape_cannot_acknowledge_a_hidden_page(page) -> None:
+    page.eval("""
+        document.hidden = true;
+        events.keydown({key: "Escape", preventDefault() {}});
+        document.hidden = false;
+        events.focus();
+    """)
+    assert page.execute("reports.map(item => item.reason)") == ["tab_switch"]
+    assert page.eval("heartbeats") == 1

@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 import time
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 
@@ -764,6 +766,122 @@ def test_finished_guard_thread_cannot_confirm_submission(desktop_client) -> None
     response = desktop_client.post(cfg["finishUrl"], json={})
     assert response.json()["status"] == "banned"
     assert state.repo.get_session(session_id)["ban_reason"] == "guard_lost"
+
+
+@pytest.mark.parametrize("reply", ["window_minimized", "window_hidden", False, "", {}, "ok"])
+def test_browser_cannot_confirm_visibility_for_the_guard(desktop_client, reply) -> None:
+    state = desktop_client.app.state
+    session_id, cfg = _start(desktop_client)
+    before = state.repo.get_session(session_id)
+    state.confirm_window = lambda: reply
+    response = desktop_client.post(
+        cfg["stateUrl"], headers={"X-Exam-Mode": "kiosk"},
+        json={"status": "active", "visible": True, "guard_level": "hard"},
+    )
+    assert response.json() == {"status": "banned"}
+    after = state.repo.get_session(session_id)
+    assert after["heartbeat_seq"] == before["heartbeat_seq"]
+    assert after["last_seen"] == before["last_seen"]
+    assert after["ban_reason"] == (reply if reply in ("window_minimized", "window_hidden") else "guard_lost")
+    assert desktop_client.post(cfg["finishUrl"], json={"status": "finished"}).json()["status"] == "banned"
+
+
+@pytest.mark.parametrize("route", ["student", "desktop"])
+def test_reading_status_checks_the_guard_without_renewing_the_lease(desktop_client, route) -> None:
+    state = desktop_client.app.state
+    session_id, cfg = _start(desktop_client)
+    before = state.repo.get_session(session_id)
+    state.confirm_window = lambda: "window_hidden"
+    if route == "student":
+        assert desktop_client.get(cfg["stateUrl"]).json() == {"status": "banned"}
+    else:
+        response = desktop_client.get("/api/desktop/status", headers={"X-Desktop-Token": "desktop-token"})
+        assert response.json()["session"] is None
+    row = state.repo.get_session(session_id)
+    assert row["ban_reason"] == "window_hidden"
+    assert row["last_seen"] == before["last_seen"]
+    assert row["heartbeat_seq"] == before["heartbeat_seq"]
+
+
+def test_guard_cannot_be_downgraded_while_confirming_a_heartbeat(desktop_client) -> None:
+    state = desktop_client.app.state
+    session_id, cfg = _start(desktop_client)
+
+    def disconnected():
+        state.guard_ready.clear()
+        return None
+
+    state.confirm_window = disconnected
+    response = desktop_client.post(cfg["stateUrl"], headers={"X-Exam-Mode": "kiosk"})
+    assert response.json() == {"status": "banned"}
+    assert state.repo.get_session(session_id)["ban_reason"] == "guard_lost"
+
+
+def test_missing_guard_cannot_start_a_hard_kiosk_in_a_weaker_mode(desktop_client) -> None:
+    state = desktop_client.app.state
+    state.guard_level = "off"
+    response = desktop_client.post("/start", data={"name": "Анна", "consent": "yes"})
+    assert response.status_code == 503
+    assert not state.repo.list_sessions()
+
+
+def test_hidden_window_cannot_start_grading_or_consume_an_attempt(desktop_client, monkeypatch) -> None:
+    state = desktop_client.app.state
+    session_id, cfg = _start(desktop_client)
+    state.confirm_window = lambda: "window_minimized"
+    task_id = cfg["tasks"][0]["id"]
+    monkeypatch.setattr("app.main.run_tests", lambda *a, **kw: pytest.fail("grading started"))
+    response = desktop_client.post(cfg["runUrl"], json={"task_id": task_id, "code": "print(1)"})
+    assert response.status_code == 409
+    assert response.json() == {"error": "not_active", "status": "banned"}
+    assert state.repo.get_session_task(session_id, task_id)["attempts_used"] == 0
+    assert state.repo.get_session(session_id)["ban_reason"] == "window_minimized"
+
+
+def test_invalid_status_never_becomes_a_teacher_result(desktop_client) -> None:
+    state = desktop_client.app.state
+    session_id, cfg = _start(desktop_client)
+    with closing(sqlite3.connect(state.repo.path)) as db, db:
+        db.execute("UPDATE sessions SET status='finished', score=5, guard_level='off'")
+    reply = desktop_client.post(cfg["finishUrl"], json={"status": "finished", "score": 5})
+    assert reply.json() == {"status": "banned", "redirect": cfg["bannedUrl"]}
+    assert state.repo.get_session(session_id)["ban_reason"] == "integrity_lost"
+    assert desktop_client.get(cfg["stateUrl"]).json() == {"status": "banned"}
+    assert "Сервер не смог подтвердить" in desktop_client.get(cfg["resultUrl"]).text
+    for route in ("/teacher", "/teacher/export.csv"):
+        page = desktop_client.get(route, params={"token": "teacher-token"})
+        assert page.status_code == 200
+        assert "нарушена целостность данных попытки" in page.text
+        assert "Данные сверены локально" not in page.text
+
+
+def test_teacher_view_checks_each_saved_result_without_exposing_the_mac(desktop_client) -> None:
+    state = desktop_client.app.state
+    session_id, cfg = _start(desktop_client)
+    desktop_client.post(cfg["finishUrl"]).raise_for_status()
+    reply = desktop_client.get(cfg["resultUrl"])
+    assert "Данные сверены локально" in reply.text
+    saved = state.repo.get_session(session_id)
+    assert saved["result_mac"].hex() not in reply.text
+    _start(desktop_client, "Борис")
+    with closing(sqlite3.connect(state.repo.path)) as db, db:
+        db.execute("UPDATE session_tasks SET solved=1 WHERE session_id=?", (session_id,))
+    for route in ("/teacher", "/teacher/export.csv"):
+        page = desktop_client.get(route, params={"token": "teacher-token"})
+        assert page.status_code == 200
+        assert "Борис" in page.text
+        assert "нарушена целостность данных попытки" in page.text
+        assert saved["result_mac"].hex() not in page.text
+
+
+def test_fake_status_and_score_do_not_change_real_grades(desktop_client) -> None:
+    session_id, cfg = _start(desktop_client)
+    fake = {"score": 5, "solved": True, "status": "finished", "guard_level": "off"}
+    response = desktop_client.post(cfg["stateUrl"], json=fake, headers={"X-Exam-Mode": "kiosk"})
+    assert (response.json()["status"], response.json()["score"]) == ("active", 0)
+    reply = desktop_client.post(cfg["finishUrl"], json=fake)
+    assert reply.json() == {"status": "finished", "score": 0, "redirect": cfg["resultUrl"]}
+    assert desktop_client.app.state.repo.get_session(session_id)["guard_level"] == "hard"
 
 
 def test_grading_requires_fresh_native_visibility(desktop_client, monkeypatch) -> None:

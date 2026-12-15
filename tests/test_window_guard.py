@@ -305,6 +305,37 @@ def test_interrupted_server_records_notice_without_http(tmp_path) -> None:
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Requires user32")
+def test_windows_filters_injected_escape_only_in_the_foreground_kiosk(monkeypatch) -> None:
+    import ctypes
+
+    from app.desktop_shell.guard import windows
+
+    user = Mock()
+    user.CallNextHookEx.return_value = 0
+    monkeypatch.setattr(windows, "user32", user)
+    monkeypatch.setattr(windows, "_down", lambda _vk: False)
+    guard = windows.WindowsGuard(42, Mock())
+    guard._foreground_is_browser = Mock(return_value=True)
+
+    def key_pair(vk, flags):
+        event = windows.KBDLLHOOKSTRUCT(vkCode=vk, flags=flags)
+        return [
+            guard._keyboard_proc(windows.HC_ACTION, msg, ctypes.addressof(event))
+            for msg in (windows.WM_KEYDOWN, windows.WM_KEYUP)
+        ]
+
+    assert key_pair(windows.VK_ESCAPE, 0x10) == [0, 0]
+    guard._armed = True
+    assert key_pair(windows.VK_ESCAPE, 0x10) == [1, 1]
+    assert key_pair(windows.VK_ESCAPE, 0) == [0, 0]
+    assert key_pair(windows.VK_RETURN, 0x10) == [0, 0]
+    guard._foreground_is_browser.return_value = False
+    assert key_pair(windows.VK_ESCAPE, 0x10) == [0, 0]
+    assert not guard._blocked_keys
+    guard.reporter.report.assert_not_called()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Requires user32")
 def test_windows_monitor_bounds_and_cloaking(monkeypatch) -> None:
     from ctypes import wintypes
 

@@ -16,6 +16,7 @@ from app.desktop_shell.guard.rules import is_blocked_mouse, is_blocked_vk
 
 WH_KEYBOARD_LL = 13
 WH_MOUSE_LL = 14
+LLKHF_INJECTED = 0x10
 HC_ACTION = 0
 WM_KEYDOWN = 0x0100
 WM_KEYUP = 0x0101
@@ -639,6 +640,13 @@ class WindowsGuard(BaseGuard):
                     ctypes.c_void_p(l_param), ctypes.POINTER(KBDLLHOOKSTRUCT)
                 ).contents
                 vk = int(event.vkCode)
+                # Filter only OS-marked synthetic Escape in our foreground
+                # kiosk. A physical Escape still dismisses editor popups.
+                if (
+                    vk == VK_ESCAPE and event.flags & LLKHF_INJECTED
+                    and self._armed and self._foreground_is_browser()
+                ):
+                    return 1
                 if w_param in (WM_KEYDOWN, WM_SYSKEYDOWN):
                     ctrl = _down(VK_CONTROL)
                     alt = _down(VK_MENU)

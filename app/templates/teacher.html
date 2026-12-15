@@ -52,6 +52,9 @@
                   {{ row.status_label }}
                 </span>
                 <br><small>{{ guard_labels.get(row.session.guard_level, "Режим контроля неизвестен") }}</small>
+                {% if row.session.result_mac and row.session.status == 'finished' %}
+                  <br><small>Данные сверены локально</small>
+                {% endif %}
               </td>
               <td><b>{{ row.session.score }}</b> / {{ row.session.total_tasks }}</td>
               <td>

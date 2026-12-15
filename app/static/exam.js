@@ -914,6 +914,19 @@
     event.stopImmediatePropagation();
   }
 
+  // Run after the editor and calculator have handled Escape. The browser
+  // can reserve this key, so visibility checks remain independent of it.
+  let escapeCheckPending = false;
+  function handleEscape(event) {
+    if (event.key !== "Escape" || !state.fullscreenArmed || state.finished
+        || state.navigating || state.violation) return;
+    event.preventDefault();
+    if (event.repeat || escapeCheckPending) return;
+    checkWindowFocus();
+    escapeCheckPending = true;
+    syncState().finally(() => { escapeCheckPending = false; });
+  }
+
   async function enterFullscreen() {
     if (cfg.desktopMode) {
       armFullscreen();
@@ -1252,6 +1265,7 @@
   document.addEventListener("fullscreenchange", handleFullscreenChange);
   document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
   document.addEventListener("keydown", handleKeyDown, true);
+  document.addEventListener("keydown", handleEscape);
   for (const action of ["copy", "cut", "paste"]) {
     document.addEventListener(action, (event) => transferInsideExam(event, action), true);
   }

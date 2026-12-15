@@ -12,7 +12,12 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from app.integrity import Checkpoint, load_result_key
 from app.tasks import Task
+
+# Before authenticated kiosk snapshots, every session ID was 12 random
+# bytes. Reserve a distinct format so dropping a MAC cannot mark it legacy.
+KIOSK_ID_BYTES = 16
 
 SCHEMA = """
 PRAGMA journal_mode=WAL;
@@ -37,7 +42,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     page_ready INTEGER NOT NULL DEFAULT 0,
     heartbeat_seq INTEGER NOT NULL DEFAULT 0,
     guard_level TEXT NOT NULL DEFAULT 'unknown',
-    exam_id TEXT NOT NULL DEFAULT 'abramyan'
+    exam_id TEXT NOT NULL DEFAULT 'abramyan',
+    result_mac BLOB
 );
 
 CREATE TABLE IF NOT EXISTS session_tasks (
@@ -108,6 +114,9 @@ class KioskOccupied(ValueError):
     pass
 
 
+Session = sqlite3.Row | dict[str, Any]
+
+
 class Repository:
     """Small synchronous repository.
 
@@ -122,11 +131,21 @@ class Repository:
         self._watched_session: str | None = None
         self._window_notice: tuple[str, float, str] | None = None
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._checkpoint: Checkpoint | None = None
+        self._completed: dict[str, bytes | None] = {}
+        self._archive_pinned = False
+        self._result_key = load_result_key(self.path.parent)
         self._init_schema()
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=15)
         connection.row_factory = sqlite3.Row
+        # The app has no stored triggers or views. Only our own statements
+        # may change the state between checking it and computing the next MAC.
+        connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_TRIGGER, False)
+        if hasattr(sqlite3, "SQLITE_DBCONFIG_ENABLE_VIEW"):
+            connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_VIEW, False)
+        connection.execute("PRAGMA trusted_schema=OFF")
         connection.execute("PRAGMA foreign_keys=ON")
         connection.execute("PRAGMA busy_timeout=15000")
         return connection
@@ -155,6 +174,8 @@ class Repository:
                 connection.execute("ALTER TABLE sessions ADD COLUMN heartbeat_seq INTEGER NOT NULL DEFAULT 0")
             if "guard_level" not in columns:
                 connection.execute("ALTER TABLE sessions ADD COLUMN guard_level TEXT NOT NULL DEFAULT 'unknown'")
+            if "result_mac" not in columns:
+                connection.execute("ALTER TABLE sessions ADD COLUMN result_mac BLOB")
             if "exam_id" not in columns:
                 connection.execute(
                     "ALTER TABLE sessions ADD COLUMN exam_id TEXT NOT NULL DEFAULT 'abramyan'"
@@ -172,6 +193,96 @@ class Repository:
                     "ALTER TABLE session_tasks ADD COLUMN language TEXT NOT NULL DEFAULT 'python'"
                 )
 
+    def _seal(self, connection: sqlite3.Connection, session_id: str) -> Checkpoint:
+        # A grading worker can release its reservation after the next exam
+        # has already started. Do not let that alter a finalized result.
+        connection.execute(
+            "UPDATE session_tasks SET checking = 0 WHERE session_id = ? AND checking != 0 "
+            "AND EXISTS (SELECT 1 FROM sessions WHERE id = ? AND status != 'active')",
+            (session_id, session_id),
+        )
+        state = Checkpoint.read(connection, session_id)
+        if state is None:
+            raise sqlite3.IntegrityError("missing kiosk attempt")
+        mac = state.mac(self._result_key)
+        row = connection.execute(
+            "UPDATE sessions SET result_mac = ? WHERE id = ? RETURNING *", (mac, session_id)
+        ).fetchone()
+        return Checkpoint(row, state.tasks)
+
+    @contextmanager
+    def _transaction(self, *, new_kiosk: str | None = None) -> Iterator[sqlite3.Connection]:
+        """Check and advance the live kiosk state under the same SQLite write lock."""
+        with self._lock, self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            previous = self._checkpoint
+            if new_kiosk is not None:
+                with self._notice_lock:
+                    prior_notice = self._window_notice
+            if previous is not None:
+                session_id = previous.session["id"]
+                changed = Checkpoint.read(connection, session_id) != previous
+                if changed:
+                    # The on-disk state may even be a valid but older copy.
+                    previous.restore(connection)
+                self._apply_window_notice(connection)
+                if changed:
+                    self._ban(connection, session_id, "integrity_lost", now())
+            try:
+                yield connection
+                if not connection.total_changes or (previous is None and new_kiosk is None):
+                    return
+                current = self._seal(connection, previous.session["id"]) if previous else None
+                completed = current if current and current.session["status"] != "active" else None
+                if new_kiosk is not None:
+                    current = self._seal(connection, new_kiosk)
+                # A rolled back write never becomes the next trusted checkpoint.
+                connection.commit()
+            except BaseException:
+                if new_kiosk is not None:
+                    with self._notice_lock:
+                        if self._watched_session == new_kiosk:
+                            self._watched_session = previous.session["id"] if previous else None
+                            self._window_notice = prior_notice
+                raise
+            self._checkpoint = current
+            if completed is not None:
+                self._completed[completed.session["id"]] = completed.session["result_mac"]
+
+    def _checked_result(
+        self, session: sqlite3.Row, tasks: list[sqlite3.Row],
+    ) -> tuple[Session, list[sqlite3.Row]]:
+        session_id = session["id"]
+        if self._checkpoint is not None and session_id == self._checkpoint.session["id"]:
+            # Already checked inside this transaction, possibly just banned.
+            return session, tasks
+        expected = self._completed.get(session_id)
+        # A running desktop instance is the only writer of kiosk results.
+        # Knowing the installation key alone must not permit injecting a row.
+        known = not self._archive_pinned or session_id in self._completed
+        if known and session["result_mac"] is None and expected is None and len(session_id) != 2 * KIOSK_ID_BYTES:
+            if session["guard_level"] not in ("web", "unknown"):
+                return {**dict(session), "guard_level": "unknown"}, tasks
+            return session, tasks
+        if (not self._archive_pinned or expected is not None) and Checkpoint(
+            session, tuple(tasks)
+        ).matches(self._result_key, expected):
+            return session, tasks
+        # Do not sign over, delete or display altered archived marks. The
+        # original database may need its own key restored from a backup.
+        return {
+            **dict(session), "status": "banned", "finish_reason": "banned",
+            "ban_reason": "integrity_lost", "score": 0, "total_tasks": 0,
+            "guard_level": "unknown", "result_mac": None, "started_at": None, "finished_at": None,
+        }, []
+
+    def _attempt(self, session_id: str) -> tuple[Session | None, list[sqlite3.Row]]:
+        with self._transaction() as connection:
+            state = Checkpoint.read(connection, session_id)
+            if state is None:
+                return None, []
+            return self._checked_result(state.session, list(state.tasks))
+
     # ------------------------------------------------------------------ sessions
     def create_session(
         self,
@@ -184,11 +295,10 @@ class Repository:
         guard_level: str = "web",
     ) -> tuple[str, str]:
         kiosk = guard_level != "web"
-        session_id = secrets.token_hex(12)
+        session_id = secrets.token_hex(KIOSK_ID_BYTES if kiosk else 12)
         token = secrets.token_urlsafe(32)
         task_list = list(tasks)
-        with self._lock, self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+        with self._transaction(new_kiosk=session_id if kiosk else None) as connection:
             if kiosk and connection.execute(
                 "SELECT 1 FROM sessions WHERE status = 'active' LIMIT 1"
             ).fetchone():
@@ -226,37 +336,26 @@ class Repository:
             )
         return session_id, token
 
-    def get_session(self, session_id: str) -> sqlite3.Row | None:
-        with self._connection() as connection:
-            return connection.execute(
-                "SELECT * FROM sessions WHERE id = ?", (session_id,)
-            ).fetchone()
+    def get_session(self, session_id: str) -> Session | None:
+        return self._attempt(session_id)[0]
 
-    def authenticate(self, session_id: str, token: str) -> sqlite3.Row | None:
+    def authenticate(self, session_id: str, token: str) -> Session | None:
         row = self.get_session(session_id)
         if row is None:
             return None
-        if not secrets.compare_digest(row["token_hash"], hash_token(token)):
+        if not isinstance(row["token_hash"], str) or not secrets.compare_digest(
+            row["token_hash"].encode(), hash_token(token).encode()
+        ):
             return None
         return row
 
     def get_session_tasks(self, session_id: str) -> list[sqlite3.Row]:
-        with self._connection() as connection:
-            return list(
-                connection.execute(
-                    "SELECT * FROM session_tasks WHERE session_id = ? ORDER BY position",
-                    (session_id,),
-                )
-            )
+        return self._attempt(session_id)[1]
 
     def get_session_task(self, session_id: str, task_id: str) -> sqlite3.Row | None:
-        with self._connection() as connection:
-            return connection.execute(
-                "SELECT * FROM session_tasks WHERE session_id = ? AND task_id = ?",
-                (session_id, task_id),
-            ).fetchone()
+        return next((row for row in self.get_session_tasks(session_id) if row["task_id"] == task_id), None)
 
-    def active_kiosk_session(self) -> sqlite3.Row | None:
+    def active_kiosk_session(self) -> Session | None:
         with self._notice_lock:
             session_id = self._watched_session
         if session_id is None:
@@ -264,16 +363,29 @@ class Repository:
         row = self.get_session(session_id)
         return row if row and row["status"] == "active" else None
 
+    def watches(self, session_id: str) -> bool:
+        with self._notice_lock:
+            return self._watched_session == session_id
+
     def close_interrupted_kiosks(self) -> None:
         """Only called on a fresh startup under the desktop instance lock."""
         with self._lock, self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
             interrupted = connection.execute(
-                "SELECT id FROM sessions WHERE status = 'active' "
-                "AND guard_level IN ('hard', 'focus', 'off')"
+                "SELECT id FROM sessions WHERE status = 'active' AND "
+                "(guard_level IN ('hard', 'focus', 'off') OR result_mac IS NOT NULL OR length(id) = ?)",
+                (2 * KIOSK_ID_BYTES,),
             ).fetchall()
             for row in interrupted:
+                before = Checkpoint.read(connection, row["id"])
+                verified = before is not None and before.matches(self._result_key, None)
                 self._ban(connection, row["id"], "guard_lost", now())
+                if verified:
+                    self._seal(connection, row["id"])
+            completed = dict(connection.execute("SELECT id, result_mac FROM sessions"))
+            connection.commit()
+            self._completed = completed
+            self._archive_pinned = True
 
     def report_window_violation(self, reason: str) -> bool:
         # Native callbacks never wait for SQLite or the browser. Latch the
@@ -302,9 +414,7 @@ class Repository:
 
     def claim_page(self, session_id: str, page_key: str) -> bool:
         """Only the first rendering may issue a key for an active session."""
-        with self._lock, self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            self._apply_window_notice(connection)
+        with self._transaction() as connection:
             claimed = connection.execute(
                 "UPDATE sessions SET tab_id = ? WHERE id = ? AND status = 'active' "
                 "AND tab_id IS NULL",
@@ -318,9 +428,7 @@ class Repository:
     def heartbeat(
         self, session_id: str, at: float, grace: float, ready: bool, sequence: int,
     ) -> bool:
-        with self._lock, self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            self._apply_window_notice(connection)
+        with self._transaction() as connection:
             return connection.execute(
                 "UPDATE sessions SET last_seen = MAX(last_seen, ?), page_ready = ?, "
                 "heartbeat_seq = heartbeat_seq + 1 "
@@ -339,9 +447,7 @@ class Repository:
         language: str | None = None,
     ) -> bool:
         at = now() if at is None else at
-        with self._lock, self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            self._apply_window_notice(connection)
+        with self._transaction() as connection:
             return connection.execute(
                 "UPDATE session_tasks SET code = ?, language = COALESCE(?, language), "
                 "updated_at = ? WHERE session_id = ? AND task_id = ? "
@@ -370,9 +476,7 @@ class Repository:
         Returns ``(attempt_number, error)``. The attempt is consumed even if the
         submitted program later crashes or times out.
         """
-        with self._lock, self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            self._apply_window_notice(connection)
+        with self._transaction() as connection:
             session = connection.execute(
                 "SELECT status, deadline FROM sessions WHERE id = ?", (session_id,)
             ).fetchone()
@@ -404,7 +508,7 @@ class Repository:
             return attempt, None
 
     def abort_check(self, session_id: str, task_id: str, attempt: int) -> None:
-        with self._lock, self._connection() as connection:
+        with self._transaction() as connection:
             connection.execute(
                 "UPDATE session_tasks SET checking = 0 WHERE session_id = ? "
                 "AND task_id = ? AND attempts_used = ?",
@@ -423,10 +527,8 @@ class Repository:
         code: str,
         at: float | None = None,
     ) -> bool:
-        with self._lock, self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+        with self._transaction() as connection:
             at = now() if at is None else at
-            self._apply_window_notice(connection)
             # Reserve, complete or cancel each attempt exactly once. A late
             # result cannot change a closed exam or replace a newer submission.
             current = connection.execute(
@@ -459,9 +561,7 @@ class Repository:
 
     def finish_session(self, session_id: str, reason: str, at: float | None = None) -> None:
         at = now() if at is None else at
-        with self._lock, self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            self._apply_window_notice(connection)
+        with self._transaction() as connection:
             connection.execute(
                 "UPDATE sessions SET status = 'finished', finished_at = ?, finish_reason = ?, "
                 "score = (SELECT COUNT(*) FROM session_tasks WHERE session_id = ? AND solved = 1) "
@@ -484,52 +584,60 @@ class Repository:
             )
 
     def ban_session(self, session_id: str, reason: str, at: float | None = None) -> None:
-        with self._lock, self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            self._apply_window_notice(connection)
+        with self._transaction() as connection:
             self._ban(connection, session_id, reason, now() if at is None else at)
 
     # ------------------------------------------------------------------ sweep/results
     def sweep(self, at: float, grace_seconds: float) -> None:
         # Keep the check and the transition in the same transaction. An overdue
         # heartbeat cannot be revived by a save or a delayed browser request.
-        with self._lock, self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            self._apply_window_notice(connection)
+        with self._transaction() as connection:
             stale = connection.execute(
                 "SELECT id FROM sessions WHERE status = 'active' AND last_seen < ? "
+                "AND (result_mac IS NULL OR id = ?) "
                 "AND (deadline > ? OR (tab_id IS NOT NULL AND last_seen + ? < deadline))",
-                (at - grace_seconds, at, grace_seconds),
+                (at - grace_seconds, self._watched_session, at, grace_seconds),
             ).fetchall()
             for row in stale:
                 self._ban(connection, row["id"], "browser_closed", at)
             connection.execute(
                 "UPDATE sessions SET status = 'finished', finished_at = deadline, "
                 "finish_reason = 'timeout' "
-                "WHERE status = 'active' AND deadline <= ?",
-                (at,),
+                "WHERE status = 'active' AND deadline <= ? AND (result_mac IS NULL OR id = ?)",
+                (at, self._watched_session),
             )
 
-    def list_sessions(self, limit: int = 500) -> list[sqlite3.Row]:
-        with self._connection() as connection:
-            return list(
+    def results(self, limit: int = 500) -> tuple[list[Session], dict[str, list[sqlite3.Row]]]:
+        """Check status and task marks from one snapshot for both teacher views."""
+        with self._transaction() as connection:
+            sessions = list(
                 connection.execute(
                     "SELECT * FROM sessions ORDER BY started_at DESC LIMIT ?", (limit,)
                 )
             )
+            mapping = self._tasks_for_many(connection, [session["id"] for session in sessions])
+            checked = []
+            for session in sessions:
+                session_id = session["id"]
+                result, mapping[session_id] = self._checked_result(session, mapping[session_id])
+                checked.append(result)
+            return checked, mapping
 
-    def session_tasks_for_many(self, session_ids: list[str]) -> dict[str, list[sqlite3.Row]]:
+    def list_sessions(self, limit: int = 500) -> list[Session]:
+        return self.results(limit)[0]
+
+    @staticmethod
+    def _tasks_for_many(
+        connection: sqlite3.Connection, session_ids: list[str],
+    ) -> dict[str, list[sqlite3.Row]]:
         if not session_ids:
             return {}
         placeholders = ",".join("?" for _ in session_ids)
-        with self._connection() as connection:
-            rows = list(
-                connection.execute(
-                    f"SELECT * FROM session_tasks WHERE session_id IN ({placeholders}) "
-                    "ORDER BY session_id, position",
-                    session_ids,
-                )
-            )
+        rows = connection.execute(
+            f"SELECT * FROM session_tasks WHERE session_id IN ({placeholders}) "
+            "ORDER BY session_id, position, task_id",
+            session_ids,
+        )
         result: dict[str, list[sqlite3.Row]] = {session_id: [] for session_id in session_ids}
         for row in rows:
             result[row["session_id"]].append(row)

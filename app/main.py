@@ -87,6 +87,10 @@ GUARD_LABELS = {
     "focus": "Контроль фокуса браузером",
     "off": "Контроль окна ОС отключён",
     "web": "Веб-режим, контроль браузером",
+    "unknown": "Режим контроля неизвестен. Целостность записи не подтверждена.",
+}
+WINDOW_FAILURES = {
+    "focus_lost", "kiosk_exit", "window_closed", "window_minimized", "window_hidden", "guard_lost",
 }
 REASON_LABELS = {
     "tab_switch": "переключение вкладки",
@@ -101,6 +105,7 @@ REASON_LABELS = {
     "window_minimized": "окно экзамена свёрнуто",
     "window_hidden": "окно экзамена скрыто",
     "guard_lost": "прерван контроль окна экзамена",
+    "integrity_lost": "нарушена целостность данных попытки",
     "teacher_aborted": "экзамен прерван преподавателем",
 }
 
@@ -251,6 +256,11 @@ def _session_from_cookie(request: Request, session_id: str) -> dict[str, Any] | 
         return None
     repo: Repository = request.app.state.repo
     row = repo.authenticate(session_id, token)
+    if (
+        row and row["status"] == "active" and request.app.state.settings.desktop_mode
+        and not repo.watches(session_id)
+    ):
+        return None
     grace = request.app.state.settings.heartbeat_grace_seconds
     at = now()
     if row and row["status"] == "active" and (
@@ -278,7 +288,9 @@ def _require_page(
 ) -> dict[str, Any]:
     session = _require_session(request, session_id)
     key = request.headers.get("x-exam-page") or beacon_key
-    if not key or not secrets.compare_digest(session["tab_id"] or "", hash_token(key)):
+    if not key or not isinstance(session["tab_id"], str) or not secrets.compare_digest(
+        session["tab_id"].encode(), hash_token(key).encode()
+    ):
         raise HTTPException(status_code=403, detail="Страница экзамена не подтверждена")
     if ready and session["status"] == "active" and not session["page_ready"]:
         raise HTTPException(status_code=409, detail="Войдите в полноэкранный режим")
@@ -336,6 +348,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     repo = Repository(settings.db_path)
     heartbeat_secret = secrets.token_bytes(32)
+    # Only the launcher's immutable configuration can require a native check.
+    # Neither a browser header nor a persisted level can downgrade it.
+    native_required = settings.desktop_mode and settings.guard_level == "hard"
 
     def heartbeat_key(session_id: str, sequence: int) -> str:
         message = f"{session_id}:{sequence}".encode()
@@ -397,22 +412,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     def confirm_window() -> str | None:
         state = application.state
-        if not state.guard_ready.is_set() or state.confirm_window is None:
+        if state.guard_level != "hard" or not state.guard_ready.is_set() or state.confirm_window is None:
             return "guard_lost"
         try:
-            return state.confirm_window()
+            reason = state.confirm_window()
         except Exception:
             LOGGER.exception("native window confirmation failed")
             return "guard_lost"
+        if reason is None and state.guard_ready.is_set() and state.guard_level == "hard":
+            return None
+        return reason if isinstance(reason, str) and reason in WINDOW_FAILURES else "guard_lost"
 
     def confirm_attempt(session: dict[str, Any]) -> None:
         # A late grading worker must never invalidate the next student's exam.
-        if session["guard_level"] != "hard" or now() >= session["deadline"]:
+        if not native_required or now() >= session["deadline"]:
             return
-        reason = confirm_window()
+        reason = confirm_window() if session["guard_level"] == "hard" else "integrity_lost"
         observed = now()
         if reason and observed < session["deadline"]:
             repo.ban_session(session["id"], reason, observed)
+
+    async def confirmed_session(request: Request, session: dict[str, Any]) -> dict[str, Any]:
+        if native_required and session["status"] == "active":
+            await asyncio.to_thread(confirm_attempt, session)
+            return _require_session(request, session["id"])
+        return session
 
     @application.middleware("http")
     async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -518,7 +542,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.desktop_mode and not application.state.guard_ready.is_set():
             if not await asyncio.to_thread(application.state.guard_ready.wait, 20):
                 raise HTTPException(status_code=503, detail="Контроль окна ещё не готов")
-        if settings.desktop_mode and application.state.guard_level == "hard":
+        if native_required:
             if await asyncio.to_thread(confirm_window):
                 raise HTTPException(status_code=503, detail="Не удалось подтвердить видимость окна экзамена")
         if settings.desktop_mode and application.state.desktop_exit.is_set():
@@ -594,7 +618,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @application.get("/api/exam/{session_id}/state")
     async def exam_state(request: Request, session_id: str) -> JSONResponse:
-        session = _require_session(request, session_id)
+        session = await confirmed_session(request, _require_session(request, session_id))
         return JSONResponse(_json_state(repo, session, settings))
 
     @application.post("/api/exam/{session_id}/state")
@@ -617,6 +641,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ):
                 return JSONResponse({"heartbeatKey": current}, status_code=409)
             raise HTTPException(status_code=403, detail="Неверное подтверждение связи")
+        # A valid page challenge proves continuity, not visibility. Sample the
+        # pinned OS window before advancing either the lease or its counter.
+        if native_required:
+            await asyncio.to_thread(confirm_attempt, session)
         accepted = repo.heartbeat(
             session_id, now(), settings.heartbeat_grace_seconds, ready, sequence
         )
@@ -670,6 +698,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 status_code=503,
             )
         limit = attempts_limit(session["exam_id"], settings)
+        if native_required:
+            confirm_attempt(session)
+            session = _require_session(request, session_id)
+            if session["status"] != "active":
+                return JSONResponse({"error": "not_active", "status": session["status"]}, status_code=409)
         attempt, error = repo.consume_attempt(
             session_id, payload.task_id, now(), limit
         )
@@ -686,9 +719,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             language = "python"
         recorded = False
         try:
-            repo.save_code(
-                session_id, payload.task_id, code, language=language
-            )
+            if not repo.save_code(session_id, payload.task_id, code, language=language):
+                session = _require_session(request, session_id)
+                return JSONResponse({"error": "not_active", "status": session["status"]}, status_code=409)
             if task.mode == "notebook":
                 outcome = run_notebook(code, task, settings)
             elif task.mode == "function":
@@ -742,10 +775,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @application.post("/api/exam/{session_id}/finish")
     async def finish(request: Request, session_id: str) -> JSONResponse:
-        session = _require_page(request, session_id)
-        if session["status"] == "active" and session["guard_level"] == "hard":
-            await asyncio.to_thread(confirm_attempt, session)
-            session = _require_session(request, session_id)
+        session = await confirmed_session(request, _require_page(request, session_id))
         if session["status"] == "active":
             reason = "timeout" if session["deadline"] <= now() else "submitted"
             repo.finish_session(session_id, reason)
@@ -787,16 +817,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> Response:
         _require_desktop(request)
         reason = payload.reason
-        if reason not in {
-            "focus_lost",
-            "kiosk_exit",
-            "window_closed",
-            "window_minimized",
-            "window_hidden",
-            "guard_lost",
-            "browser_closed",
-            "duplicate_tab",
-        }:
+        if reason not in WINDOW_FAILURES and reason not in {"browser_closed", "duplicate_tab"}:
             reason = "focus_lost"
         session = repo.active_kiosk_session()
         if session is not None:
@@ -807,6 +828,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def desktop_status(request: Request) -> JSONResponse:
         _require_desktop(request)
         session = repo.active_kiosk_session()
+        if session is not None and native_required:
+            await asyncio.to_thread(confirm_attempt, dict(session))
+            session = repo.active_kiosk_session()
         payload: dict[str, Any] = {
             "exit_requested": application.state.desktop_exit.is_set(),
             "session": None,
@@ -859,6 +883,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "student_name": session["student_name"],
                 "finish_reason": session["finish_reason"],
                 "guard_level": session["guard_level"],
+                "checked_locally": bool(session["result_mac"]),
                 "attempts_per_task": attempts_limit(
                     session["exam_id"], settings
                 ),
@@ -890,11 +915,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @application.get("/teacher", response_class=HTMLResponse)
     async def teacher(request: Request) -> Response:
         _require_teacher(request)
-        sessions = repo.list_sessions()
+        sessions, mapping = repo.results()
         exam_filter = request.query_params.get("exam", "")
         if exam_filter:
             sessions = [row for row in sessions if row["exam_id"] == exam_filter]
-        mapping = repo.session_tasks_for_many([row["id"] for row in sessions])
         catalogue = tasks_by_id()
         rows = []
         for session in sessions:
@@ -937,16 +961,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @application.get("/teacher/export.csv")
     async def export_csv(request: Request) -> StreamingResponse:
         _require_teacher(request)
-        sessions = repo.list_sessions()
+        sessions, mapping = repo.results()
         exam_filter = request.query_params.get("exam", "")
         if exam_filter:
             sessions = [row for row in sessions if row["exam_id"] == exam_filter]
-        mapping = repo.session_tasks_for_many([row["id"] for row in sessions])
         catalogue = tasks_by_id()
         buffer = io.StringIO()
         writer = csv.writer(buffer, delimiter=";")
         task_columns = max(
-            (len(items) for items in mapping.values()),
+            (len(mapping[session["id"]]) for session in sessions),
             default=0,
         )
         header = [
@@ -971,7 +994,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 _format_ts(session["finished_at"]),
                 STATUS_LABELS.get(session["status"], session["status"]),
                 session["score"],
-                REASON_LABELS.get(session["ban_reason"], session["ban_reason"] or ""),
+                REASON_LABELS.get(session["ban_reason"], session["ban_reason"] or (
+                    "Целостность записи не подтверждена" if session["guard_level"] == "unknown" else ""
+                )),
             ]
             items = mapping[session["id"]]
             for position in range(task_columns):
