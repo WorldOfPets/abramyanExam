@@ -34,12 +34,18 @@ WM_MBUTTONUP = 0x0208
 WM_XBUTTONDOWN = 0x020B
 WM_XBUTTONUP = 0x020C
 WM_XBUTTONDBLCLK = 0x020D
+MOUSE_RELEASE = {
+    WM_LBUTTONDOWN: WM_LBUTTONUP,
+    WM_RBUTTONDOWN: WM_RBUTTONUP,
+    WM_MBUTTONDOWN: WM_MBUTTONUP,
+}
 
 EVENT_SYSTEM_MINIMIZESTART = 0x0016
 EVENT_OBJECT_DESTROY = 0x8001
 EVENT_OBJECT_HIDE = 0x8003
 EVENT_OBJECT_CLOAKED = 0x8017
 WINEVENT_OUTOFCONTEXT = 0
+DWMWA_EXTENDED_FRAME_BOUNDS = 9
 DWMWA_CLOAKED = 14
 MONITOR_DEFAULTTONULL = 0
 WINDOW_EVENTS = {
@@ -132,6 +138,8 @@ user32.GetAncestor.argtypes = [wintypes.HWND, ctypes.c_uint]
 user32.GetAncestor.restype = wintypes.HWND
 user32.WindowFromPoint.argtypes = [wintypes.POINT]
 user32.WindowFromPoint.restype = wintypes.HWND
+user32.WindowFromPhysicalPoint.argtypes = [wintypes.POINT]
+user32.WindowFromPhysicalPoint.restype = wintypes.HWND
 user32.PeekMessageW.argtypes = [
     ctypes.POINTER(wintypes.MSG),
     wintypes.HWND,
@@ -193,6 +201,20 @@ class MSLLHOOKSTRUCT(ctypes.Structure):
 
 def _down(vk: int) -> bool:
     return bool(user32.GetAsyncKeyState(vk) & 0x8000)
+
+
+def _mouse_inside_window(hwnd: int, point: wintypes.POINT) -> bool:
+    # MSLLHOOKSTRUCT.pt uses physical pixels. GetWindowRect can return a
+    # smaller, DPI-virtualized rectangle and swallow legitimate button clicks.
+    rect = wintypes.RECT()
+    result = dwmapi.DwmGetWindowAttribute(
+        hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, ctypes.byref(rect), ctypes.sizeof(rect)
+    )
+    if result == 0 and rect.left < rect.right and rect.top < rect.bottom:
+        return rect.left <= point.x < rect.right and rect.top <= point.y < rect.bottom
+    # Some compositors cannot supply a frame during a display change.
+    hit = user32.WindowFromPhysicalPoint(point)
+    return bool(hit and (hit == hwnd or user32.GetAncestor(hit, 2) == hwnd))  # GA_ROOT
 
 
 def _covered_by_window(hwnd: int, screen: wintypes.RECT) -> bool:
@@ -317,6 +339,7 @@ class WindowsGuard(BaseGuard):
         self._keyboard_callback = HOOKPROC(self._keyboard_proc)
         self._mouse_callback = HOOKPROC(self._mouse_proc)
         self._blocked_keys: set[int] = set()
+        self._mouse_presses: dict[int, bool] = {}
         self._window: int | None = None
         self._pids: set[int] = {browser_pid}
         self._pids_at = 0.0
@@ -647,22 +670,19 @@ class WindowsGuard(BaseGuard):
                     button = (int(event.mouseData) >> 16) & 0xFFFF
                     if is_blocked_mouse(button):
                         return 1
-                if w_param in {
-                    WM_LBUTTONDOWN,
-                    WM_LBUTTONUP,
-                    WM_RBUTTONDOWN,
-                    WM_RBUTTONUP,
-                    WM_MBUTTONDOWN,
-                    WM_MBUTTONUP,
-                }:
-                    rect = wintypes.RECT()
-                    if user32.GetWindowRect(self._window, ctypes.byref(rect)):
-                        inside = (
-                            rect.left <= event.pt.x < rect.right
-                            and rect.top <= event.pt.y < rect.bottom
-                        )
-                        if not inside:
-                            return 1
+                if w_param in MOUSE_RELEASE:
+                    inside = _mouse_inside_window(self._window, event.pt)
+                    self._mouse_presses[MOUSE_RELEASE[w_param]] = inside
+                    if not inside:
+                        return 1
+                elif w_param in MOUSE_RELEASE.values():
+                    # Preserve the press/release pair when a selection or drag
+                    # crosses the edge. Never strand a pressed button in Chrome.
+                    inside = self._mouse_presses.pop(w_param, None)
+                    if inside is None:
+                        inside = _mouse_inside_window(self._window, event.pt)
+                    if not inside:
+                        return 1
             except Exception:
                 self.logger.debug("mouse hook error", exc_info=True)
         return int(user32.CallNextHookEx(self._mouse_hook, n_code, w_param, l_param))
