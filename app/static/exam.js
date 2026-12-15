@@ -10,7 +10,7 @@
   const state = {
     finished: false,
     navigating: false,
-    banSent: false,
+    violation: null,
     fullscreenArmed: Boolean(cfg.desktopMode),
     fullscreenPending: false,
     everFocused: document.hasFocus(),
@@ -452,6 +452,7 @@
 
   async function postJson(url, body) {
     if (!state.pageReady) await syncState();
+    if (state.violation || state.finished || state.navigating) throw new Error("Exam closed");
     const response = await fetch(url, {
       method: "POST",
       credentials: "same-origin",
@@ -466,7 +467,7 @@
   }
 
   async function saveCode(taskId) {
-    if (state.finished) return;
+    if (state.finished || state.navigating || state.violation) return;
     const code = codeFor(taskId);
     if (code.length > cfg.maxCodeChars) {
       setSaveStatus(taskId, "слишком длинный код");
@@ -508,7 +509,7 @@
   }
 
   function runTask(taskId) {
-    if (!state.fullscreenArmed || state.finished || state.banSent || state.running.has(taskId)
+    if (!state.fullscreenArmed || state.finished || state.violation || state.running.has(taskId)
         || state.solved[taskId] || state.attempts[taskId] <= 0) return;
     const check = checkTask(taskId).finally(() => {
       state.running.delete(taskId);
@@ -609,7 +610,7 @@
   }
 
   async function sendHeartbeat(allowRetry) {
-    if (state.finished || state.navigating || state.banSent) return;
+    if (state.finished || state.navigating || state.violation) return;
     if (document.visibilityState !== "visible" || !document.hasFocus()) return;
     if (state.fullscreenArmed && !cfg.desktopMode && !currentFullscreenElement()) return;
     const mode = state.fullscreenArmed ? (cfg.desktopMode ? "kiosk" : "fullscreen") : "gate";
@@ -622,6 +623,7 @@
       });
       if (response.status === 403) return redirectToBanned();
       const data = await response.json();
+      if (state.violation || state.finished || state.navigating) return;
       if (data.heartbeatKey) cfg.heartbeatKey = data.heartbeatKey;
       if (response.status === 409 && data.heartbeatKey && allowRetry) {
         return sendHeartbeat(false);
@@ -643,13 +645,13 @@
   }
 
   async function finishExam() {
-    if (!state.fullscreenArmed || state.finished || state.banSent || confirmFinish.disabled) return;
+    if (!state.fullscreenArmed || state.finished || state.violation || confirmFinish.disabled) return;
     confirmFinish.disabled = true;
     cancelFinish.disabled = true;
     for (const timer of state.saveTimers.values()) clearTimeout(timer);
     state.saveTimers.clear();
     await Promise.all(state.running.values());
-    if (state.finished || state.navigating || state.banSent) return;
+    if (state.finished || state.navigating || state.violation) return;
     await Promise.all(
       cfg.tasks.map(async (task) => {
         try {
@@ -663,11 +665,11 @@
         }
       })
     );
-    if (state.banSent || state.navigating) return;
+    if (state.violation || state.navigating) return;
     try {
       // Keep observing the window until the server confirms the final status.
       const { response, data } = await postJson(cfg.finishUrl, {});
-      if (state.banSent || state.navigating) return;
+      if (state.violation || state.navigating) return;
       if (data.status === "banned" || response.status === 403) return redirectToBanned();
       if (!response.ok || data.status !== "finished") throw new Error("finish failed");
       state.finished = true;
@@ -682,7 +684,7 @@
   }
 
   function expire() {
-    if (state.finished || state.navigating || state.banSent) return;
+    if (state.finished || state.navigating || state.violation) return;
     state.finished = true;
     state.navigating = true;
     fetch(cfg.finishUrl, {
@@ -694,25 +696,31 @@
     }).finally(() => window.location.replace(cfg.resultUrl));
   }
 
-  function sendViolation(reason) {
-    if (state.finished || state.navigating || state.banSent) return;
-    state.banSent = true;
-    const payload = JSON.stringify({ reason, page_key: cfg.pageKey });
-    try {
-      const blob = new Blob([payload], { type: "application/json" });
-      navigator.sendBeacon(cfg.violationUrl, blob);
-    } catch (_) {}
+  function reportPendingViolation() {
+    if (!state.violation || state.finished || state.navigating) return;
     fetch(cfg.violationUrl, {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: payload,
+      body: state.violation,
       keepalive: true,
+    }).then((response) => {
+      if (response.ok) redirectToBanned();
     }).catch(() => {});
-    setTimeout(() => {
-      state.navigating = true;
-      window.location.replace(cfg.bannedUrl);
-    }, 120);
+  }
+
+  function sendViolation(reason) {
+    if (state.finished || state.navigating || state.violation) return;
+    // Keep the first observation across a page freeze. A queued beacon alone
+    // cannot confirm delivery, and the page may resume before the lease ends.
+    state.violation = JSON.stringify({ reason, page_key: cfg.pageKey });
+    try {
+      const blob = new Blob([state.violation], { type: "application/json" });
+      navigator.sendBeacon(cfg.violationUrl, blob);
+    } catch (_) {}
+    reportPendingViolation();
+    setTimeout(reportPendingViolation, 250);
+    setTimeout(redirectToBanned, 1200);
   }
 
   function handleVisibility() {
@@ -722,11 +730,8 @@
   }
 
   function handlePageHide() {
-    if (state.finished || state.navigating || state.banSent) return;
-    const payload = JSON.stringify({ reason: "page_closed", page_key: cfg.pageKey });
-    try {
-      navigator.sendBeacon(cfg.violationUrl, new Blob([payload], { type: "application/json" }));
-    } catch (_) {}
+    if (state.finished || state.navigating || state.violation) return;
+    sendViolation("page_closed");
     // Keep the latest code if the browser still allows a keepalive request.
     if (state.current) {
       try {
@@ -789,7 +794,7 @@
   }
 
   function handleWindowBlur() {
-    if (!state.everFocused || state.finished || state.navigating || state.banSent) return;
+    if (!state.everFocused || state.finished || state.navigating || state.violation) return;
     if (state.fullscreenPending || (!state.pageReady && performance.now() < state.focusReadyAt)) return;
     sendViolation("focus_lost");
   }
@@ -799,7 +804,7 @@
   }
 
   function checkWindowFocus() {
-    if (!state.everFocused || state.finished || state.navigating || state.banSent) return;
+    if (!state.everFocused || state.finished || state.navigating || state.violation) return;
     if (state.fullscreenPending || (!state.pageReady && performance.now() < state.focusReadyAt)) return;
     if (document.hidden || document.visibilityState !== "visible") return sendViolation("tab_switch");
     if (state.fullscreenArmed && !cfg.desktopMode && !currentFullscreenElement()) {
@@ -838,7 +843,7 @@
 
   function transferInsideExam(event, action) {
     blockTransfer(event);
-    if (!state.fullscreenArmed || state.finished || state.banSent) return;
+    if (!state.fullscreenArmed || state.finished || state.violation) return;
     const editor = editors.get(state.current);
     const field = document.activeElement;
     const inEditor = editor?.hasFocus();
@@ -953,7 +958,7 @@
       armFullscreen();
       return;
     }
-    if (!state.fullscreenArmed || state.finished || state.navigating || state.banSent) return;
+    if (!state.fullscreenArmed || state.finished || state.navigating || state.violation) return;
     sendViolation("fullscreen_exit");
   }
 
@@ -1265,8 +1270,12 @@
   window.addEventListener("resize", checkWindowFocus);
   window.addEventListener("pagehide", handlePageHide);
   document.addEventListener("freeze", handlePageHide);
+  document.addEventListener("resume", reportPendingViolation);
+  window.addEventListener("online", reportPendingViolation);
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted) sendViolation("page_closed");
+    if (!event.persisted) return;
+    if (state.violation) reportPendingViolation();
+    else sendViolation("page_closed");
   });
   window.addEventListener("focus", handleWindowFocus);
   if (fullscreenButton) fullscreenButton.addEventListener("click", enterFullscreen);
