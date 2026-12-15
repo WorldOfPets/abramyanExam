@@ -249,6 +249,7 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
 
             LOGGER.info("desktop guard level: %s", guard.level)
             handle.application.state.guard_level = guard.level
+            handle.application.state.confirm_window = guard.confirm_window
             handle.application.state.guard_ready.set()
             while True:
                 if handle.application.state.desktop_exit.is_set():

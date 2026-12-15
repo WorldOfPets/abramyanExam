@@ -438,6 +438,7 @@ def desktop_client(tmp_path: Path):
     app = create_app(settings)
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         key = app.state.kiosk_launch
+        app.state.confirm_window = lambda: None
         app.state.guard_ready.set()
         assert test_client.get(f"/kiosk/{key}").status_code == 200
         assert test_client.get(f"/kiosk/{key}").status_code == 404
@@ -685,6 +686,7 @@ def test_guard_level_in_results_comes_from_launcher(settings, level, label) -> N
     app = create_app(configured)
     with TestClient(app, base_url="http://127.0.0.1") as client:
         if level != "web":
+            app.state.confirm_window = lambda: None
             app.state.guard_ready.set()
             client.get(f"/kiosk/{app.state.kiosk_launch}").raise_for_status()
         session_id, cfg = _start(client)
@@ -729,4 +731,58 @@ def test_closing_kiosk_cannot_start_an_unwatched_attempt(desktop_client) -> None
     resp = client.post("/start", data={"name": "Анна", "consent": "yes"})
     assert resp.status_code == 409
     assert not client.app.state.repo.list_sessions()
+
+
+@pytest.mark.parametrize("reason", ["window_minimized", "window_hidden", "guard_lost", "focus_lost"])
+def test_hard_mode_checks_the_native_window_before_starting(desktop_client, reason) -> None:
+    state = desktop_client.app.state
+    state.confirm_window = lambda: reason
+    response = desktop_client.post("/start", data={"name": "Анна", "consent": "yes"})
+    assert response.status_code == 503
+    assert not state.repo.list_sessions()
+
+
+def test_finish_does_not_race_a_pending_native_event(desktop_client) -> None:
+    state = desktop_client.app.state
+    session_id, cfg = _start(desktop_client)
+
+    def restored():
+        # A hide and immediate restore was waiting on the native event thread.
+        state.report_window_violation("window_hidden")
+        return None
+
+    state.confirm_window = restored
+    response = desktop_client.post(cfg["finishUrl"], json={})
+    assert response.json()["status"] == "banned"
+    assert state.repo.get_session(session_id)["ban_reason"] == "window_hidden"
+
+
+def test_finished_guard_thread_cannot_confirm_submission(desktop_client) -> None:
+    state = desktop_client.app.state
+    session_id, cfg = _start(desktop_client)
+    state.guard_ready.clear()
+    response = desktop_client.post(cfg["finishUrl"], json={})
+    assert response.json()["status"] == "banned"
+    assert state.repo.get_session(session_id)["ban_reason"] == "guard_lost"
+
+
+def test_grading_requires_fresh_native_visibility(desktop_client, monkeypatch) -> None:
+    from app.executor import TestOutcome
+
+    state = desktop_client.app.state
+    session_id, cfg = _start(desktop_client)
+    task_id = cfg["tasks"][0]["id"]
+    task = tasks_by_id()[task_id]
+
+    def finished_checks(*args, **kwargs):
+        state.confirm_window = lambda: "window_minimized"
+        return TestOutcome(task.total_tests, task.total_tests, None, 25)
+
+    monkeypatch.setattr("app.main.run_tests", finished_checks)
+    response = desktop_client.post(cfg["runUrl"], json={"task_id": task_id, "code": "print(1)"})
+    assert response.status_code == 409
+    assert response.json()["status"] == "banned"
+    assert state.repo.get_session(session_id)["ban_reason"] == "window_minimized"
+    assert state.repo.count_runs(session_id) == 0
+    assert state.repo.get_session(session_id)["score"] == 0
 

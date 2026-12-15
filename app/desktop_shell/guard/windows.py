@@ -10,7 +10,7 @@ from ctypes import wintypes
 
 import psutil
 
-from app.desktop_shell.guard import GUARD_TIMEOUT, BaseGuard
+from app.desktop_shell.guard import GUARD_TIMEOUT, BaseGuard, WindowChecks, covers_monitor
 from app.desktop_shell.guard.reporter import Reporter
 from app.desktop_shell.guard.rules import is_blocked_mouse, is_blocked_vk
 
@@ -23,6 +23,7 @@ WM_SYSKEYDOWN = 0x0104
 WM_SYSKEYUP = 0x0105
 WM_QUIT = 0x0012
 WM_GUARD_PING = 0x8001  # WM_APP + 1, private to the hook thread
+WM_GUARD_CHECK = 0x8002
 WM_MOUSEMOVE = 0x0200
 WM_LBUTTONDOWN = 0x0201
 WM_LBUTTONUP = 0x0202
@@ -129,6 +130,8 @@ user32.PostThreadMessageW.restype = wintypes.BOOL
 user32.GetForegroundWindow.restype = wintypes.HWND
 user32.GetAncestor.argtypes = [wintypes.HWND, ctypes.c_uint]
 user32.GetAncestor.restype = wintypes.HWND
+user32.WindowFromPoint.argtypes = [wintypes.POINT]
+user32.WindowFromPoint.restype = wintypes.HWND
 user32.PeekMessageW.argtypes = [
     ctypes.POINTER(wintypes.MSG),
     wintypes.HWND,
@@ -192,6 +195,31 @@ def _down(vk: int) -> bool:
     return bool(user32.GetAsyncKeyState(vk) & 0x8000)
 
 
+def _covered_by_window(hwnd: int, screen: wintypes.RECT) -> bool:
+    """Detect a full-screen window above the kiosk without capturing any pixels."""
+    width = screen.right - screen.left
+    height = screen.bottom - screen.top
+    cover = None
+    # A notification or a browser child at one point is not full occlusion.
+    # The usual case takes just one hit test and a root-window lookup.
+    for x, y in ((5, 5), (1, 1), (9, 1), (1, 9), (9, 9)):
+        point = wintypes.POINT(screen.left + x * width // 10, screen.top + y * height // 10)
+        hit = user32.WindowFromPoint(point)
+        if not hit or hit == hwnd:
+            return False
+        root = user32.GetAncestor(hit, 2)  # GA_ROOT
+        if not root or root == hwnd or (cover is not None and root != cover):
+            return False
+        cover = root
+    rect = wintypes.RECT()
+    if not user32.GetWindowRect(cover, ctypes.byref(rect)):
+        return False
+    return covers_monitor(
+        (rect.left, rect.top, rect.right, rect.bottom),
+        (screen.left, screen.top, screen.right, screen.bottom),
+    )
+
+
 def window_violation(hwnd: int) -> str | None:
     """Inspect the actual kiosk surface independently of foreground focus."""
     if not user32.IsWindow(hwnd):
@@ -215,14 +243,14 @@ def window_violation(hwnd: int) -> str | None:
         hwnd, ctypes.byref(bounds)
     ):
         return "kiosk_exit"
-    # Both rectangles use the caller's coordinate space. Allow a small
-    # invisible resize border, including monitors with a negative origin.
     screen = info.rcMonitor
-    if (
-        bounds.left > screen.left + 12 or bounds.top > screen.top + 12
-        or bounds.right < screen.right - 12 or bounds.bottom < screen.bottom - 12
+    if not covers_monitor(
+        (bounds.left, bounds.top, bounds.right, bounds.bottom),
+        (screen.left, screen.top, screen.right, screen.bottom),
     ):
         return "kiosk_exit"
+    if _covered_by_window(hwnd, screen):
+        return "window_hidden"
     return None
 
 
@@ -281,6 +309,7 @@ class WindowsGuard(BaseGuard):
         self._hook_thread: threading.Thread | None = None
         self._hook_thread_id = 0
         self._hook_ready = threading.Event()
+        self._checks = WindowChecks()
         self._last_hook_ack = 0.0
         self._last_probe = 0.0
         self._keyboard_hook: int | None = None
@@ -303,6 +332,7 @@ class WindowsGuard(BaseGuard):
 
     def stop(self) -> None:
         self._stop.set()
+        self._checks.close()
         if self._hook_thread_id:
             user32.PostThreadMessageW(self._hook_thread_id, WM_QUIT, 0, 0)
         if self._hook_thread is not None:
@@ -340,6 +370,15 @@ class WindowsGuard(BaseGuard):
         if not healthy:
             self.reporter.report("guard_lost")
         return healthy
+
+    def confirm_window(self) -> str | None:
+        if not self._armed or not self.window_alive():
+            return "guard_lost"
+        return self._checks.request(
+            lambda number: bool(user32.PostThreadMessageW(
+                self._hook_thread_id, WM_GUARD_CHECK, number, 0
+            ))
+        )
 
     # ------------------------------------------------------------------ windows
     def _process_ids(self) -> set[int]:
@@ -547,12 +586,19 @@ class WindowsGuard(BaseGuard):
                 result = user32.GetMessageW(ctypes.byref(message), None, 0, 0)
                 if result <= 0:
                     break
-                if message.message == WM_GUARD_PING and not message.hWnd:
+                if message.message in (WM_GUARD_PING, WM_GUARD_CHECK) and not message.hWnd:
                     self._last_hook_ack = time.monotonic()
+                    if message.message == WM_GUARD_CHECK:
+                        # The event pump has now processed earlier queued notices.
+                        reason = window_violation(self._window)
+                        if not reason and not self._foreground_is_browser():
+                            reason = "focus_lost"
+                        self._checks.complete(message.wParam, reason)
                     continue
                 user32.TranslateMessage(ctypes.byref(message))
                 user32.DispatchMessageW(ctypes.byref(message))
         finally:
+            self._checks.close()
             events.close()
             if not self._stop.is_set():
                 self.reporter.report("guard_lost")

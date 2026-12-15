@@ -17,7 +17,7 @@ import time
 
 import psutil
 
-from app.desktop_shell.guard import GUARD_TIMEOUT, BaseGuard
+from app.desktop_shell.guard import GUARD_TIMEOUT, BaseGuard, WindowChecks, covers_monitor
 from app.desktop_shell.guard.reporter import Reporter
 
 X11_ATOMS = (
@@ -87,6 +87,11 @@ class X11Guard(BaseGuard):
         self._window = None
         self._window_id = 0
         self._ready = threading.Event()
+        self._checks = WindowChecks()
+        self._obscured = False
+        self._monitors: list[tuple[int, int, int, int]] = []
+        self._monitors_at = 0.0
+        self._resize_since: float | None = None
         self._fullscreen_seen = False
         self._grabs: set[tuple[int, int]] = set()
         self._grabbed = False
@@ -107,6 +112,7 @@ class X11Guard(BaseGuard):
 
     def stop(self) -> None:
         self._stop.set()
+        self._checks.close()
         if self._thread is not None:
             self._thread.join(timeout=5.0)
         if self._thread is not None and self._thread.is_alive():
@@ -122,6 +128,12 @@ class X11Guard(BaseGuard):
         # The loop thread owns the display connection. The launcher should not
         # touch it concurrently; the browser window is normally already mapped.
         return self._ready.wait(timeout) and self.window_alive()
+
+    def confirm_window(self) -> str | None:
+        # Xlib remains on its owning thread even when grading runs in parallel.
+        if not self._armed or not self.window_alive():
+            return "guard_lost"
+        return self._checks.request()
 
     def window_alive(self) -> bool:
         healthy = bool(
@@ -205,20 +217,77 @@ class X11Guard(BaseGuard):
         wm = self._window.get_full_property(self.atoms["WM_STATE"], self._X.AnyPropertyType)
         return bool(wm is not None and len(wm.value) and wm.value[0] == 3)
 
+    def _monitor_bounds(self) -> list[tuple[int, int, int, int]]:
+        # A single X root can span several physical screens.
+        if hasattr(self.root, "xrandr_get_monitors"):
+            try:
+                monitors = [
+                    (m.x, m.y, m.x + m.width_in_pixels, m.y + m.height_in_pixels)
+                    for m in self.root.xrandr_get_monitors().monitors
+                    if m.width_in_pixels > 0 and m.height_in_pixels > 0
+                ]
+                if monitors:
+                    return monitors
+            except Exception:
+                self.logger.debug("RandR monitor layout unavailable", exc_info=True)
+        if hasattr(self.display, "xinerama_query_screens"):
+            try:
+                screens = [
+                    (m.x, m.y, m.x + m.width, m.y + m.height)
+                    for m in self.display.xinerama_query_screens().screens
+                    if m.width > 0 and m.height > 0
+                ]
+                if screens:
+                    return screens
+            except Exception:
+                self.logger.debug("Xinerama layout unavailable", exc_info=True)
+        root = self.root.get_geometry()
+        return [(0, 0, root.width, root.height)]
+
+    def _covers_monitor(self) -> bool:
+        # A reparenting window manager gives client coordinates relative to
+        # its frame. Translate to root coordinates before comparing monitors.
+        size = self._window.get_geometry()
+        origin = self.root.translate_coords(self._window, 0, 0)
+        if not origin.same_screen:
+            return False
+        bounds = (origin.x, origin.y, origin.x + size.width, origin.y + size.height)
+        at = time.monotonic()
+        if not self._monitors or at - self._monitors_at >= 1:
+            self._monitors = self._monitor_bounds()
+            self._monitors_at = at
+        if any(covers_monitor(bounds, monitor) for monitor in self._monitors):
+            return True
+        # Re-read monitor layout on the next sample after a display change.
+        self._monitors = []
+        return False
+
     def _window_violation(self) -> str | None:
         flags = self._state_flags()
         if self._is_minimized(flags):
             return "window_minimized"
-        if self._window.get_attributes().map_state != self._X.IsViewable:
+        if self._obscured or self._window.get_attributes().map_state != self._X.IsViewable:
             return "window_hidden"
         if self.atoms["_NET_WM_STATE_FULLSCREEN"] in flags:
             self._fullscreen_seen = True
         elif self._fullscreen_seen:
             return "kiosk_exit"
+        if self._covers_monitor():
+            self._resize_since = None
+        elif not self._armed:
+            return "kiosk_exit"
+        elif self._resize_since is None:
+            self._resize_since = time.monotonic()
+        elif time.monotonic() - self._resize_since >= 0.3:
+            return "kiosk_exit"
         return None
 
     def _handle_event(self, event) -> None:
-        if not self._armed or getattr(getattr(event, "window", None), "id", None) != self._window_id:
+        if getattr(getattr(event, "window", None), "id", None) != self._window_id:
+            return
+        if event.type == self._X.VisibilityNotify:
+            self._obscured = event.state == self._X.VisibilityFullyObscured
+        if not self._armed:
             return
         if event.type == self._X.DestroyNotify:
             self.reporter.report("window_closed")
@@ -382,6 +451,11 @@ class X11Guard(BaseGuard):
         try:
             while not self._stop.is_set():
                 try:
+                    check = self._checks.pending()
+                    if check:
+                        # Complete an X server round trip before draining events.
+                        self.display.sync()
+                        self._monitors = []
                     while self.display.pending_events():
                         self._handle_event(self.display.next_event())
                     if self._stop.is_set():
@@ -396,6 +470,7 @@ class X11Guard(BaseGuard):
                         self._window = self._find_window()
                         if self._window is not None:
                             self._window_id = self._window.id
+                            self._obscured = False
                             self._window.change_attributes(
                                 event_mask=X.StructureNotifyMask | X.FocusChangeMask | X.VisibilityChangeMask
                             )
@@ -410,6 +485,12 @@ class X11Guard(BaseGuard):
                     active = self._active_window_id()
                     reason = self._window_violation()
                     self._last_probe = now
+                    # During a display change, wait for the new layout to settle
+                    # before telling the server that the window is still valid.
+                    if check and (reason or active != self._window_id or self._resize_since is None):
+                        self._checks.complete(
+                            check, reason or ("focus_lost" if active != self._window_id else None)
+                        )
                     if not self._armed:
                         if active == self._window_id and not reason:
                             if focus_since is None:
@@ -442,4 +523,5 @@ class X11Guard(BaseGuard):
                 if not self.display.pending_events():
                     select.select([self.display], [], [], 0.1)
         finally:
+            self._checks.close()
             self._ungrab()

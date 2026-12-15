@@ -7,6 +7,7 @@ import csv
 import hmac
 import html as html_module
 import io
+import logging
 import re
 import secrets
 import threading
@@ -54,6 +55,7 @@ from app.tasks import (
 )
 
 COOKIE_NAME = "abramyan_exam"
+LOGGER = logging.getLogger(__name__)
 KIOSK_COOKIE = "abramyan_kiosk"
 TEMPLATE_DIR = resource_path("app", "templates")
 STATIC_DIR = resource_path("app", "static")
@@ -390,7 +392,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     kiosk_token = secrets.token_urlsafe(32)
     application.state.guard_level = settings.guard_level
     application.state.guard_ready = threading.Event()
+    application.state.confirm_window = None
     application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    def confirm_window() -> str | None:
+        state = application.state
+        if not state.guard_ready.is_set() or state.confirm_window is None:
+            return "guard_lost"
+        try:
+            return state.confirm_window()
+        except Exception:
+            LOGGER.exception("native window confirmation failed")
+            return "guard_lost"
+
+    def confirm_attempt(session: dict[str, Any]) -> None:
+        # A late grading worker must never invalidate the next student's exam.
+        if session["guard_level"] != "hard" or now() >= session["deadline"]:
+            return
+        reason = confirm_window()
+        observed = now()
+        if reason and observed < session["deadline"]:
+            repo.ban_session(session["id"], reason, observed)
 
     @application.middleware("http")
     async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -496,6 +518,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.desktop_mode and not application.state.guard_ready.is_set():
             if not await asyncio.to_thread(application.state.guard_ready.wait, 20):
                 raise HTTPException(status_code=503, detail="Контроль окна ещё не готов")
+        if settings.desktop_mode and application.state.guard_level == "hard":
+            if await asyncio.to_thread(confirm_window):
+                raise HTTPException(status_code=503, detail="Не удалось подтвердить видимость окна экзамена")
         if settings.desktop_mode and application.state.desktop_exit.is_set():
             raise HTTPException(status_code=409, detail="Киоск завершает работу")
         client_ip = request.client.host if request.client else None
@@ -677,6 +702,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     budget_seconds=task.budget_seconds,
                     language=language,
                 )
+            confirm_attempt(session)
             repo.sweep(now(), settings.heartbeat_grace_seconds)
             recorded = repo.record_result(
                 session_id,
@@ -717,6 +743,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @application.post("/api/exam/{session_id}/finish")
     async def finish(request: Request, session_id: str) -> JSONResponse:
         session = _require_page(request, session_id)
+        if session["status"] == "active" and session["guard_level"] == "hard":
+            await asyncio.to_thread(confirm_attempt, session)
+            session = _require_session(request, session_id)
         if session["status"] == "active":
             reason = "timeout" if session["deadline"] <= now() else "submitted"
             repo.finish_session(session_id, reason)

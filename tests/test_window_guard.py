@@ -34,10 +34,20 @@ def xguard() -> X11Guard:
         VisibilityNotify=15, VisibilityFullyObscured=2,
     )
     guard._armed = True
+    guard._obscured = False
+    guard._resize_since = None
+    guard._monitors = []
+    guard._monitors_at = 0.0
+    guard.root = Mock()
+    guard.root.translate_coords.return_value = SimpleNamespace(same_screen=True, x=0, y=0)
+    guard.root.xrandr_get_monitors.return_value.monitors = [
+        SimpleNamespace(x=0, y=0, width_in_pixels=1280, height_in_pixels=720)
+    ]
     guard._stop = threading.Event()
     guard._fullscreen_seen = False
     guard._window_id = 123
     guard._window = Mock(id=guard._window_id)
+    guard._window.get_geometry.return_value = SimpleNamespace(width=1280, height=720)
     guard._window.get_attributes.return_value.map_state = guard._X.IsViewable
     guard.atoms = {
         "_NET_WM_STATE": 1, "_NET_WM_STATE_FULLSCREEN": 2,
@@ -109,14 +119,15 @@ def test_win_event_filter() -> None:
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Requires user32")
-def test_native_minimize_restore_before_pumping_messages(tmp_path) -> None:
+def test_native_minimize_restore_before_pumping_messages(tmp_path, monkeypatch) -> None:
     """Only our own non-activating tool window is observed. No global input hooks."""
     import ctypes
     from ctypes import wintypes
 
     from app.config import Settings
     from app.db import Repository, now
-    from app.desktop_shell.guard.windows import WindowEvents, user32, window_violation
+    from app.desktop_shell.guard import windows
+    from app.desktop_shell.guard.windows import WindowEvents, WindowsGuard, user32, window_violation
     from app.exam import start_exam
 
     user32.CreateWindowExW.argtypes = [
@@ -174,6 +185,31 @@ def test_native_minimize_restore_before_pumping_messages(tmp_path) -> None:
         wait_for_notice("window_hidden")
         repo.sweep(now(), settings.heartbeat_grace_seconds)
         assert repo.get_session(second_id)["ban_reason"] == "window_hidden"
+        events.close()
+
+        # The real WinEvent subscription runs on the guard message thread.
+        # Keep input hooks disabled and simulate a healthy final sample, so
+        # only an event delivered before confirmation can invalidate the exam.
+        monkeypatch.setattr(user32, "SetWindowsHookExW", Mock(return_value=1))
+        monkeypatch.setattr(user32, "UnhookWindowsHookEx", Mock())
+        monkeypatch.setattr(windows, "window_violation", lambda _: None)
+        guard = WindowsGuard(1, reporter)
+        guard._window = hwnd
+        guard._armed = True
+        guard._focus_thread = Mock()
+        guard._last_probe = time.monotonic()
+        monkeypatch.setattr(guard, "_foreground_is_browser", lambda: True)
+        try:
+            guard._install_hooks()
+            assert guard.confirm_window() is None
+            third_id, _ = start_exam(repo, settings, "Third", None, at=now())
+            user32.ShowWindow(hwnd, 7)
+            user32.ShowWindow(hwnd, 4)
+            assert guard.confirm_window() is None
+            repo.finish_session(third_id, "submitted")
+            assert repo.get_session(third_id)["ban_reason"] == "window_minimized"
+        finally:
+            guard.stop()
     finally:
         events.close()
         user32.DestroyWindow(hwnd)
@@ -199,6 +235,7 @@ def test_stalled_x11_probe_is_not_considered_healthy(xguard) -> None:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Requires user32")
 def test_hook_thread_must_reply_to_health_probe(monkeypatch) -> None:
+    from app.desktop_shell.guard import windows
     from app.desktop_shell.guard.windows import WindowEvents, WindowsGuard, user32
 
     # Exercise the actual message pump without installing system input hooks.
@@ -210,6 +247,10 @@ def test_hook_thread_must_reply_to_health_probe(monkeypatch) -> None:
     guard._window = 42
     guard._focus_thread = Mock()
     guard._last_probe = time.monotonic()
+    guard._armed = True
+    monkeypatch.setattr(guard, "_foreground_is_browser", lambda: True)
+    sample = Mock(return_value=None)
+    monkeypatch.setattr(windows, "window_violation", sample)
     try:
         guard._install_hooks()
         # A reply may arrive within the same Windows monotonic clock tick.
@@ -220,6 +261,10 @@ def test_hook_thread_must_reply_to_health_probe(monkeypatch) -> None:
         while guard._last_hook_ack == previous and time.monotonic() < deadline:
             time.sleep(0.005)
         assert guard._last_hook_ack > previous
+        assert guard.confirm_window() is None
+        sample.return_value = "window_minimized"
+        assert guard.confirm_window() == "window_minimized"
+        assert sample.call_count == 2
         guard._last_hook_ack -= 60
         assert not guard.window_alive()
         guard.reporter.report.assert_called_once_with("guard_lost")
@@ -269,6 +314,7 @@ def test_windows_monitor_bounds_and_cloaking(monkeypatch) -> None:
     user.IsWindow.return_value = True
     user.IsIconic.return_value = False
     user.IsWindowVisible.return_value = True
+    user.WindowFromPoint.return_value = 42
     user.MonitorFromWindow.return_value = 1
     monitor = wintypes.RECT(-1920, -180, 0, 900)
     bounds = wintypes.RECT(-1924, -182, 0, 901)
@@ -294,6 +340,15 @@ def test_windows_monitor_bounds_and_cloaking(monkeypatch) -> None:
     dwm.DwmGetWindowAttribute.return_value = 0
     monkeypatch.setattr(windows, "dwmapi", dwm)
     assert windows.window_violation(42) is None
+    user.WindowFromPoint.return_value = 43
+    user.GetAncestor.return_value = 42  # browser child
+    assert windows.window_violation(42) is None
+    user.GetAncestor.return_value = 99
+    user.WindowFromPoint.side_effect = [99, 42]  # small popup in the middle
+    assert windows.window_violation(42) is None
+    user.WindowFromPoint.side_effect = None
+    assert windows.window_violation(42) == "window_hidden"
+    user.WindowFromPoint.return_value = 42
     bounds.bottom -= 200
     assert windows.window_violation(42) == "kiosk_exit"
     user.MonitorFromWindow.return_value = None
@@ -303,3 +358,151 @@ def test_windows_monitor_bounds_and_cloaking(monkeypatch) -> None:
     assert windows.window_violation(42) == "window_hidden"
     user.IsWindow.return_value = False
     assert windows.window_violation(42) == "window_closed"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Requires user32")
+def test_windows_cover_check_ignores_partial_popups_and_notifications(monkeypatch) -> None:
+    from ctypes import wintypes
+
+    from app.desktop_shell.guard import windows
+
+    user = Mock()
+    monkeypatch.setattr(windows, "user32", user)
+    screen = wintypes.RECT(-1280, -180, 0, 540)
+    user.WindowFromPoint.return_value = 81
+    user.GetAncestor.side_effect = [80, 80, 70]
+    assert not windows._covered_by_window(42, screen)
+    user.GetWindowRect.assert_not_called()
+    user.GetAncestor.side_effect = None
+    user.GetAncestor.return_value = 80
+
+    def small_popup(hwnd, pointer):
+        assert hwnd == 80
+        pointer._obj.left, pointer._obj.top = -1190, -100
+        pointer._obj.right, pointer._obj.bottom = -80, 460
+        return True
+
+    user.GetWindowRect.side_effect = small_popup
+    assert not windows._covered_by_window(42, screen)
+    assert all(-1280 < call.args[0].x < 0 and -180 < call.args[0].y < 540
+               for call in user.WindowFromPoint.call_args_list)
+
+
+def test_native_checkpoint_requires_an_observation_after_each_request() -> None:
+    from concurrent.futures import ThreadPoolExecutor
+    from queue import Queue
+
+    from app.desktop_shell.guard import WindowChecks
+
+    checks = WindowChecks()
+    requested = Queue()
+
+    def wake(number):
+        requested.put(number)
+        return True
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(checks.request, wake)
+        one = requested.get(timeout=2)
+        assert checks.pending() == one
+        second = pool.submit(checks.request, wake)
+        two = requested.get(timeout=2)
+        assert two > one
+        checks.complete(one, None)
+        assert first.result(timeout=2) is None
+        assert not second.done()
+        checks.complete(two, "window_hidden")
+        assert second.result(timeout=2) == "window_hidden"
+        assert not checks.pending()
+
+
+def test_native_checkpoint_stalls_or_stops(monkeypatch) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.desktop_shell.guard import WindowChecks
+
+    checks = WindowChecks()
+    assert checks.request(lambda _: False) == "guard_lost"
+    assert checks.pending() == 0
+    ready = threading.Event()
+
+    def on_request(_):
+        ready.set()
+        return True
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        request = pool.submit(checks.request, on_request)
+        assert ready.wait(2)
+        checks.close()
+        assert request.result(timeout=1) == "guard_lost"
+    assert checks.request() == "guard_lost"
+    monkeypatch.setattr("app.desktop_shell.guard.GUARD_TIMEOUT", 0.02)
+    stalled = WindowChecks()
+    assert stalled.request() == "guard_lost"
+    assert not stalled.pending()
+
+
+def test_x11_obscured_window_stays_hidden_until_visible_again(xguard) -> None:
+    event = SimpleNamespace(type=xguard._X.VisibilityNotify, window=xguard._window, state=2)
+    xguard._armed = False
+    xguard._handle_event(event)
+    assert xguard._window_violation() == "window_hidden"
+    xguard.reporter.report.assert_not_called()
+    event.state = 0
+    xguard._handle_event(event)
+    assert xguard._window_violation() is None
+
+
+@pytest.mark.parametrize(("window", "allowed"), [
+    ((-1280, -180, 0, 540), True),     # monitor left of and above the primary
+    ((-1268, -168, -12, 528), True),   # invisible border tolerance
+    ((-1060, -180, 220, 540), False),  # correct size, wrong position
+    ((-1280, -180, -1280, 540), False),
+    ((-1280, -180, 0, 450), False),
+])
+def test_native_monitor_coverage(window, allowed) -> None:
+    from app.desktop_shell.guard import covers_monitor
+
+    assert covers_monitor(window, (-1280, -180, 0, 540)) is allowed
+    assert not covers_monitor(window, (0, 0, 0, 0))
+
+
+def test_x11_window_must_cover_one_real_monitor(xguard) -> None:
+    xguard.root.xrandr_get_monitors.return_value.monitors += [
+        SimpleNamespace(x=-1280, y=-180, width_in_pixels=1280, height_in_pixels=720),
+        SimpleNamespace(x=2000, y=0, width_in_pixels=0, height_in_pixels=0),
+    ]
+    origin = xguard.root.translate_coords.return_value
+    origin.x, origin.y = -1280, -180
+    assert xguard._window_violation() is None
+    assert len(xguard._monitors) == 2
+    origin.x += 200
+    # One transient resize while switching displays gets time to settle.
+    assert xguard._window_violation() is None
+    assert xguard._resize_since is not None
+    origin.x, origin.y = 0, 0
+    assert xguard._window_violation() is None
+    assert xguard._resize_since is None
+    origin.y = 150
+    assert xguard._window_violation() is None
+    xguard._resize_since -= 1
+    assert xguard._window_violation() == "kiosk_exit"
+    xguard._armed = False
+    xguard._resize_since = None
+    assert xguard._window_violation() == "kiosk_exit"
+    origin.y = 0
+    origin.same_screen = False
+    assert xguard._window_violation() == "kiosk_exit"
+
+
+def test_x11_monitor_fallbacks(xguard) -> None:
+    xguard.root.xrandr_get_monitors.side_effect = OSError("no RandR")
+    xguard.display = Mock()
+    xguard.display.xinerama_query_screens.return_value.screens = [
+        SimpleNamespace(x=0, y=0, width=1280, height=720),
+        SimpleNamespace(x=1280, y=0, width=1920, height=1080),
+    ]
+    assert xguard._monitor_bounds() == [(0, 0, 1280, 720), (1280, 0, 3200, 1080)]
+    xguard.display.xinerama_query_screens.side_effect = OSError("no Xinerama")
+    xguard.root.get_geometry.return_value = SimpleNamespace(width=1280, height=720)
+    assert xguard._monitor_bounds() == [(0, 0, 1280, 720)]
