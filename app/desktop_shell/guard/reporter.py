@@ -20,6 +20,7 @@ class Reporter:
         self.token = token
         self.timeout = timeout
         self.local_report: Callable[[str], None] | None = None
+        self.local_conceal: Callable[[], None] | None = None
         self._lock = threading.Lock()
         self._last: dict[str, float] = {}
         # A localhost guard must never be routed through an HTTP proxy from
@@ -31,6 +32,11 @@ class Reporter:
             "Content-Type": "application/json",
             "X-Desktop-Token": self.token,
         }
+
+    def conceal(self) -> None:
+        """Ask the local page to cover its contents without invalidating the exam."""
+        if self.local_conceal is not None:
+            self.local_conceal()
 
     def report(self, reason: str, debounce: float = 1.5) -> None:
         if self.local_report is not None:

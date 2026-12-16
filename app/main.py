@@ -91,6 +91,7 @@ GUARD_LABELS = {
 }
 WINDOW_FAILURES = {
     "focus_lost", "kiosk_exit", "window_closed", "window_minimized", "window_hidden", "guard_lost",
+    "extra_window", "window_overlay", "automated_input", "session_inactive",
 }
 REASON_LABELS = {
     "tab_switch": "переключение вкладки",
@@ -104,6 +105,10 @@ REASON_LABELS = {
     "window_closed": "окно экзамена закрыто",
     "window_minimized": "окно экзамена свёрнуто",
     "window_hidden": "окно экзамена скрыто",
+    "extra_window": "открыто дополнительное окно Chromium",
+    "window_overlay": "другое окно перекрывает задания",
+    "automated_input": "обнаружен программный ввод в окне экзамена",
+    "session_inactive": "смена виртуальной консоли или деактивация сеанса",
     "guard_lost": "прерван контроль окна экзамена",
     "integrity_lost": "нарушена целостность данных попытки",
     "teacher_aborted": "экзамен прерван преподавателем",
@@ -350,7 +355,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     heartbeat_secret = secrets.token_bytes(32)
     # Only the launcher's immutable configuration can require a native check.
     # Neither a browser header nor a persisted level can downgrade it.
-    native_required = settings.desktop_mode and settings.guard_level == "hard"
+    native_required = settings.desktop_mode and settings.guard_level in {"hard", "focus"}
 
     def heartbeat_key(session_id: str, sequence: int) -> str:
         message = f"{session_id}:{sequence}".encode()
@@ -362,8 +367,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         loop = asyncio.get_running_loop()
         stopped = False
 
+        def conceal() -> None:
+            # Swap events on the ASGI loop. A press between two requests is
+            # still visible to the next request through the sequence number.
+            application.state.mask_seq += 1
+            application.state.mask_wake.set()
+            application.state.mask_wake = asyncio.Event()
+
+        def conceal_exam() -> None:
+            if not stopped:
+                loop.call_soon_threadsafe(conceal)
+
         def report_window_violation(reason: str) -> None:
             if repo.report_window_violation(reason) and not stopped:
+                conceal_exam()
                 loop.call_soon_threadsafe(wake.set)
 
         async def sweeper() -> None:
@@ -383,6 +400,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     pass
 
         application.state.report_window_violation = report_window_violation
+        application.state.conceal_exam = conceal_exam
+        application.state.mask_seq = 0
+        application.state.mask_wake = asyncio.Event()
         task = asyncio.create_task(sweeper())
         public_host = _public_host(settings.host)
         print(f"Экзамен:          http://{public_host}:{settings.port}/")
@@ -412,14 +432,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     def confirm_window() -> str | None:
         state = application.state
-        if state.guard_level != "hard" or not state.guard_ready.is_set() or state.confirm_window is None:
+        if (state.guard_level != settings.guard_level or not state.guard_ready.is_set()
+                or state.confirm_window is None):
             return "guard_lost"
         try:
             reason = state.confirm_window()
         except Exception:
             LOGGER.exception("native window confirmation failed")
             return "guard_lost"
-        if reason is None and state.guard_ready.is_set() and state.guard_level == "hard":
+        if reason is None and state.guard_ready.is_set() and state.guard_level == settings.guard_level:
             return None
         return reason if isinstance(reason, str) and reason in WINDOW_FAILURES else "guard_lost"
 
@@ -427,7 +448,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # A late grading worker must never invalidate the next student's exam.
         if not native_required or now() >= session["deadline"]:
             return
-        reason = confirm_window() if session["guard_level"] == "hard" else "integrity_lost"
+        reason = confirm_window() if session["guard_level"] == settings.guard_level else "integrity_lost"
         observed = now()
         if reason and observed < session["deadline"]:
             repo.ban_session(session["id"], reason, observed)
@@ -604,6 +625,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 for task in view["tasks"]
             ],
         }
+        if native_required:
+            config["maskUrl"] = f"/api/exam/{session_id}/mask"
+            config["maskSeq"] = application.state.mask_seq
         return templates.TemplateResponse(
             request,
             "exam.html",
@@ -615,6 +639,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "desktop_mode": settings.desktop_mode,
             },
         )
+
+    @application.post("/api/exam/{session_id}/mask")
+    async def mask_signal(request: Request, session_id: str, seq: int) -> Response:
+        """One-way, page-bound signal. Never refresh the heartbeat or confirm focus."""
+        if not native_required:
+            raise HTTPException(status_code=404)
+        session = _require_page(request, session_id, ready=False)
+        if session["status"] != "active":
+            return JSONResponse({"status": session["status"]})
+        if seq == application.state.mask_seq:
+            try:
+                await asyncio.wait_for(application.state.mask_wake.wait(), timeout=3.0)
+            except TimeoutError:
+                return Response(status_code=204)
+        return JSONResponse({"seq": application.state.mask_seq})
 
     @application.get("/api/exam/{session_id}/state")
     async def exam_state(request: Request, session_id: str) -> JSONResponse:

@@ -213,6 +213,7 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
             handle = start_server(desktop_settings)
             handle.application.state.repo.close_interrupted_kiosks()
             reporter.local_report = handle.application.state.report_window_violation
+            reporter.local_conceal = handle.application.state.conceal_exam
             if reporter.status() is None:
                 LOGGER.warning("desktop token check failed; bans may be rejected")
             choice = detect_browser(desktop_settings.browser)

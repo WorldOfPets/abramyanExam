@@ -595,8 +595,44 @@
     window.location.replace(cfg.resultUrl);
   }
 
+  let maskGeneration = 0;
+  function concealExam(permanent = false) {
+    const generation = ++maskGeneration;
+    document.documentElement.classList.add("exam-masked");
+    if (permanent) return;
+    setTimeout(() => {
+      if (generation !== maskGeneration || state.violation || state.navigating) return;
+      document.documentElement.classList.remove("exam-masked");
+    }, 2000);
+  }
+
+  async function watchCaptureKeys() {
+    if (!cfg.maskUrl || state.violation || state.navigating || state.finished) return;
+    let delay = 0;
+    try {
+      const response = await fetch(`${cfg.maskUrl}?seq=${cfg.maskSeq}`, {
+        method: "POST", headers: pageHeaders, credentials: "same-origin", cache: "no-store",
+      });
+      if (response.status === 403) return redirectToBanned();
+      if (!response.ok) throw Error();
+      if (response.status !== 204) {
+        const signal = await response.json();
+        if (state.violation || state.navigating || state.finished) return;
+        if (signal.status === "banned") return redirectToBanned();
+        if (signal.status === "finished") return;
+        if (!Number.isSafeInteger(signal.seq)) throw Error();
+        cfg.maskSeq = signal.seq;
+        concealExam();
+      }
+    } catch (_) {
+      delay = 1000;
+    }
+    setTimeout(watchCaptureKeys, delay);
+  }
+
   function redirectToBanned() {
     if (state.navigating) return;
+    concealExam(true);
     state.navigating = true;
     window.location.replace(cfg.bannedUrl);
   }
@@ -711,6 +747,7 @@
 
   function sendViolation(reason) {
     if (state.finished || state.navigating || state.violation) return;
+    concealExam(true);
     // Keep the first observation across a page freeze. A queued beacon alone
     // cannot confirm delivery, and the page may resume before the lease ends.
     state.violation = JSON.stringify({ reason, page_key: cfg.pageKey });
@@ -843,6 +880,7 @@
 
   function transferInsideExam(event, action) {
     blockTransfer(event);
+    if (event.isTrusted === false) return;
     if (!state.fullscreenArmed || state.finished || state.violation) return;
     const editor = editors.get(state.current);
     const field = document.activeElement;
@@ -872,7 +910,7 @@
       }
     } else if (inTextField && !field.readOnly) {
       field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
-      field.dispatchEvent(new Event("input", { bubbles: true }));
+      if (field.dataset.code) queueSave(field.dataset.code);
     }
   }
 
@@ -905,7 +943,17 @@
     return false;
   }
 
+  function captureShortcut(event) {
+    return event.key === "PrintScreen" || event.code === "PrintScreen"
+      || (event.metaKey && event.shiftKey && event.code === "KeyS");
+  }
+
   function handleKeyDown(event) {
+    if (event.isTrusted === false) return blockTransfer(event);
+    if (captureShortcut(event)) {
+      concealExam();
+      return blockTransfer(event);
+    }
     markFocus();
     const action = clipboardShortcut(event);
     if (action) return transferInsideExam(event, action);
@@ -1266,6 +1314,19 @@
   document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
   document.addEventListener("keydown", handleKeyDown, true);
   document.addEventListener("keydown", handleEscape);
+  document.addEventListener("keyup", (event) => {
+    if (event.isTrusted === false) return blockTransfer(event);
+    // Some platforms deliver PrintScreen only on release.
+    if (captureShortcut(event)) {
+      concealExam();
+      blockTransfer(event);
+    }
+  }, true);
+  for (const action of ["keypress", "input", "click"]) {
+    document.addEventListener(action, (event) => {
+      if (event.isTrusted === false) blockTransfer(event);
+    }, true);
+  }
   for (const action of ["copy", "cut", "paste"]) {
     document.addEventListener(action, (event) => transferInsideExam(event, action), true);
   }
@@ -1273,12 +1334,17 @@
     document.addEventListener(action, blockTransfer, true);
   }
   document.addEventListener("beforeinput", (event) => {
-    if (/^insertFrom(Paste|Drop|Yank)/.test(event.inputType)) blockTransfer(event);
+    if (event.isTrusted === false || /^insertFrom(Paste|Drop|Yank)/.test(event.inputType)) {
+      blockTransfer(event);
+    }
   }, true);
   document.addEventListener("mousedown", (event) => {
-    if (event.button === 1) blockTransfer(event);
+    if (event.isTrusted === false || event.button === 1) blockTransfer(event);
   }, true);
-  document.addEventListener("pointerdown", markFocus, true);
+  document.addEventListener("pointerdown", (event) => {
+    if (event.isTrusted === false) return blockTransfer(event);
+    markFocus();
+  }, true);
   document.addEventListener("contextmenu", (event) => event.preventDefault());
   window.addEventListener("blur", handleWindowBlur);
   window.addEventListener("resize", checkWindowFocus);
@@ -1300,6 +1366,7 @@
   if (state.current) activateTask(state.current);
 
   if (cfg.desktopMode) {
+    watchCaptureKeys();
     if (fullscreenGate) fullscreenGate.hidden = true;
     armFullscreen();
   } else {

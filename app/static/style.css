@@ -348,6 +348,17 @@ pre {
 .btn-danger:hover { background: #7f2222; }
 
 /* ---------------------------------------------------------------- exam shell */
+/* Keep focus, keyboard selection and the editor layout during a short mask. */
+html.exam-masked { background: #10141b !important; }
+html.exam-masked .exam-body {
+  opacity: 0 !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
+@media print {
+  .exam-body { display: none !important; }
+}
+
 .exam-body {
   background: var(--paper);
   overflow: hidden;

@@ -10,13 +10,20 @@ from ctypes import wintypes
 
 import psutil
 
-from app.desktop_shell.guard import GUARD_TIMEOUT, BaseGuard, WindowChecks, covers_monitor
+from app.desktop_shell.guard import (
+    GUARD_TIMEOUT,
+    BaseGuard,
+    OtherChromiumWindows,
+    WindowChecks,
+    covers_monitor,
+)
 from app.desktop_shell.guard.reporter import Reporter
-from app.desktop_shell.guard.rules import is_blocked_mouse, is_blocked_vk
+from app.desktop_shell.guard.rules import VK_SNAPSHOT, is_blocked_mouse, is_blocked_vk
 
 WH_KEYBOARD_LL = 13
 WH_MOUSE_LL = 14
 LLKHF_INJECTED = 0x10
+LLMHF_INJECTED = 0x01
 HC_ACTION = 0
 WM_KEYDOWN = 0x0100
 WM_KEYUP = 0x0101
@@ -43,8 +50,18 @@ MOUSE_RELEASE = {
 
 EVENT_SYSTEM_MINIMIZESTART = 0x0016
 EVENT_OBJECT_DESTROY = 0x8001
+EVENT_OBJECT_SHOW = 0x8002
 EVENT_OBJECT_HIDE = 0x8003
 EVENT_OBJECT_CLOAKED = 0x8017
+EVENT_OBJECT_UNCLOAKED = 0x8018
+APPEAR_EVENTS = (EVENT_OBJECT_SHOW, EVENT_OBJECT_UNCLOAKED)
+GA_ROOT = 2
+GW_OWNER = 4
+GWL_STYLE = -16
+GWL_EXSTYLE = -20
+WS_CHILD = 0x40000000
+WS_EX_TOOLWINDOW = 0x80
+WS_EX_NOACTIVATE = 0x08000000
 WINEVENT_OUTOFCONTEXT = 0
 DWMWA_EXTENDED_FRAME_BOUNDS = 9
 DWMWA_CLOAKED = 14
@@ -137,6 +154,12 @@ user32.PostThreadMessageW.restype = wintypes.BOOL
 user32.GetForegroundWindow.restype = wintypes.HWND
 user32.GetAncestor.argtypes = [wintypes.HWND, ctypes.c_uint]
 user32.GetAncestor.restype = wintypes.HWND
+user32.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
+user32.GetWindow.restype = wintypes.HWND
+user32.GetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int]
+user32.GetWindowLongW.restype = wintypes.LONG
+user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+user32.GetClassNameW.restype = ctypes.c_int
 user32.WindowFromPoint.argtypes = [wintypes.POINT]
 user32.WindowFromPoint.restype = wintypes.HWND
 user32.WindowFromPhysicalPoint.argtypes = [wintypes.POINT]
@@ -202,6 +225,63 @@ class MSLLHOOKSTRUCT(ctypes.Structure):
 
 def _down(vk: int) -> bool:
     return bool(user32.GetAsyncKeyState(vk) & 0x8000)
+
+
+def _injected_edit(vk: int) -> bool:
+    # Leave modifier transitions (including AltGr) and layout switching
+    # alone. VK_PACKET carries Unicode text sent by software.
+    return (
+        vk in {0x08, VK_TAB, VK_ESCAPE, VK_SPACE, 0x2E, 0xE2, 0xE7}
+        or 0x30 <= vk <= 0x39 or 0x41 <= vk <= 0x5A or 0x60 <= vk <= 0x6F
+        or 0xBA <= vk <= 0xC0 or 0xDB <= vk <= 0xDF
+    )
+
+
+def _owner(hwnd: int) -> tuple[int, int]:
+    pid = wintypes.DWORD()
+    thread = user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    return int(pid.value), int(thread)
+
+
+def _browser_surface(hwnd: int, pids: set[int] | None) -> bool:
+    """Only independent, visible Chromium windows from this launch tree."""
+    if not hwnd or not user32.IsWindowVisible(hwnd):
+        return False
+    if pids is not None and _owner(hwnd)[0] not in pids:
+        return False
+    if user32.GetAncestor(hwnd, GA_ROOT) != hwnd or user32.GetWindow(hwnd, GW_OWNER):
+        return False
+    if user32.GetWindowLongW(hwnd, GWL_STYLE) & WS_CHILD:
+        return False
+    if user32.GetWindowLongW(hwnd, GWL_EXSTYLE) & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE):
+        return False
+    name = ctypes.create_unicode_buffer(64)
+    if not user32.GetClassNameW(hwnd, name, len(name)):
+        return False
+    return name.value == "Chrome_WidgetWin_1"
+
+
+def _browser_windows(pids: set[int], peers: set[tuple[int, int]] | None = None) -> set[int]:
+    windows: set[int] = set()
+
+    def collect(hwnd: int, _: int) -> bool:
+        if _browser_surface(hwnd, None):
+            pid = _owner(hwnd)[0]
+            if pid in pids:
+                windows.add(hwnd)
+            elif peers is not None and pid and not user32.IsIconic(hwnd):
+                peers.add((hwnd, pid))
+        return True
+
+    ctypes.set_last_error(0)
+    if not user32.EnumWindows(WNDENUMPROC(collect), 0):
+        error = ctypes.get_last_error()
+        if error:
+            raise ctypes.WinError(error)
+        # A newly created desktop can still be empty at startup. An empty
+        # enumeration after pinning fails the inventory check below.
+        return set()
+    return windows
 
 
 def _mouse_inside_window(hwnd: int, point: wintypes.POINT) -> bool:
@@ -285,15 +365,16 @@ class WindowEvents:
         self.reporter = reporter
         self._callback = WINEVENTPROC(self._event)
         self._handles: list[int] = []
+        self.owner = (0, 0)
 
     def install(self) -> None:
-        pid = wintypes.DWORD()
-        thread = user32.GetWindowThreadProcessId(self.hwnd, ctypes.byref(pid))
-        if not thread or not pid.value:
+        self.owner = _owner(self.hwnd)
+        pid, thread = self.owner
+        if not thread or not pid:
             raise RuntimeError("The kiosk window is no longer available")
-        for event in WINDOW_EVENTS:
+        for event in (*WINDOW_EVENTS, *APPEAR_EVENTS):
             handle = user32.SetWinEventHook(
-                event, event, None, self._callback, pid.value, 0, WINEVENT_OUTOFCONTEXT
+                event, event, None, self._callback, pid, 0, WINEVENT_OUTOFCONTEXT
             )
             if not handle:
                 error = ctypes.get_last_error()
@@ -302,7 +383,11 @@ class WindowEvents:
             self._handles.append(handle)
 
     def _event(self, hook, event, hwnd, object_id, child_id, thread, timestamp) -> None:
-        if hwnd != self.hwnd or object_id != 0 or child_id != 0:
+        if object_id != 0 or child_id != 0:
+            return
+        if hwnd != self.hwnd:
+            if event in APPEAR_EVENTS and _browser_surface(hwnd, {self.owner[0]}):
+                self.reporter.report("extra_window")
             return
         reason = WINDOW_EVENTS.get(event)
         if reason:
@@ -342,6 +427,9 @@ class WindowsGuard(BaseGuard):
         self._blocked_keys: set[int] = set()
         self._mouse_presses: dict[int, bool] = {}
         self._window: int | None = None
+        self._owner: tuple[int, int] | None = None
+        self._peers = OtherChromiumWindows()
+        self._last_scan = 0.0
         self._pids: set[int] = {browser_pid}
         self._pids_at = 0.0
         self._pids_lock = threading.Lock()
@@ -378,7 +466,7 @@ class WindowsGuard(BaseGuard):
         return self._hook_ready.wait(timeout) and self.window_alive()
 
     def window_alive(self) -> bool:
-        if not (self._window and user32.IsWindow(self._window)):
+        if not (self._window and self._owns_window(self._window)):
             self.reporter.report("window_closed")
             return False
         now = time.monotonic()
@@ -398,17 +486,26 @@ class WindowsGuard(BaseGuard):
     def confirm_window(self) -> str | None:
         if not self._armed or not self.window_alive():
             return "guard_lost"
-        return self._checks.request(
-            lambda number: bool(user32.PostThreadMessageW(
+
+        def wake(number: int) -> bool:
+            return bool(user32.PostThreadMessageW(
                 self._hook_thread_id, WM_GUARD_CHECK, number, 0
             ))
-        )
+
+        reason = self._checks.request(wake)
+        if reason == "kiosk_exit":
+            # Match the watchdog's grace during a monitor change. Defer the
+            # caller, never the hook thread. Hide/minimize events stay latched.
+            if self._stop.wait(0.3) or not self.window_alive():
+                return "guard_lost"
+            return self._checks.request(wake)
+        return reason
 
     # ------------------------------------------------------------------ windows
-    def _process_ids(self) -> set[int]:
+    def _process_ids(self, *, refresh: bool = False) -> set[int]:
         now = time.monotonic()
         with self._pids_lock:
-            if now - self._pids_at < 2.0 and self._pids:
+            if not refresh and now - self._pids_at < 2.0 and self._pids:
                 return self._pids
         ids = {self.browser_pid}
         try:
@@ -422,41 +519,28 @@ class WindowsGuard(BaseGuard):
         return ids
 
     def _find_window(self) -> int | None:
-        pids = self._process_ids()
-        found: list[tuple[int, int]] = []
+        candidates = _browser_windows(self._process_ids())
+        return next(iter(candidates)) if len(candidates) == 1 else None
 
-        def callback(hwnd: int, _lparam: int) -> bool:
-            if not user32.IsWindowVisible(hwnd):
-                return True
-            pid = wintypes.DWORD()
-            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-            if pid.value not in pids:
-                return True
-            if user32.GetWindowTextLengthW(hwnd) <= 0:
-                return True
-            rect = wintypes.RECT()
-            if not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
-                return True
-            area = max(0, rect.right - rect.left) * max(0, rect.bottom - rect.top)
-            found.append((area, hwnd))
-            return True
+    def _owns_window(self, hwnd: int) -> bool:
+        return bool(user32.IsWindow(hwnd) and self._owner and _owner(hwnd) == self._owner)
 
-        user32.EnumWindows(WNDENUMPROC(callback), 0)
-        if not found:
-            return None
-        found.sort(reverse=True)
-        for _area, hwnd in found:
-            if user32.IsWindow(hwnd):
-                return hwnd
+    def _inventory_violation(self, hwnd: int, *, fresh: bool = False) -> str | None:
+        if self._owner is None or not self._owns_window(hwnd):
+            return "window_closed"
+        now = time.monotonic()
+        if fresh or now - self._last_scan >= 0.3:
+            pids = self._process_ids(refresh=fresh)
+            if self._owner[0] not in pids:
+                return "window_closed"
+            peers: set[tuple[int, int]] = set()
+            found = _browser_windows(pids, peers)
+            self._last_scan = now
+            if found - {hwnd} or self._peers.opened(self._owner[0], peers):
+                return "extra_window"
+            if hwnd not in found:
+                return "window_hidden"
         return None
-
-    def _foreground_pid(self) -> int:
-        hwnd = user32.GetForegroundWindow()
-        if not hwnd:
-            return 0
-        pid = wintypes.DWORD()
-        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-        return int(pid.value)
 
     def _foreground_is_browser(self) -> bool:
         if self._window is None:
@@ -469,6 +553,8 @@ class WindowsGuard(BaseGuard):
 
     def _force_foreground(self, hwnd: int) -> None:
         try:
+            if not self._owns_window(hwnd):
+                return
             if user32.IsIconic(hwnd) or not user32.IsWindowVisible(hwnd):
                 user32.ShowWindow(hwnd, SW_RESTORE)
             user32.SetWindowPos(
@@ -512,11 +598,12 @@ class WindowsGuard(BaseGuard):
                 if not psutil.pid_exists(self.browser_pid):
                     break
                 hwnd = self._window
-                if hwnd is None or not user32.IsWindow(hwnd):
+                if hwnd is None or not self._owns_window(hwnd):
                     if self._armed:
                         self.reporter.report("window_closed")
                         break
                     hwnd = self._find_window()
+                    self._owner = _owner(hwnd) if hwnd is not None else None
                     self._window = hwnd
                     focus_since = None
                 if hwnd is None:
@@ -524,7 +611,8 @@ class WindowsGuard(BaseGuard):
                     continue
                 now = time.monotonic()
                 if not self._armed:
-                    if self._foreground_is_browser() and window_violation(hwnd) is None:
+                    if (self._foreground_is_browser() and window_violation(hwnd) is None
+                            and not self._inventory_violation(hwnd, fresh=True)):
                         if focus_since is None:
                             focus_since = now
                         elif now - focus_since >= 0.9:
@@ -537,7 +625,7 @@ class WindowsGuard(BaseGuard):
                             self._force_foreground(hwnd)
                             last_forced = now
                 else:
-                    reason = window_violation(hwnd)
+                    reason = window_violation(hwnd) or self._inventory_violation(hwnd)
                     self._last_probe = now
                     if reason == "kiosk_exit":
                         # Ignore transient resize frames during a display change.
@@ -551,7 +639,7 @@ class WindowsGuard(BaseGuard):
                         reason = "focus_lost"
                     if reason:
                         self.reporter.report(reason)
-                        if now - last_forced > 0.7:
+                        if reason != "extra_window" and now - last_forced > 0.7:
                             self._force_foreground(hwnd)
                             last_forced = now
             except Exception:
@@ -577,7 +665,10 @@ class WindowsGuard(BaseGuard):
         events = WindowEvents(self._window, self.reporter)
         try:
             events.install()
+            if events.owner != self._owner or self._inventory_violation(self._window, fresh=True):
+                raise RuntimeError("The Chromium window changed while installing hooks")
         except (OSError, RuntimeError):
+            events.close()
             self.logger.exception("cannot subscribe to kiosk window events")
             self._hook_ready.set()
             return
@@ -614,7 +705,9 @@ class WindowsGuard(BaseGuard):
                     self._last_hook_ack = time.monotonic()
                     if message.message == WM_GUARD_CHECK:
                         # The event pump has now processed earlier queued notices.
-                        reason = window_violation(self._window)
+                        reason = window_violation(self._window) or self._inventory_violation(
+                            self._window, fresh=True
+                        )
                         if not reason and not self._foreground_is_browser():
                             reason = "focus_lost"
                         self._checks.complete(message.wParam, reason)
@@ -640,10 +733,10 @@ class WindowsGuard(BaseGuard):
                     ctypes.c_void_p(l_param), ctypes.POINTER(KBDLLHOOKSTRUCT)
                 ).contents
                 vk = int(event.vkCode)
-                # Filter only OS-marked synthetic Escape in our foreground
-                # kiosk. A physical Escape still dismisses editor popups.
+                # Ignore OS-marked injected edits only when directed at this
+                # kiosk. No timing heuristic or automatic ban for such tools.
                 if (
-                    vk == VK_ESCAPE and event.flags & LLKHF_INJECTED
+                    event.flags & LLKHF_INJECTED and _injected_edit(vk)
                     and self._armed and self._foreground_is_browser()
                 ):
                     return 1
@@ -655,7 +748,11 @@ class WindowsGuard(BaseGuard):
                         VK_LWIN,
                         VK_RWIN,
                         VK_APPS,
-                    }
+                    } or bool(self._blocked_keys.intersection((VK_LWIN, VK_RWIN)))
+                    if (vk == VK_SNAPSHOT or (win and shift and vk == 0x53)) and (
+                        self._armed and self._foreground_is_browser()
+                    ):
+                        self.reporter.conceal()
                     if is_blocked_vk(vk, ctrl, alt, shift, win):
                         self._blocked_keys.add(vk)
                         return 1
@@ -680,6 +777,12 @@ class WindowsGuard(BaseGuard):
                         return 1
                 if w_param in MOUSE_RELEASE:
                     inside = _mouse_inside_window(self._window, event.pt)
+                    if (inside and event.flags & LLMHF_INJECTED and self._armed
+                            and self._foreground_is_browser()):
+                        # Windows marks touch/pen promoted mouse events with
+                        # MI_WP_SIGNATURE; preserve that input path.
+                        if int(event.dwExtraInfo or 0) & 0xFFFFFF00 != 0xFF515700:
+                            inside = False
                     self._mouse_presses[MOUSE_RELEASE[w_param]] = inside
                     if not inside:
                         return 1

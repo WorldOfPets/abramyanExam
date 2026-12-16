@@ -8,7 +8,8 @@ from py_mini_racer import MiniRacer
 EXAM_JS = (Path(__file__).parents[1] / "app/static/exam.js").read_text(encoding="utf-8")
 
 PAGE = """
-const events = {}, reports = [], timers = [], destinations = [];
+const events = {}, captures = {}, reports = [], timers = [], destinations = [];
+const classes = new Set();
 let heartbeats = 0, delivered = false;
 const config = {
   desktopMode: true, tasks: [], remainingSeconds: 1800, pageKey: "page-key",
@@ -22,8 +23,9 @@ const Blob = class {};
 window.outerWidth = window.innerWidth = screen.width;
 window.outerHeight = window.innerHeight = screen.height;
 window.location = {replace: path => destinations.push(path)};
-window.addEventListener = (name, fn) => {events[name] = fn;};
+window.addEventListener = (name, fn, capture) => {(capture ? captures : events)[name] = fn;};
 const document = {
+  documentElement: {classList: {add: name => classes.add(name), remove: name => classes.delete(name)}},
   hidden: false, visibilityState: "visible", hasFocus: () => true,
   addEventListener: window.addEventListener,
   getElementById: () => ({textContent: JSON.stringify(config), remove() {}}),
@@ -119,3 +121,70 @@ def test_escape_cannot_acknowledge_a_hidden_page(page) -> None:
     """)
     assert page.execute("reports.map(item => item.reason)") == ["tab_switch"]
     assert page.eval("heartbeats") == 1
+
+
+@pytest.mark.parametrize("event", ["keydown", "keyup"])
+def test_screenshot_mask_is_temporary_and_does_not_change_focus(page, event) -> None:
+    page.eval("""
+        const key = {key: "PrintScreen", isTrusted: true,
+                     preventDefault() {}, stopImmediatePropagation() {}};
+    """)
+    page.eval(f"captures.{event}(key)")
+    assert page.eval("classes.has('exam-masked')")
+    page.eval("captures.keyup(key); timers[0].fn();")
+    assert page.eval("classes.has('exam-masked')")
+    page.eval("timers[1].fn();")
+    assert not page.eval("classes.has('exam-masked')")
+    assert page.execute("reports") == []
+    assert page.eval("heartbeats") == 1
+
+
+def test_older_mask_timer_never_reveals_a_page_after_focus_loss(page) -> None:
+    page.eval("""
+        captures.keydown({metaKey:true, shiftKey:true, code:"KeyS", isTrusted:true,
+                        preventDefault() {}, stopImmediatePropagation() {}});
+        events.blur();
+        events.focus();
+        timers[0].fn();
+    """)
+    assert page.eval("classes.has('exam-masked')")
+    assert page.execute("reports.map(item => item.reason)") == ["focus_lost"]
+
+
+@pytest.mark.parametrize("name", [
+    "keydown", "keyup", "keypress", "pointerdown", "mousedown", "click", "input",
+    "beforeinput", "copy", "cut", "paste",
+])
+def test_synthetic_events_do_not_reach_editor_or_send_reports(page, name) -> None:
+    page.eval("""
+        let prevented = 0, stopped = 0;
+        const forged = {isTrusted:false, key:"v", code:"KeyV", ctrlKey:true,
+          preventDefault() { prevented++; }, stopImmediatePropagation() { stopped++; }};
+    """)
+    page.eval(f"captures.{name}(forged)")
+    assert page.execute("[prevented, stopped, heartbeats]") == [1, 1, 1]
+    assert page.execute("reports") == []
+
+
+def test_synthetic_clipboard_cannot_poison_or_consume_the_exam_clipboard(page) -> None:
+    page.eval("""
+        class HTMLTextAreaElement {
+          value = "abc";
+          dataset = {};
+          selectionStart = 0;
+          selectionEnd = 3;
+          setRangeText(value) { this.value = value; }
+        }
+        const field = document.activeElement = new HTMLTextAreaElement();
+        const real = {isTrusted:true, preventDefault() {}, stopImmediatePropagation() {}};
+        const fake = {...real, isTrusted:false};
+        captures.copy(real);
+        field.value = "xyz";
+        captures.cut(fake);
+        captures.copy(fake);
+        captures.paste(fake);
+    """)
+    assert page.eval("field.value") == "xyz"
+    page.eval("captures.paste(real)")
+    assert page.eval("field.value") == "abc"
+    assert page.execute("reports") == []

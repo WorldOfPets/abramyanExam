@@ -825,6 +825,54 @@ def test_missing_guard_cannot_start_a_hard_kiosk_in_a_weaker_mode(desktop_client
     assert not state.repo.list_sessions()
 
 
+@pytest.mark.parametrize("reason", ["extra_window", "window_overlay", "automated_input", "session_inactive"])
+def test_native_observation_blocks_finish_and_keeps_reason(desktop_client, reason) -> None:
+    state = desktop_client.app.state
+    sid, cfg = _start(desktop_client)
+    state.confirm_window = lambda: reason
+    assert desktop_client.post(cfg["finishUrl"], json={}).json()["status"] == "banned"
+    row = state.repo.get_session(sid)
+    assert (row["status"], row["ban_reason"], row["score"]) == ("banned", reason, 0)
+    assert reason not in desktop_client.get(cfg["bannedUrl"]).text
+
+
+def test_privacy_signal_is_bound_to_the_page_and_cannot_refresh_an_exam(desktop_client) -> None:
+    state = desktop_client.app.state
+    sid, cfg = _start(desktop_client)
+    before = state.repo.get_session(sid)
+    state.conceal_exam()
+    url = f"{cfg['maskUrl']}?seq={cfg['maskSeq']}"
+    assert desktop_client.post(url, headers={"X-Exam-Page": "wrong"}).status_code == 403
+    reply = desktop_client.post(url)
+    assert reply.json() == {"seq": cfg["maskSeq"] + 1}
+    repeat = desktop_client.post(url)
+    assert repeat.json() == reply.json()
+    after = state.repo.get_session(sid)
+    assert after["status"] == "active"
+    assert before["heartbeat_seq"] == after["heartbeat_seq"]
+    assert before["last_seen"] == after["last_seen"]
+    state.report_window_violation("window_overlay")
+    assert desktop_client.post(url).json() == {"status": "banned"}
+
+
+def test_web_mode_has_no_desktop_privacy_feed(client):
+    sid, cfg = _start(client)
+    assert "maskUrl" not in cfg
+    assert client.post(f"/api/exam/{sid}/mask?seq=0").status_code == 404
+
+
+def test_session_check_in_focus_mode_is_required_before_submission(settings):
+    app = create_app(replace(settings, desktop_mode=True, guard_level="focus"))
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        app.state.confirm_window = lambda: None
+        app.state.guard_ready.set()
+        client.get(f"/kiosk/{app.state.kiosk_launch}").raise_for_status()
+        sid, cfg = _start(client)
+        app.state.confirm_window = lambda: "session_inactive"
+        assert client.post(cfg["finishUrl"], json={}).json()["status"] == "banned"
+        assert app.state.repo.get_session(sid)["ban_reason"] == "session_inactive"
+
+
 def test_hidden_window_cannot_start_grading_or_consume_an_attempt(desktop_client, monkeypatch) -> None:
     state = desktop_client.app.state
     session_id, cfg = _start(desktop_client)

@@ -13,6 +13,8 @@ from pathlib import Path
 
 import psutil
 
+from app.desktop_shell.guard import x11_session
+
 
 @dataclass(frozen=True)
 class BrowserChoice:
@@ -176,7 +178,7 @@ def launch_browser(
     ]
     if os.name != "nt":
         args.append("--password-store=basic")
-        if os.environ.get("DISPLAY") and os.environ.get("XDG_SESSION_TYPE") == "x11":
+        if x11_session():
             args.append("--ozone-platform=x11")
     if kiosk:
         args.extend(["--kiosk", url])
