@@ -96,7 +96,7 @@ def compare_output(expected: str, actual: str, *, json_mode: bool = False) -> bo
         else:
             try:
                 actual_value = json.loads(cleaned)
-            except ValueError:
+                return _json_values_match(expected_value, actual_value)
+            except (ValueError, RecursionError, OverflowError):
                 return False
-            return _json_values_match(expected_value, actual_value)
     return tokens_match(expected, cleaned)

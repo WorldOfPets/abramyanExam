@@ -11,8 +11,8 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass, replace
+from collections.abc import Iterable
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -100,7 +100,7 @@ def _failure(
 
 def runner_command() -> list[str]:
     override = os.environ.get("EXAM_RUNNER", "").strip()
-    if override:
+    if override and not getattr(sys, "frozen", False):
         return [override]
     if getattr(sys, "frozen", False):
         bundle = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
@@ -150,7 +150,9 @@ def _bwrap_path() -> str | None:
     return executable
 
 
-def _sandbox_command(command: list[str], workdir: Path) -> list[str]:
+def _sandbox_command(
+    command: list[str], workdir: Path, *, input_dir: Path | None = None
+) -> list[str]:
     executable = _bwrap_path()
     if executable is None or not getattr(sys, "frozen", False):
         return command
@@ -172,12 +174,14 @@ def _sandbox_command(command: list[str], workdir: Path) -> list[str]:
     for path in ("/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc"):
         if Path(path).exists():
             args.extend(["--ro-bind", path, path])
+    if input_dir and input_dir.is_dir():
+        args.extend(["--ro-bind", str(input_dir), str(input_dir)])
     args.extend(
         [
             "--ro-bind",
             str(runner_dir),
             str(runner_dir),
-            "--bind",
+            "--ro-bind",
             str(workdir),
             str(workdir),
             "--chdir",
@@ -258,7 +262,7 @@ def execute_code(
                 else ["--js"]
             )
         else:
-            mode = []
+            mode = ["--function", entry_point] if entry_point else []
         process = subprocess.Popen(
             [*command, *mode, str(code_path), str(input_path)],
             stdin=subprocess.DEVNULL,
@@ -326,7 +330,6 @@ def run_tests(
     settings: Settings,
     timeout_seconds: float | None = None,
     budget_seconds: float | None = None,
-    extract_result: Callable[[str], str] | None = None,
     language: str = "python",
     entry_point: str = "",
 ) -> TestOutcome:
@@ -376,14 +379,24 @@ def run_tests(
                 index, "error", case, result.stdout, error_message
             )
             break
-        actual = (
-            extract_result(result.stdout)
-            if extract_result is not None
-            else result.stdout
-        )
-        if compare_output(
-            case["output"], actual, json_mode=extract_result is not None
-        ):
+        actual = result.stdout
+        if entry_point:
+            # Only the trusted runner creates this envelope. Student prints
+            # are data, never a fallback for a missing function return.
+            try:
+                payload = json.loads(result.stdout)
+                actual = payload["result"]
+                last_stdout = payload["stdout"]
+                if not isinstance(actual, str) or not isinstance(last_stdout, str):
+                    raise ValueError
+            except (KeyError, TypeError, ValueError, RecursionError):
+                last_stdout = ""
+                error_kind = "runtime"
+                error_message = "Не удалось получить возвращаемое значение функции."
+                failed_tests.extend(range(index, total + 1))
+                first_failure = first_failure or _failure(index, "error", case, "", error_message)
+                break
+        if compare_output(case["output"], actual, json_mode=bool(entry_point)):
             passed += 1
         else:
             error_kind = error_kind or "wrong_answer"
@@ -404,61 +417,16 @@ def run_tests(
     )
 
 
-def function_harness(code: str, entry_point: str) -> str:
-    """Append a hidden caller for a CodeWars-style return-value task."""
-    if not entry_point.isidentifier():
-        raise ValueError(f"invalid entry point: {entry_point!r}")
-    return (
-        f"{code.rstrip()}\n\n"
-        "import json as _exam_json\n"
-        "_exam_args = _exam_json.loads(dataset.read())\n"
-        f"_exam_result = {entry_point}(*_exam_args)\n"
-        "print('__EXAM_RESULT__' + _exam_json.dumps("
-        "_exam_result, ensure_ascii=False, sort_keys=True, separators=(',', ':')))\n"
-    )
-
-
-def _extract_function_result(stdout: str) -> str:
-    marker = "__EXAM_RESULT__"
-    position = stdout.rfind(marker)
-    if position < 0:
-        return stdout
-    return stdout[position + len(marker) :].strip()
-
-
-def _function_debug_output(stdout: str) -> str:
-    marker = "__EXAM_RESULT__"
-    position = stdout.rfind(marker)
-    if position < 0:
-        return stdout
-    return stdout[:position].rstrip()
-
-
 def run_function_tests(
     code: str, task: Task, settings: Settings, language: str = "python"
 ) -> TestOutcome:
-    """Run hidden calls against a function that must return a value."""
-    if language == "javascript":
-        outcome = run_tests(
-            code,
-            task.tests,
-            settings,
-            timeout_seconds=task.time_limit_seconds,
-            budget_seconds=task.budget_seconds,
-            extract_result=_extract_function_result,
-            language="javascript",
-            entry_point=task.entry_point,
-        )
-        return replace(outcome, stdout=_function_debug_output(outcome.stdout))
-    outcome = run_tests(
-        function_harness(code, task.entry_point),
-        task.tests,
-        settings,
-        timeout_seconds=task.time_limit_seconds,
-        budget_seconds=task.budget_seconds,
-        extract_result=_extract_function_result,
+    """Let the runner invoke the declared function outside the student's code."""
+    if not task.entry_point.isidentifier():
+        raise ValueError(f"invalid entry point: {task.entry_point!r}")
+    return run_tests(
+        code, task.tests, settings, timeout_seconds=task.time_limit_seconds,
+        budget_seconds=task.budget_seconds, language=language, entry_point=task.entry_point,
     )
-    return replace(outcome, stdout=_function_debug_output(outcome.stdout))
 
 
 def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
@@ -493,6 +461,7 @@ def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
             encoding="utf-8",
         )
         command[-1] = str(task_path)
+        command = _sandbox_command(command, workdir, input_dir=input_dir)
         kwargs: dict[str, object] = {}
         if os.name == "posix":
             kwargs["start_new_session"] = True
@@ -560,10 +529,12 @@ def run_notebook(code: str, task: Task, settings: Settings) -> TestOutcome:
     else:
         try:
             payload = json.loads(stdout.decode("utf-8", errors="replace"))
-            passed = bool(payload.get("passed"))
+            if not isinstance(payload, dict) or process.returncode != 0:
+                raise ValueError
+            passed = payload.get("passed") is True
             message = str(payload.get("message") or "")
             debug_output = str(payload.get("stdout") or "")[-4000:]
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, RecursionError):
             message = _brief(
                 stderr.decode("utf-8", errors="replace")
                 or stdout.decode("utf-8", errors="replace")

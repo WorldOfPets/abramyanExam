@@ -19,6 +19,8 @@
       {% else %}
         <p class="lead">Работа сдана. Ниже — результат автопроверки по скрытым тестам.</p>
       {% endif %}
+      <small>{{ guard_labels.get(guard_level, "Режим контроля неизвестен") }}</small>
+      {% if checked_locally %}<br><small>Данные сверены локально</small>{% endif %}
     </div>
     <div class="score-badge">
       <b>{{ view.solved_count }}<span>/{{ view.total }}</span></b>

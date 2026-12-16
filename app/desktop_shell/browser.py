@@ -1,85 +1,151 @@
-"""Browser discovery and kiosk launch helpers."""
+"""Discover and launch Chromium without changing the system browser."""
 
 from __future__ import annotations
 
 import os
 import shutil
 import subprocess
+import sys
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 import psutil
 
+from app.desktop_shell.guard import x11_session
+
 
 @dataclass(frozen=True)
 class BrowserChoice:
     path: Path
-    kind: str  # "chromium" or "firefox"
+    kind: str = "chromium"
 
 
-CHROMIUM_NAMES = (
-    "google-chrome",
-    "google-chrome-stable",
-    "chromium",
-    "chromium-browser",
-    "microsoft-edge",
-    "microsoft-edge-stable",
-    "brave-browser",
-)
+def _browser_env() -> dict[str, str]:
+    env = os.environ.copy()
+    # The frozen application's private libraries are incompatible with some
+    # system Chromium builds. Restore the original search path for this child.
+    if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
+        original = env.pop("LD_LIBRARY_PATH_ORIG", "")
+        if original:
+            env["LD_LIBRARY_PATH"] = original
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+    return env
 
 
-def _windows_candidates() -> list[Path]:
-    roots = [
-        Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")),
-        Path(os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)")),
-        Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))),
+def _windows_product(path: Path) -> str:
+    """Check the executable's product name without launching a GUI process."""
+    import ctypes
+    from ctypes import wintypes
+
+    version = ctypes.WinDLL("version")
+    size = version.GetFileVersionInfoSizeW
+    size.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
+    size.restype = wintypes.DWORD
+    read = version.GetFileVersionInfoW
+    read.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+    read.restype = wintypes.BOOL
+    query = version.VerQueryValueW
+    query.argtypes = [
+        ctypes.c_void_p, wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(wintypes.UINT),
     ]
-    relative = [
-        ("Microsoft", "Edge", "Application", "msedge.exe"),
-        ("Google", "Chrome", "Application", "chrome.exe"),
-        ("BraveSoftware", "Brave-Browser", "Application", "brave.exe"),
-        ("Chromium", "Application", "chrome.exe"),
-    ]
-    result = []
-    for root in roots:
-        for parts in relative:
-            result.append(root.joinpath(*parts))
-    result.append(Path(r"C:\Program Files\Mozilla Firefox\firefox.exe"))
-    return result
+    query.restype = wintypes.BOOL
+    length = size(str(path), None)
+    if not length or length > 1024 * 1024:
+        return ""
+    data = ctypes.create_string_buffer(length)
+    if not read(str(path), 0, length, data):
+        return ""
+    ptr, count = ctypes.c_void_p(), wintypes.UINT()
+    if not query(data, r"\VarFileInfo\Translation", ctypes.byref(ptr), ctypes.byref(count)):
+        return ""
+    words = ctypes.cast(ptr, ctypes.POINTER(wintypes.WORD))
+    for index in range(0, count.value // 2 - 1, 2):
+        language = f"{words[index]:04x}{words[index + 1]:04x}"
+        field = rf"\StringFileInfo\{language}\ProductName"
+        value = ctypes.c_void_p()
+        chars = wintypes.UINT()
+        if query(data, field, ctypes.byref(value), ctypes.byref(chars)) and value.value:
+            return ctypes.wstring_at(value, chars.value).rstrip("\0")
+    return ""
 
 
-def _choice(path: Path) -> BrowserChoice:
-    path = path.expanduser().resolve()
-    return BrowserChoice(
-        path, "firefox" if "firefox" in path.name.lower() else "chromium"
-    )
+def _is_chromium(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        if os.name == "nt":
+            return (
+                path.name.lower() in {"chrome.exe", "chromium.exe"}
+                and _windows_product(path) == "Chromium"
+            )
+        if path.name not in {"chromium", "chromium-browser", "chrome"}:
+            return False
+        probe = subprocess.run(
+            [str(path), "--version"], env=_browser_env(), stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=5,
+        )
+        return probe.returncode == 0 and probe.stdout.startswith(b"Chromium ")
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _candidates() -> Iterator[Path]:
+    if getattr(sys, "frozen", False):
+        base = Path(sys.executable).resolve().parent
+    else:
+        base = Path(__file__).resolve().parents[2] / "release"
+    if os.name == "nt":
+        yield base / "chromium" / "chrome.exe"
+        yield base / "chromium" / "chromium.exe"
+        for variable in ("LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)"):
+            root = os.environ.get(variable)
+            if root:
+                yield Path(root, "Chromium", "Application", "chrome.exe")
+        names = ("chromium.exe",)
+    else:
+        yield base / "chromium" / "chrome"
+        yield base / "chromium" / "chromium"
+        names = ("chromium", "chromium-browser")
+    for name in names:
+        found = shutil.which(name)
+        if found:
+            yield Path(found)
 
 
 def detect_browser(override: str = "") -> BrowserChoice | None:
     if override:
-        path = Path(override).expanduser()
-        if path.is_file():
-            return _choice(path)
-        found = shutil.which(override)
-        if found:
-            return _choice(Path(found))
-        return None
-
-    if os.name == "nt":
-        for path in _windows_candidates():
-            if path.is_file():
-                return _choice(path)
-        return None
-
-    for name in CHROMIUM_NAMES:
-        found = shutil.which(name)
-        if found:
-            return _choice(Path(found))
-    found = shutil.which("firefox")
-    if found:
-        return _choice(Path(found))
+        explicit = Path(override).expanduser()
+        found = str(explicit) if explicit.is_file() else shutil.which(override)
+        if not found:
+            return None
+        candidates = (Path(found),)
+    else:
+        candidates = _candidates()
+    for path in candidates:
+        # Keep the symlink name so distro wrappers receive the correct argv[0].
+        path = path.absolute()
+        if _is_chromium(path):
+            return BrowserChoice(path)
     return None
+
+
+def open_web_browser(url: str, override: str = "") -> None:
+    """Open the optional web UI in Chromium. A headless server remains usable."""
+    browser = detect_browser(override)
+    if browser is None:
+        print("Chromium не найден. Адрес экзамена доступен в консоли.")
+        return
+    try:
+        subprocess.Popen(
+            [str(browser.path), "--new-window", url], env=_browser_env(),
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        print("Не удалось открыть Chromium. Адрес экзамена доступен в консоли.")
 
 
 def launch_browser(
@@ -89,52 +155,44 @@ def launch_browser(
     *,
     kiosk: bool = True,
 ) -> subprocess.Popen[bytes]:
+    if choice.kind != "chromium":
+        raise ValueError("Для экзамена требуется Chromium")
     profile_dir.mkdir(parents=True, exist_ok=True)
-    if choice.kind == "firefox":
-        args = [
-            str(choice.path),
-            "--new-instance",
-            "--no-remote",
-            "--profile",
-            str(profile_dir),
-            "--kiosk",
-            url,
-        ]
+    args = [
+        str(choice.path),
+        f"--user-data-dir={profile_dir}",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-sync",
+        "--disable-extensions",
+        "--disable-default-apps",
+        "--disable-component-update",
+        "--disable-background-networking",
+        "--disable-background-mode",
+        "--disable-session-crashed-bubble",
+        "--disable-features=Translate,MediaRouter,OptimizationHints",
+        "--noerrdialogs",
+        "--disable-pinch",
+        "--overscroll-history-navigation=0",
+        "--block-new-web-contents",
+    ]
+    if os.name != "nt":
+        args.append("--password-store=basic")
+        if x11_session():
+            args.append("--ozone-platform=x11")
+    if kiosk:
+        args.extend(["--kiosk", url])
     else:
-        args = [
-            str(choice.path),
-            f"--user-data-dir={profile_dir}",
-            "--no-first-run",
-            "--no-default-browser-check",
-            "--disable-sync",
-            "--disable-extensions",
-            "--disable-default-apps",
-            "--disable-component-update",
-            "--disable-background-networking",
-            "--disable-session-crashed-bubble",
-            "--disable-features=Translate,MediaRouter,OptimizationHints",
-            "--noerrdialogs",
-            "--disable-pinch",
-            "--overscroll-history-navigation=0",
-            "--block-new-web-contents",
-        ]
-        if os.name != "nt":
-            args.append("--password-store=basic")
-        if kiosk:
-            args.extend(["--kiosk", url])
-        else:
-            args.extend([f"--app={url}", "--start-fullscreen"])
+        args.extend([f"--app={url}", "--start-fullscreen"])
 
-    creationflags = 0
-    if os.name == "nt":
-        creationflags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     return subprocess.Popen(
         args,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        env=_browser_env(),
         close_fds=True,
-        creationflags=creationflags,
+        creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
         cwd=str(profile_dir),
     )
 

@@ -6,12 +6,12 @@ import logging
 import os
 import shutil
 import socket
+import subprocess
 import tempfile
 import threading
 import time
 import urllib.error
 import urllib.request
-import webbrowser
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
@@ -20,14 +20,15 @@ from pathlib import Path
 import uvicorn
 
 from app.config import Settings
+from app.db import now
 from app.desktop_shell.browser import (
     detect_browser,
     launch_browser,
+    open_web_browser,
     terminate_browser,
 )
 from app.desktop_shell.guard import (
     BaseGuard,
-    FallbackGuard,
     capability,
     create_guard,
 )
@@ -62,6 +63,21 @@ def wait_for_health(base_url: str, timeout: float = 20.0) -> bool:
                     return True
         except (urllib.error.URLError, OSError):
             time.sleep(0.15)
+    return False
+
+
+def _wait_for_kiosk_launch(
+    handle: ServerHandle, browser: subprocess.Popen[bytes], timeout: float = 25.0,
+) -> bool:
+    # A Chromium process can show an empty window if its network service fails.
+    # Never capture input until the server has accepted the one-use launch URL.
+    deadline = time.monotonic() + timeout
+    while browser.poll() is None and handle.thread.is_alive():
+        if handle.application.state.kiosk_launch is None:
+            return True
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(0.1)
     return False
 
 
@@ -154,8 +170,15 @@ def _cleanup_profile(path: Path) -> None:
     shutil.rmtree(path, ignore_errors=True)
 
 
-def _report_exit(reporter: Reporter, reason: str) -> None:
-    reporter.report_now(reason)
+def _report_exit(handle: ServerHandle, reporter: Reporter, reason: str) -> None:
+    # Persist a monitor failure even when the HTTP thread itself has stopped.
+    state = handle.application.state
+    try:
+        state.repo.report_window_violation(reason)
+        state.repo.sweep(now(), state.settings.heartbeat_grace_seconds)
+    except Exception:
+        LOGGER.exception("could not save local proctoring event during shutdown")
+        reporter.report_now(reason)
 
 
 def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
@@ -188,15 +211,18 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
         exit_reason = "requested"
         try:
             handle = start_server(desktop_settings)
+            handle.application.state.repo.close_interrupted_kiosks()
+            reporter.local_report = handle.application.state.report_window_violation
+            reporter.local_conceal = handle.application.state.conceal_exam
             if reporter.status() is None:
                 LOGGER.warning("desktop token check failed; bans may be rejected")
             choice = detect_browser(desktop_settings.browser)
             if choice is None:
                 show_error(
-                    "Не найден браузер",
-                    "Установите Google Chrome, Microsoft Edge, Chromium или Firefox. "
-                    "На Windows Edge уже установлен; на Linux используйте пакет "
-                    "chromium или google-chrome.",
+                    "Не найден Chromium",
+                    "Для защищённого экзамена нужен Chromium. "
+                    "Поместите папку chromium рядом с приложением "
+                    "или укажите путь к Chromium через --browser.",
                 )
                 return 1
 
@@ -204,15 +230,16 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
             url = f"http://127.0.0.1:{port}/"
             LOGGER.info("launching %s in kiosk mode: %s", choice.path, url)
             browser_process = launch_browser(
-                choice, url, profile_dir, kiosk=desktop_settings.kiosk
+                choice, f"{url}kiosk/{handle.application.state.kiosk_launch}",
+                profile_dir, kiosk=desktop_settings.kiosk,
             )
             browser_job = attach_kill_job(browser_process.pid)
-            time.sleep(1.2)
-            if browser_process.poll() is not None:
+            if not _wait_for_kiosk_launch(handle, browser_process):
                 show_error(
-                    "Браузер не запустился",
-                    "Не удалось открыть защищённое окно. Проверьте, что браузер "
-                    "установлен и не заблокирован политикой безопасности.",
+                    "Chromium не открыл экзамен",
+                    "Сервер не получил запрос на запуск киоска. Проверьте "
+                    "установку Chromium и доступ к файлам браузера. "
+                    "Попытка не начата.",
                 )
                 return 1
 
@@ -222,13 +249,10 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
                 enabled=guard_enabled,
                 logger=LOGGER,
             )
-            try:
-                guard.start()
-            except Exception:
-                LOGGER.exception("native guard failed to start")
-                guard.stop()
-                guard = FallbackGuard(browser_process.pid)
-                guard.start()
+            # A failed native guard must never silently downgrade an exam.
+            if level == "hard" and guard.level != "hard":
+                raise RuntimeError("Не удалось включить контроль окна экзамена")
+            guard.start()
 
             if not guard.wait_for_window(20):
                 guard.stop()
@@ -242,7 +266,8 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
 
             LOGGER.info("desktop guard level: %s", guard.level)
             handle.application.state.guard_level = guard.level
-            started_watch = time.monotonic()
+            handle.application.state.confirm_window = guard.confirm_window
+            handle.application.state.guard_ready.set()
             while True:
                 if handle.application.state.desktop_exit.is_set():
                     exit_reason = "requested"
@@ -253,11 +278,7 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
                 if not handle.thread.is_alive():
                     exit_reason = "server_stopped"
                     break
-                if (
-                    time.monotonic() - started_watch > 10
-                    and guard is not None
-                    and not guard.window_alive()
-                ):
+                if guard is not None and not guard.window_alive():
                     exit_reason = "window_lost"
                     break
                 time.sleep(0.25)
@@ -275,18 +296,20 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
                 "Подробности записаны в desktop.log рядом с данными экзамена.",
             )
         finally:
+            if handle is not None:
+                handle.application.state.guard_ready.clear()
             if guard is not None:
                 try:
                     guard.stop()
                 except Exception:
                     LOGGER.exception("guard stop failed")
-            if exit_reason == "window_lost":
-                _report_exit(reporter, "window_closed")
-            elif exit_reason in {"browser_closed", "interrupted", "crash"}:
-                _report_exit(
-                    reporter,
-                    "browser_closed" if exit_reason == "browser_closed" else "kiosk_exit",
-                )
+            if handle is not None and exit_reason != "requested":
+                reason = {
+                    "window_lost": "window_closed",
+                    "browser_closed": "browser_closed",
+                    "server_stopped": "guard_lost",
+                }.get(exit_reason, "kiosk_exit")
+                _report_exit(handle, reporter, reason)
             if browser_process is not None:
                 terminate_browser(browser_process)
             close_job(browser_job)
@@ -315,7 +338,7 @@ def run_web(settings: Settings, *, open_browser: bool = True) -> int:
     )
     print(f"Данные:        {web_settings.data_dir}")
     if open_browser:
-        webbrowser.open(url)
+        open_web_browser(url, settings.browser)
     try:
         while handle.thread.is_alive():
             time.sleep(0.5)

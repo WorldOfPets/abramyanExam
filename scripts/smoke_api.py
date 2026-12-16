@@ -37,11 +37,17 @@ KNOWN = {
 }
 
 
-def parse_config(html: str) -> dict:
+def activate_page(client: httpx.Client, html: str) -> dict:
     match = re.search(r'id="exam-config">(.*?)</script>', html, re.DOTALL)
     if not match:
         raise RuntimeError("exam config not found")
-    return json.loads(match.group(1))
+    config = json.loads(match.group(1))
+    client.headers["X-Exam-Page"] = config["pageKey"]
+    state = client.post(config["stateUrl"], headers={
+        "X-Exam-Mode": "fullscreen", "X-Exam-Heartbeat": config["heartbeatKey"],
+    })
+    assert state.json()["status"] == "active"
+    return config
 
 
 def main() -> int:
@@ -51,7 +57,7 @@ def main() -> int:
         if start.status_code != 200:
             print("start failed", start.status_code, start.text[:200])
             return 1
-        config = parse_config(start.text)
+        config = activate_page(client, start.text)
         assert config["remainingSeconds"] > 1700, "exam is not 30 minutes"
         assert 'id="fullscreen-gate"' in start.text, "fullscreen gate missing"
         assert 'id="enter-fullscreen"' in start.text, "fullscreen button missing"
@@ -80,7 +86,7 @@ def main() -> int:
 
         bad_client = httpx.Client(base_url=BASE, follow_redirects=True, timeout=30)
         bad_start = bad_client.post("/start", data={"name": "Sandbox Test", "consent": "yes"})
-        bad_config = parse_config(bad_start.text)
+        bad_config = activate_page(bad_client, bad_start.text)
         bad_id = bad_config["sessionId"]
         first_id = bad_config["tasks"][0]["id"]
         second_id = bad_config["tasks"][1]["id"]
@@ -100,7 +106,7 @@ def main() -> int:
 
         banned_client = httpx.Client(base_url=BASE, follow_redirects=True, timeout=30)
         banned_start = banned_client.post("/start", data={"name": "Ban Test", "consent": "yes"})
-        banned_config = parse_config(banned_start.text)
+        banned_config = activate_page(banned_client, banned_start.text)
         banned_id = banned_config["sessionId"]
         violation = banned_client.post(
             f"/api/exam/{banned_id}/violation", json={"reason": "focus_lost"}
