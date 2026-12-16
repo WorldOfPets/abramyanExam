@@ -161,6 +161,13 @@ uv run abramyan-exam --browser "C:\Program Files\Chromium\Application\chrome.exe
 обычного ввода, может остаться незамеченной. До экзамена проверьте нужные
 студенту средства доступности на той же системе.
 
+### macOS
+
+Запуск на macOS поддерживается в режиме best-effort: приложение ищет Chrome,
+Chromium, Edge, Brave или Firefox в `/Applications` и `~/Applications`. Нативный
+guard здесь focus-only (`FallbackGuard`): клавиатура и указатель не блокируются
+на уровне ОС, но потеря фокуса окна по-прежнему приводит к бану.
+
 ### Windows
 
 - низкоуровневый keyboard hook блокирует `Alt+Tab`, `Alt+F4`, `Win`, `F1–F12`,

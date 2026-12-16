@@ -219,10 +219,11 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
             choice = detect_browser(desktop_settings.browser)
             if choice is None:
                 show_error(
-                    "Не найден Chromium",
-                    "Для защищённого экзамена нужен Chromium. "
-                    "Поместите папку chromium рядом с приложением "
-                    "или укажите путь к Chromium через --browser.",
+                    "Не найден браузер",
+                    "Установите Google Chrome, Microsoft Edge, Chromium или Firefox. "
+                    "На Windows Edge уже установлен; на Linux используйте пакет "
+                    "chromium или google-chrome; на macOS установите Chrome, "
+                    "Chromium, Edge, Brave или Firefox в /Applications.",
                 )
                 return 1
 

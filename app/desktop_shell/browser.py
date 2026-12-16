@@ -52,68 +52,43 @@ def _windows_product(path: Path) -> str:
         ctypes.c_void_p, wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_void_p),
         ctypes.POINTER(wintypes.UINT),
     ]
-    query.restype = wintypes.BOOL
-    length = size(str(path), None)
-    if not length or length > 1024 * 1024:
-        return ""
-    data = ctypes.create_string_buffer(length)
-    if not read(str(path), 0, length, data):
-        return ""
-    ptr, count = ctypes.c_void_p(), wintypes.UINT()
-    if not query(data, r"\VarFileInfo\Translation", ctypes.byref(ptr), ctypes.byref(count)):
-        return ""
-    words = ctypes.cast(ptr, ctypes.POINTER(wintypes.WORD))
-    for index in range(0, count.value // 2 - 1, 2):
-        language = f"{words[index]:04x}{words[index + 1]:04x}"
-        field = rf"\StringFileInfo\{language}\ProductName"
-        value = ctypes.c_void_p()
-        chars = wintypes.UINT()
-        if query(data, field, ctypes.byref(value), ctypes.byref(chars)) and value.value:
-            return ctypes.wstring_at(value, chars.value).rstrip("\0")
-    return ""
+    result = []
+    for root in roots:
+        for parts in relative:
+            result.append(root.joinpath(*parts))
+    result.append(Path(r"C:\Program Files\Mozilla Firefox\firefox.exe"))
+    return result
 
 
-def _is_chromium(path: Path) -> bool:
-    if not path.is_file():
-        return False
-    try:
-        if os.name == "nt":
-            return (
-                path.name.lower() in {"chrome.exe", "chromium.exe"}
-                and _windows_product(path) == "Chromium"
-            )
-        if path.name not in {"chromium", "chromium-browser", "chrome"}:
-            return False
-        probe = subprocess.run(
-            [str(path), "--version"], env=_browser_env(), stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=5,
-        )
-        return probe.returncode == 0 and probe.stdout.startswith(b"Chromium ")
-    except (OSError, subprocess.SubprocessError):
-        return False
+def _is_windows() -> bool:
+    return os.name == "nt"
 
 
-def _candidates() -> Iterator[Path]:
-    if getattr(sys, "frozen", False):
-        base = Path(sys.executable).resolve().parent
-    else:
-        base = Path(__file__).resolve().parents[2] / "release"
-    if os.name == "nt":
-        yield base / "chromium" / "chrome.exe"
-        yield base / "chromium" / "chromium.exe"
-        for variable in ("LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)"):
-            root = os.environ.get(variable)
-            if root:
-                yield Path(root, "Chromium", "Application", "chrome.exe")
-        names = ("chromium.exe",)
-    else:
-        yield base / "chromium" / "chrome"
-        yield base / "chromium" / "chromium"
-        names = ("chromium", "chromium-browser")
-    for name in names:
-        found = shutil.which(name)
-        if found:
-            yield Path(found)
+def _is_macos() -> bool:
+    return sys.platform == "darwin"
+
+
+def _mac_candidates() -> list[Path]:
+    roots = (Path("/Applications"), Path.home() / "Applications")
+    bundles = (
+        ("Google Chrome.app", "Google Chrome"),
+        ("Chromium.app", "Chromium"),
+        ("Microsoft Edge.app", "Microsoft Edge"),
+        ("Brave Browser.app", "Brave Browser"),
+        ("Firefox.app", "firefox"),
+    )
+    result = []
+    for bundle, executable in bundles:
+        for root in roots:
+            result.append(root / bundle / "Contents" / "MacOS" / executable)
+    return result
+
+
+def _choice(path: Path) -> BrowserChoice:
+    path = path.expanduser().resolve()
+    return BrowserChoice(
+        path, "firefox" if "firefox" in path.name.lower() else "chromium"
+    )
 
 
 def detect_browser(override: str = "") -> BrowserChoice | None:
@@ -132,20 +107,25 @@ def detect_browser(override: str = "") -> BrowserChoice | None:
             return BrowserChoice(path)
     return None
 
+    if _is_windows():
+        for path in _windows_candidates():
+            if path.is_file():
+                return _choice(path)
+        return None
 
-def open_web_browser(url: str, override: str = "") -> None:
-    """Open the optional web UI in Chromium. A headless server remains usable."""
-    browser = detect_browser(override)
-    if browser is None:
-        print("Chromium не найден. Адрес экзамена доступен в консоли.")
-        return
-    try:
-        subprocess.Popen(
-            [str(browser.path), "--new-window", url], env=_browser_env(),
-            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
-    except OSError:
-        print("Не удалось открыть Chromium. Адрес экзамена доступен в консоли.")
+    if _is_macos():
+        for path in _mac_candidates():
+            if path.is_file() and os.access(path, os.X_OK):
+                return _choice(path)
+
+    for name in CHROMIUM_NAMES:
+        found = shutil.which(name)
+        if found:
+            return _choice(Path(found))
+    found = shutil.which("firefox")
+    if found:
+        return _choice(Path(found))
+    return None
 
 
 def launch_browser(
