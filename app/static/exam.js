@@ -935,7 +935,7 @@
     const request = fullscreenRequest();
     if (!request || document.fullscreenEnabled === false) {
       if (fullscreenError) {
-        fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chrome, Edge или Firefox.";
+        fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chromium.";
       }
       return;
     }
@@ -1309,7 +1309,7 @@
       armFullscreen();
     } else if (!fullscreenRequest() || document.fullscreenEnabled === false) {
       if (fullscreenError) {
-        fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chrome, Edge или Firefox.";
+        fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chromium.";
       }
     }
   }

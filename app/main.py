@@ -11,7 +11,6 @@ import logging
 import re
 import secrets
 import threading
-import webbrowser
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -32,6 +31,7 @@ from pydantic import BaseModel, Field
 
 from app.config import Settings
 from app.db import KioskOccupied, Repository, hash_token, now
+from app.desktop_shell.browser import open_web_browser
 from app.exam import (
     attempts_limit,
     build_exam_view,
@@ -1024,7 +1024,7 @@ def run() -> None:
     application = create_app(settings)
     url = f"http://{_public_host(settings.host)}:{settings.port}/"
     if settings.open_browser:
-        threading.Timer(1.2, lambda: webbrowser.open(url)).start()
+        threading.Timer(1.2, open_web_browser, args=(url, settings.browser)).start()
     uvicorn.run(
         application,
         host=settings.host,

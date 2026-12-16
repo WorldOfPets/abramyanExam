@@ -6,12 +6,12 @@ import logging
 import os
 import shutil
 import socket
+import subprocess
 import tempfile
 import threading
 import time
 import urllib.error
 import urllib.request
-import webbrowser
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
@@ -24,6 +24,7 @@ from app.db import now
 from app.desktop_shell.browser import (
     detect_browser,
     launch_browser,
+    open_web_browser,
     terminate_browser,
 )
 from app.desktop_shell.guard import (
@@ -62,6 +63,21 @@ def wait_for_health(base_url: str, timeout: float = 20.0) -> bool:
                     return True
         except (urllib.error.URLError, OSError):
             time.sleep(0.15)
+    return False
+
+
+def _wait_for_kiosk_launch(
+    handle: ServerHandle, browser: subprocess.Popen[bytes], timeout: float = 25.0,
+) -> bool:
+    # A Chromium process can show an empty window if its network service fails.
+    # Never capture input until the server has accepted the one-use launch URL.
+    deadline = time.monotonic() + timeout
+    while browser.poll() is None and handle.thread.is_alive():
+        if handle.application.state.kiosk_launch is None:
+            return True
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(0.1)
     return False
 
 
@@ -202,10 +218,10 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
             choice = detect_browser(desktop_settings.browser)
             if choice is None:
                 show_error(
-                    "Не найден браузер",
-                    "Установите Google Chrome, Microsoft Edge, Chromium или Firefox. "
-                    "На Windows Edge уже установлен; на Linux используйте пакет "
-                    "chromium или google-chrome.",
+                    "Не найден Chromium",
+                    "Для защищённого экзамена нужен Chromium. "
+                    "Поместите папку chromium рядом с приложением "
+                    "или укажите путь к Chromium через --browser.",
                 )
                 return 1
 
@@ -217,12 +233,12 @@ def run_desktop(settings: Settings, *, guard_enabled: bool = True) -> int:
                 profile_dir, kiosk=desktop_settings.kiosk,
             )
             browser_job = attach_kill_job(browser_process.pid)
-            time.sleep(1.2)
-            if browser_process.poll() is not None:
+            if not _wait_for_kiosk_launch(handle, browser_process):
                 show_error(
-                    "Браузер не запустился",
-                    "Не удалось открыть защищённое окно. Проверьте, что браузер "
-                    "установлен и не заблокирован политикой безопасности.",
+                    "Chromium не открыл экзамен",
+                    "Сервер не получил запрос на запуск киоска. Проверьте "
+                    "установку Chromium и доступ к файлам браузера. "
+                    "Попытка не начата.",
                 )
                 return 1
 
@@ -321,7 +337,7 @@ def run_web(settings: Settings, *, open_browser: bool = True) -> int:
     )
     print(f"Данные:        {web_settings.data_dir}")
     if open_browser:
-        webbrowser.open(url)
+        open_web_browser(url, settings.browser)
     try:
         while handle.thread.is_alive():
             time.sleep(0.5)

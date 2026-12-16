@@ -31,7 +31,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="отключить нативную блокировку клавиатуры (отладка)",
     )
-    parser.add_argument("--browser", default="", help="путь к Chrome/Chromium/Firefox")
+    parser.add_argument("--browser", default="", help="путь к исполняемому файлу Chromium")
     parser.add_argument("--port", type=int, default=None, help="порт локального сервера")
     parser.add_argument("--data-dir", type=Path, default=None, help="каталог данных")
     parser.add_argument("--self-test", action="store_true", help="проверить окружение")
@@ -102,7 +102,7 @@ def self_test(settings: Settings) -> int:
     print(f"  python:    {sys.version.split()[0]}")
     print(f"  guard:     {capability()}")
     browser = detect_browser(settings.browser)
-    print(f"  browser:   {browser.path if browser else 'NOT FOUND'}")
+    print(f"  Chromium:  {browser.path if browser else 'NOT FOUND'}")
     for exam in exam_catalog():
         counts = ", ".join(
             f"{section['title']}={section['task_count']}" for section in exam["sections"]
