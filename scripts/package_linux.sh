@@ -67,7 +67,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: abramyanExam
 Depends: libc6 (>= 2.35)
-Recommends: chromium | google-chrome-stable | microsoft-edge-stable | firefox-esr | firefox
+Recommends: chromium | chromium-browser
 Description: Protected desktop exams for Abramyan, CodeWars and Kaggle tasks
  A local Python exam application with three offline task packs, a 30, 60 or
  90 minute timer, hidden tests, and a native kiosk guard for Windows and Linux.

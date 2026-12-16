@@ -1,4 +1,4 @@
-"""Browser discovery and kiosk launch helpers."""
+"""Discover and launch Chromium without changing the system browser."""
 
 from __future__ import annotations
 
@@ -7,40 +7,50 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 import psutil
 
+from app.desktop_shell.guard import x11_session
+
 
 @dataclass(frozen=True)
 class BrowserChoice:
     path: Path
-    kind: str  # "chromium" or "firefox"
+    kind: str = "chromium"
 
 
-CHROMIUM_NAMES = (
-    "google-chrome",
-    "google-chrome-stable",
-    "chromium",
-    "chromium-browser",
-    "microsoft-edge",
-    "microsoft-edge-stable",
-    "brave-browser",
-)
+def _browser_env() -> dict[str, str]:
+    env = os.environ.copy()
+    # The frozen application's private libraries are incompatible with some
+    # system Chromium builds. Restore the original search path for this child.
+    if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
+        original = env.pop("LD_LIBRARY_PATH_ORIG", "")
+        if original:
+            env["LD_LIBRARY_PATH"] = original
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+    return env
 
 
-def _windows_candidates() -> list[Path]:
-    roots = [
-        Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")),
-        Path(os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)")),
-        Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))),
-    ]
-    relative = [
-        ("Microsoft", "Edge", "Application", "msedge.exe"),
-        ("Google", "Chrome", "Application", "chrome.exe"),
-        ("BraveSoftware", "Brave-Browser", "Application", "brave.exe"),
-        ("Chromium", "Application", "chrome.exe"),
+def _windows_product(path: Path) -> str:
+    """Check the executable's product name without launching a GUI process."""
+    import ctypes
+    from ctypes import wintypes
+
+    version = ctypes.WinDLL("version")
+    size = version.GetFileVersionInfoSizeW
+    size.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
+    size.restype = wintypes.DWORD
+    read = version.GetFileVersionInfoW
+    read.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+    read.restype = wintypes.BOOL
+    query = version.VerQueryValueW
+    query.argtypes = [
+        ctypes.c_void_p, wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(wintypes.UINT),
     ]
     result = []
     for root in roots:
@@ -83,13 +93,19 @@ def _choice(path: Path) -> BrowserChoice:
 
 def detect_browser(override: str = "") -> BrowserChoice | None:
     if override:
-        path = Path(override).expanduser()
-        if path.is_file():
-            return _choice(path)
-        found = shutil.which(override)
-        if found:
-            return _choice(Path(found))
-        return None
+        explicit = Path(override).expanduser()
+        found = str(explicit) if explicit.is_file() else shutil.which(override)
+        if not found:
+            return None
+        candidates = (Path(found),)
+    else:
+        candidates = _candidates()
+    for path in candidates:
+        # Keep the symlink name so distro wrappers receive the correct argv[0].
+        path = path.absolute()
+        if _is_chromium(path):
+            return BrowserChoice(path)
+    return None
 
     if _is_windows():
         for path in _windows_candidates():
@@ -119,52 +135,44 @@ def launch_browser(
     *,
     kiosk: bool = True,
 ) -> subprocess.Popen[bytes]:
+    if choice.kind != "chromium":
+        raise ValueError("Для экзамена требуется Chromium")
     profile_dir.mkdir(parents=True, exist_ok=True)
-    if choice.kind == "firefox":
-        args = [
-            str(choice.path),
-            "--new-instance",
-            "--no-remote",
-            "--profile",
-            str(profile_dir),
-            "--kiosk",
-            url,
-        ]
+    args = [
+        str(choice.path),
+        f"--user-data-dir={profile_dir}",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-sync",
+        "--disable-extensions",
+        "--disable-default-apps",
+        "--disable-component-update",
+        "--disable-background-networking",
+        "--disable-background-mode",
+        "--disable-session-crashed-bubble",
+        "--disable-features=Translate,MediaRouter,OptimizationHints",
+        "--noerrdialogs",
+        "--disable-pinch",
+        "--overscroll-history-navigation=0",
+        "--block-new-web-contents",
+    ]
+    if os.name != "nt":
+        args.append("--password-store=basic")
+        if x11_session():
+            args.append("--ozone-platform=x11")
+    if kiosk:
+        args.extend(["--kiosk", url])
     else:
-        args = [
-            str(choice.path),
-            f"--user-data-dir={profile_dir}",
-            "--no-first-run",
-            "--no-default-browser-check",
-            "--disable-sync",
-            "--disable-extensions",
-            "--disable-default-apps",
-            "--disable-component-update",
-            "--disable-background-networking",
-            "--disable-session-crashed-bubble",
-            "--disable-features=Translate,MediaRouter,OptimizationHints",
-            "--noerrdialogs",
-            "--disable-pinch",
-            "--overscroll-history-navigation=0",
-            "--block-new-web-contents",
-        ]
-        if os.name != "nt":
-            args.append("--password-store=basic")
-        if kiosk:
-            args.extend(["--kiosk", url])
-        else:
-            args.extend([f"--app={url}", "--start-fullscreen"])
+        args.extend([f"--app={url}", "--start-fullscreen"])
 
-    creationflags = 0
-    if os.name == "nt":
-        creationflags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     return subprocess.Popen(
         args,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        env=_browser_env(),
         close_fds=True,
-        creationflags=creationflags,
+        creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
         cwd=str(profile_dir),
     )
 

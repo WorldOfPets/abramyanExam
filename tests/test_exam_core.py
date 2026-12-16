@@ -116,6 +116,7 @@ def test_attempt_limit(repo: Repository, settings: Settings) -> None:
         attempt, error = repo.consume_attempt(session_id, task_id, 1001.0, 3)
         assert error is None
         assert attempt is not None
+        repo.abort_check(session_id, task_id, attempt)
     attempt, error = repo.consume_attempt(session_id, task_id, 1001.0, 3)
     assert attempt is None
     assert error == "attempts_exhausted"
@@ -142,7 +143,8 @@ def test_sweep_expires_and_bans(repo: Repository, settings: Settings) -> None:
     assert repo.get_session(expired_id)["finish_reason"] == "timeout"
 
     stale_id, _ = start_exam(repo, settings, "B", None, at=3000.0)
-    repo.touch(stale_id, at=3500.0)
+    assert repo.claim_page(stale_id, "test-page")
+    assert repo.heartbeat(stale_id, 3020.0, 35.0, ready=True, sequence=0)
     repo.sweep(at=3600.0, grace_seconds=35.0)
     assert repo.get_session(stale_id)["status"] == "banned"
     assert repo.get_session(stale_id)["ban_reason"] == "browser_closed"
@@ -224,4 +226,159 @@ def test_exam_durations_and_task_sets(repo: Repository, settings: Settings) -> N
             assert len({row["block"] for row in rows}) == 4
         if exam_id == "kaggle":
             assert len({row["block"] for row in rows}) == 17
+
+
+def test_simultaneous_runs_reserve_one_attempt(repo: Repository, settings: Settings) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    session_id, _ = start_exam(repo, settings, "Анна", None, at=1000)
+    task = repo.get_session_tasks(session_id)[0]
+
+    def reserve(_):
+        return repo.consume_attempt(session_id, task["task_id"], 1001, 15)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(reserve, range(16)))
+    assert results.count((1, None)) == 1
+    assert results.count((None, "checking")) == 15
+    total = task["total_tests"]
+    args = (session_id, task["task_id"], 1, total, total, None, 25, "answer")
+    assert repo.record_result(*args, at=1002)
+    assert not repo.record_result(*args, at=1003)
+    assert repo.get_session(session_id)["score"] == 1
+    assert repo.count_runs(session_id) == 1
+
+
+@pytest.mark.parametrize("reason", ["timeout", "submitted", "window_minimized"])
+def test_closed_attempt_rejects_late_grades_and_saves(repo, settings, reason) -> None:
+    session_id, _ = start_exam(repo, settings, "Анна", None, at=1000)
+    task = repo.get_session_tasks(session_id)[0]
+    task_id, total = task["task_id"], task["total_tests"]
+    assert repo.consume_attempt(session_id, task_id, 1002, 15) == (1, None)
+    if reason == "submitted":
+        repo.finish_session(session_id, reason, at=1003)
+    elif reason == "window_minimized":
+        repo.ban_session(session_id, reason, at=1003)
+    at = repo.get_session(session_id)["deadline"] if reason == "timeout" else 1004
+    assert not repo.record_result(session_id, task_id, 1, total, total, None, 25, "answer", at=at)
+    assert not repo.save_code(session_id, task_id, "late", at=at)
+    assert repo.get_session(session_id)["score"] == 0
+    assert repo.get_session_task(session_id, task_id)["code"] == ""
+    assert repo.count_runs(session_id) == 0
+
+
+def test_native_notice_is_applied_once_before_timeout(repo, settings, monkeypatch) -> None:
+    from dataclasses import replace
+
+    kiosk = replace(settings, desktop_mode=True)
+    assert not repo.report_window_violation("focus_lost")
+    session_id, _ = start_exam(repo, kiosk, "Иван", None, at=1000)
+    deadline = repo.get_session(session_id)["deadline"]
+    monkeypatch.setattr("app.db.now", lambda: deadline - 0.01)
+    assert repo.report_window_violation("window_minimized")
+    monkeypatch.setattr("app.db.now", lambda: deadline + 0.01)
+    assert not repo.report_window_violation("window_hidden")
+    repo.sweep(at=deadline + 1, grace_seconds=35)
+    repo.sweep(at=deadline + 2, grace_seconds=35)
+    session = repo.get_session(session_id)
+    assert session["ban_reason"] == "window_minimized"
+    assert session["banned_at"] < deadline
+    with sqlite3.connect(repo.path) as connection:
+        count = connection.execute(
+            "SELECT COUNT(*) FROM events WHERE session_id = ? AND kind = 'banned'", (session_id,)
+        ).fetchone()
+        assert count == (1,)
+
+
+def test_late_notification_does_not_invalidate_finished_exam(repo, settings, monkeypatch) -> None:
+    from dataclasses import replace
+
+    kiosk = replace(settings, desktop_mode=True)
+    session_id, _ = start_exam(repo, kiosk, "Иван", None, at=1000)
+    deadline = repo.get_session(session_id)["deadline"]
+    assert repo.claim_page(session_id, "first")
+    assert repo.heartbeat(session_id, deadline - 1, 2000, True, sequence=0)
+    monkeypatch.setattr("app.db.now", lambda: deadline + 0.01)
+    assert repo.report_window_violation("window_hidden")
+    repo.sweep(deadline + 1, 35)
+    assert repo.get_session(session_id)["finish_reason"] == "timeout"
+
+
+def test_elapsed_time_ignores_wall_clock_changes(monkeypatch) -> None:
+    from app import db
+
+    start = db.now()
+    monkeypatch.setattr(db.time, "time", lambda: start - 86400)
+    assert start <= db.now() < start + 5
+    monkeypatch.setattr(db.time, "time", lambda: start + 86400)
+    assert start <= db.now() < start + 5
+
+
+def test_malformed_function_values_do_not_interrupt_grading() -> None:
+    assert not compare_output("[]", "[" * 1500 + "]" * 1500, json_mode=True)
+    assert not compare_output("4.25", "9" * 500, json_mode=True)
+
+
+def test_restart_only_closes_interrupted_kiosks(repo, settings) -> None:
+    from dataclasses import replace
+
+    kiosk = replace(settings, desktop_mode=True)
+    session_id, _ = start_exam(repo, kiosk, "Иван", None, at=1000)
+    web_id, _ = start_exam(repo, settings, "Анна", None, at=1000)
+    completed_id, _ = start_exam(repo, settings, "Ольга", None, at=1000)
+    repo.finish_session(completed_id, "submitted", at=1002)
+    assert repo.active_kiosk_session()["id"] == session_id
+    reopened = Repository(settings.db_path)
+    reopened.close_interrupted_kiosks()
+    assert reopened.get_session(session_id)["ban_reason"] == "guard_lost"
+    assert reopened.get_session(web_id)["status"] == "active"
+    assert reopened.get_session(completed_id)["status"] == "finished"
+    assert reopened.active_kiosk_session() is None
+
+
+def test_only_one_parallel_heartbeat_can_advance_the_counter(repo, settings) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    session_id, _ = start_exam(repo, settings, "Анна", None, at=1000)
+    assert repo.claim_page(session_id, "page-key")
+
+    def confirm(i):
+        return repo.heartbeat(session_id, 1001 + i, 35, True, sequence=0)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(confirm, range(16)))
+    assert results.count(True) == 1
+    assert repo.get_session(session_id)["last_seen"] == 1001 + results.index(True)
+    assert repo.get_session(session_id)["heartbeat_seq"] == 1
+
+
+def test_suspend_time_counts_towards_browser_timeout(repo, settings, monkeypatch) -> None:
+    from app import db
+
+    start = db.now()
+    session_id, _ = start_exam(repo, settings, "Анна", None, at=start)
+    assert repo.claim_page(session_id, "visible-page")
+    assert repo.heartbeat(session_id, start, 35, True, sequence=0)
+    elapsed = db._elapsed_time()
+    monkeypatch.setattr(db.time, "CLOCK_BOOTTIME", 7, raising=False)
+    monkeypatch.setattr(db.time, "clock_gettime", lambda _: elapsed + 40, raising=False)
+    repo.sweep(at=db.now(), grace_seconds=35)
+    assert repo.get_session(session_id)["ban_reason"] == "browser_closed"
+
+
+def test_existing_results_survive_proctoring_migration(tmp_path) -> None:
+    path = tmp_path / "existing.sqlite3"
+    connection = sqlite3.connect(path)
+    try:
+        connection.executescript(
+            "CREATE TABLE sessions (id TEXT PRIMARY KEY, status TEXT, last_seen REAL, "
+            "student_name TEXT, score INTEGER, exam_id TEXT, tab_id TEXT);"
+            "INSERT INTO sessions VALUES ('old', 'finished', 1000, 'Анна', 3, 'abramyan', 'old-tab');"
+        )
+    finally:
+        connection.close()
+    Repository(path)
+    row = Repository(path).get_session("old")
+    assert (row["status"], row["score"], row["student_name"]) == ("finished", 3, "Анна")
+    assert (row["page_ready"], row["heartbeat_seq"], row["guard_level"]) == (0, 0, "unknown")
 

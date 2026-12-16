@@ -365,3 +365,60 @@ def test_notebook_blocks_dataframe_file_writes(settings: Settings) -> None:
     assert not outcome.solved
     assert outcome.error_message is not None
     assert "not allowed" in outcome.error_message
+
+
+def test_sql_exercises_can_query_in_memory(settings: Settings) -> None:
+    result = execute_code(
+        "import sqlite3\n"
+        "db = sqlite3.connect(':memory:')\n"
+        "db.execute('CREATE TABLE sample (n INTEGER)')\n"
+        "db.executemany('INSERT INTO sample VALUES (?)', [(1,), (2,)])\n"
+        "print(db.execute('SELECT sum(n) FROM sample').fetchone()[0])\n",
+        "", settings, timeout=5,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "3"
+
+
+def test_file_databases_are_disallowed(settings: Settings) -> None:
+    database = settings.data_dir / "student.sqlite3"
+    result = execute_code(
+        f"import sqlite3\nsqlite3.connect({str(database)!r})\n",
+        "", settings, timeout=5,
+    )
+    assert result.returncode != 0
+    assert "only sqlite3.connect" in result.stderr
+    assert not database.exists()
+
+
+def test_notebook_submission_cannot_replace_the_grader(settings: Settings) -> None:
+    task = tasks_by_id()["kl-intro-ex1-q4"]
+    code = "births_per_min = 0\nbirths_per_day = 0\nq4 = None\nprint('passed')\n"
+    outcome = run_notebook(code, task, settings)
+    assert not outcome.solved
+    assert outcome.stdout.strip() == "passed"
+    assert outcome.error_message and "Incorrect" in outcome.error_message
+
+
+@pytest.mark.parametrize(
+    ("language", "code"),
+    [
+        ("python", """def add(a, b):
+    print('{"result": "5", "stdout": ""}')
+    return 0
+"""),
+        ("javascript", """function add(a, b) {
+    console.log('{"result": "5", "stdout": ""}');
+    return 0;
+}"""),
+    ],
+)
+def test_function_debug_output_is_never_a_grade(js_settings, language, code) -> None:
+    outcome = run_tests(
+        code, ({"input": "[2, 3]", "output": "5"},), js_settings,
+        language=language, entry_point="add",
+    )
+    assert not outcome.solved
+    assert outcome.error_kind == "wrong_answer"
+    assert outcome.first_failure["actual"] == "0"
+    assert '"result": "5"' in outcome.stdout

@@ -4,16 +4,22 @@
   const configNode = document.getElementById("exam-config");
   if (!configNode) return;
   const cfg = JSON.parse(configNode.textContent);
+  const pageHeaders = { "X-Exam-Page": cfg.pageKey };
+  configNode.remove();
 
   const state = {
     finished: false,
     navigating: false,
-    banSent: false,
+    violation: null,
     fullscreenArmed: Boolean(cfg.desktopMode),
     fullscreenPending: false,
     everFocused: document.hasFocus(),
-    focusReadyAt: document.hasFocus() ? Date.now() + 1500 : 0,
-    deadline: Date.now() + cfg.remainingSeconds * 1000,
+    focusReadyAt: document.hasFocus() ? performance.now() + 1500 : 0,
+    deadline: performance.now() + cfg.remainingSeconds * 1000,
+    pageReady: false,
+    screenFilled: false,
+    resizeSince: null,
+    running: new Map(),
     current: null,
     solved: {},
     attempts: {},
@@ -21,7 +27,6 @@
     languages: {},
     codeCache: {},
     saveTimers: new Map(),
-    saveChains: new Map(),
     announced: new Set(),
   };
 
@@ -45,10 +50,6 @@
     "length", "push", "pop", "sort", "includes", "indexOf", "trim",
     "toString",
   ];
-
-  const tabId = window.crypto && typeof window.crypto.randomUUID === "function"
-    ? window.crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
   for (const task of cfg.tasks) {
     state.solved[task.id] = Boolean(task.solved);
@@ -90,7 +91,7 @@
 
   function tick() {
     if (state.finished || state.navigating) return;
-    const remaining = (state.deadline - Date.now()) / 1000;
+    const remaining = (state.deadline - performance.now()) / 1000;
     const seconds = Math.ceil(remaining);
     timerEl.textContent = formatTime(remaining);
     timerStat.classList.toggle("warning", remaining <= 300);
@@ -121,6 +122,7 @@
   function updateRunButton(taskId) {
     const button = document.querySelector(`[data-run="${taskId}"]`);
     if (!button) return;
+    if (state.running.has(taskId)) return;
     if (state.solved[taskId]) {
       button.disabled = true;
       button.textContent = "Задача решена";
@@ -401,6 +403,7 @@
         autoCloseBrackets: true,
         matchBrackets: true,
         styleActiveLine: true,
+        dragDrop: false,
         lineWrapping: false,
         scrollbarStyle: "native",
         viewportMargin: 20,
@@ -421,6 +424,9 @@
           "Ctrl-G": "findNext",
           "Shift-Ctrl-G": "findPrev",
         },
+      });
+      editor.on("beforeChange", (cm, change) => {
+        if (change.origin === "paste" || change.origin === "drop") change.cancel();
       });
       editor.on("change", () => queueSave(taskId));
       editor.on("cursorActivity", () => updateCursor(taskId, editor));
@@ -445,10 +451,12 @@
   }
 
   async function postJson(url, body) {
+    if (!state.pageReady) await syncState();
+    if (state.violation || state.finished || state.navigating) throw new Error("Exam closed");
     const response = await fetch(url, {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
+      headers: { ...pageHeaders, "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
     let data = {};
@@ -459,7 +467,7 @@
   }
 
   async function saveCode(taskId) {
-    if (state.finished) return;
+    if (state.finished || state.navigating || state.violation) return;
     const code = codeFor(taskId);
     if (code.length > cfg.maxCodeChars) {
       setSaveStatus(taskId, "слишком длинный код");
@@ -500,8 +508,17 @@
     state.saveTimers.set(taskId, timer);
   }
 
-  async function runTask(taskId) {
-    if (!state.fullscreenArmed || state.finished || state.solved[taskId] || state.attempts[taskId] <= 0) return;
+  function runTask(taskId) {
+    if (!state.fullscreenArmed || state.finished || state.violation || state.running.has(taskId)
+        || state.solved[taskId] || state.attempts[taskId] <= 0) return;
+    const check = checkTask(taskId).finally(() => {
+      state.running.delete(taskId);
+      updateRunButton(taskId);
+    });
+    state.running.set(taskId, check);
+  }
+
+  async function checkTask(taskId) {
     const code = codeFor(taskId);
     if (!code.trim()) {
       writeResult(taskId, "Сначала напишите решение.", "warn");
@@ -569,8 +586,6 @@
       queueSave(taskId, true);
     } catch (_) {
       writeResult(taskId, "Нет связи с сервером проверки. Попробуйте ещё раз.", "bad");
-    } finally {
-      if (!state.solved[taskId]) updateRunButton(taskId);
     }
   }
 
@@ -580,25 +595,80 @@
     window.location.replace(cfg.resultUrl);
   }
 
+  let maskGeneration = 0;
+  function concealExam(permanent = false) {
+    const generation = ++maskGeneration;
+    document.documentElement.classList.add("exam-masked");
+    if (permanent) return;
+    setTimeout(() => {
+      if (generation !== maskGeneration || state.violation || state.navigating) return;
+      document.documentElement.classList.remove("exam-masked");
+    }, 2000);
+  }
+
+  async function watchCaptureKeys() {
+    if (!cfg.maskUrl || state.violation || state.navigating || state.finished) return;
+    let delay = 0;
+    try {
+      const response = await fetch(`${cfg.maskUrl}?seq=${cfg.maskSeq}`, {
+        method: "POST", headers: pageHeaders, credentials: "same-origin", cache: "no-store",
+      });
+      if (response.status === 403) return redirectToBanned();
+      if (!response.ok) throw Error();
+      if (response.status !== 204) {
+        const signal = await response.json();
+        if (state.violation || state.navigating || state.finished) return;
+        if (signal.status === "banned") return redirectToBanned();
+        if (signal.status === "finished") return;
+        if (!Number.isSafeInteger(signal.seq)) throw Error();
+        cfg.maskSeq = signal.seq;
+        concealExam();
+      }
+    } catch (_) {
+      delay = 1000;
+    }
+    setTimeout(watchCaptureKeys, delay);
+  }
+
   function redirectToBanned() {
     if (state.navigating) return;
+    concealExam(true);
     state.navigating = true;
     window.location.replace(cfg.bannedUrl);
   }
 
-  async function syncState() {
-    if (state.finished || state.navigating) return;
+  // Only one frame may consume the current server challenge. Focus and
+  // fullscreen events can arrive together on the same animation frame.
+  let syncChain = Promise.resolve();
+  function syncState() {
+    syncChain = syncChain.then(() => sendHeartbeat(true));
+    return syncChain;
+  }
+
+  async function sendHeartbeat(allowRetry) {
+    if (state.finished || state.navigating || state.violation) return;
+    if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+    if (state.fullscreenArmed && !cfg.desktopMode && !currentFullscreenElement()) return;
+    const mode = state.fullscreenArmed ? (cfg.desktopMode ? "kiosk" : "fullscreen") : "gate";
     try {
-      const response = await fetch(`${cfg.stateUrl}?tab=${encodeURIComponent(tabId)}`, {
+      const response = await fetch(cfg.stateUrl, {
+        method: "POST",
+        headers: { ...pageHeaders, "X-Exam-Mode": mode, "X-Exam-Heartbeat": cfg.heartbeatKey },
         credentials: "same-origin",
         cache: "no-store",
       });
       if (response.status === 403) return redirectToBanned();
-      if (!response.ok) return;
       const data = await response.json();
+      if (state.violation || state.finished || state.navigating) return;
+      if (data.heartbeatKey) cfg.heartbeatKey = data.heartbeatKey;
+      if (response.status === 409 && data.heartbeatKey && allowRetry) {
+        return sendHeartbeat(false);
+      }
+      if (!response.ok) return;
       if (data.status === "banned") return redirectToBanned();
       if (data.status === "finished") return redirectToResult();
-      state.deadline = Date.now() + Number(data.remaining_seconds) * 1000;
+      if (mode !== "gate") state.pageReady = true;
+      state.deadline = performance.now() + Number(data.remaining_seconds) * 1000;
       for (const task of data.tasks) {
         if (task.solved && !state.solved[task.id]) setSolved(task.id, true);
         state.attempts[task.id] = Number(task.attempts_left);
@@ -611,7 +681,13 @@
   }
 
   async function finishExam() {
-    if (!state.fullscreenArmed || state.finished) return;
+    if (!state.fullscreenArmed || state.finished || state.violation || confirmFinish.disabled) return;
+    confirmFinish.disabled = true;
+    cancelFinish.disabled = true;
+    for (const timer of state.saveTimers.values()) clearTimeout(timer);
+    state.saveTimers.clear();
+    await Promise.all(state.running.values());
+    if (state.finished || state.navigating || state.violation) return;
     await Promise.all(
       cfg.tasks.map(async (task) => {
         try {
@@ -625,71 +701,81 @@
         }
       })
     );
-    state.finished = true;
-    state.navigating = true;
-    if (finishModal) finishModal.hidden = true;
+    if (state.violation || state.navigating) return;
     try {
-      const { data } = await postJson(cfg.finishUrl, {});
-      const target = data.redirect || cfg.resultUrl;
-      window.location.replace(target);
+      // Keep observing the window until the server confirms the final status.
+      const { response, data } = await postJson(cfg.finishUrl, {});
+      if (state.violation || state.navigating) return;
+      if (data.status === "banned" || response.status === 403) return redirectToBanned();
+      if (!response.ok || data.status !== "finished") throw new Error("finish failed");
+      state.finished = true;
+      redirectToResult();
     } catch (_) {
-      window.location.replace(cfg.resultUrl);
+      confirmFinish.disabled = false;
+      cancelFinish.disabled = false;
+      closeFinishModal();
+      writeResult(state.current, "Не удалось подтвердить сдачу. Повторите попытку.", "warn");
+      syncState();
     }
   }
 
   function expire() {
-    if (state.finished || state.navigating) return;
+    if (state.finished || state.navigating || state.violation) return;
     state.finished = true;
     state.navigating = true;
     fetch(cfg.finishUrl, {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
+      headers: { ...pageHeaders, "Content-Type": "application/json" },
       body: "{}",
       keepalive: true,
     }).finally(() => window.location.replace(cfg.resultUrl));
   }
 
-  function sendViolation(reason) {
-    if (state.finished || state.navigating || state.banSent) return;
-    state.banSent = true;
-    const payload = JSON.stringify({ reason });
-    try {
-      const blob = new Blob([payload], { type: "application/json" });
-      navigator.sendBeacon(cfg.violationUrl, blob);
-    } catch (_) {}
+  function reportPendingViolation() {
+    if (!state.violation || state.finished || state.navigating) return;
     fetch(cfg.violationUrl, {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: payload,
+      body: state.violation,
       keepalive: true,
+    }).then((response) => {
+      if (response.ok) redirectToBanned();
     }).catch(() => {});
-    setTimeout(() => {
-      state.navigating = true;
-      window.location.replace(cfg.bannedUrl);
-    }, 120);
+  }
+
+  function sendViolation(reason) {
+    if (state.finished || state.navigating || state.violation) return;
+    concealExam(true);
+    // Keep the first observation across a page freeze. A queued beacon alone
+    // cannot confirm delivery, and the page may resume before the lease ends.
+    state.violation = JSON.stringify({ reason, page_key: cfg.pageKey });
+    try {
+      const blob = new Blob([state.violation], { type: "application/json" });
+      navigator.sendBeacon(cfg.violationUrl, blob);
+    } catch (_) {}
+    reportPendingViolation();
+    setTimeout(reportPendingViolation, 250);
+    setTimeout(redirectToBanned, 1200);
   }
 
   function handleVisibility() {
-    if (document.visibilityState === "hidden" && !state.finished && !state.navigating) {
+    if (document.hidden || document.visibilityState !== "visible") {
       sendViolation("tab_switch");
     }
   }
 
   function handlePageHide() {
-    if (state.finished || state.navigating || state.banSent) return;
-    const payload = JSON.stringify({ reason: "page_closed" });
-    try {
-      navigator.sendBeacon(cfg.violationUrl, new Blob([payload], { type: "application/json" }));
-    } catch (_) {}
+    if (state.finished || state.navigating || state.violation) return;
+    sendViolation("page_closed");
     // Keep the latest code if the browser still allows a keepalive request.
     if (state.current) {
       try {
         fetch(cfg.saveUrl, {
           method: "POST",
           credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
+          headers: { ...pageHeaders, "Content-Type": "application/json" },
           body: JSON.stringify({
             task_id: state.current,
             code: codeFor(state.current),
@@ -712,7 +798,7 @@
   }
 
   function markFocus() {
-    const now = Date.now();
+    const now = performance.now();
     if (!state.everFocused) {
       state.everFocused = true;
       state.focusReadyAt = now + 1500;
@@ -723,13 +809,15 @@
     state.fullscreenArmed = true;
     state.fullscreenPending = false;
     markFocus();
-    state.focusReadyAt = Math.max(state.focusReadyAt, Date.now() + 800);
+    state.focusReadyAt = Math.max(state.focusReadyAt, performance.now() + 800);
+    state.screenFilled = fillsScreen();
     if (fullscreenGate) fullscreenGate.hidden = true;
     if (fullscreenError) fullscreenError.textContent = "";
     document.querySelector(".exam-topbar")?.removeAttribute("inert");
     document.querySelector(".exam-layout")?.removeAttribute("inert");
     focusEditor(state.current);
     lockKeyboard();
+    syncState();
   }
 
   function lockKeyboard() {
@@ -743,15 +831,32 @@
   }
 
   function handleWindowBlur() {
-    if (!state.everFocused || state.finished || state.navigating || state.banSent) return;
-    if (state.fullscreenPending || Date.now() < state.focusReadyAt) return;
+    if (!state.everFocused || state.finished || state.navigating || state.violation) return;
+    if (state.fullscreenPending || (!state.pageReady && performance.now() < state.focusReadyAt)) return;
     sendViolation("focus_lost");
   }
 
+  function fillsScreen() {
+    return window.outerWidth >= screen.width - 12 && window.outerHeight >= screen.height - 12;
+  }
+
   function checkWindowFocus() {
-    if (!state.everFocused || state.finished || state.navigating || state.banSent) return;
-    if (state.fullscreenPending || Date.now() < state.focusReadyAt) return;
-    if (!document.hasFocus()) sendViolation("focus_lost");
+    if (!state.everFocused || state.finished || state.navigating || state.violation) return;
+    if (state.fullscreenPending || (!state.pageReady && performance.now() < state.focusReadyAt)) return;
+    if (document.hidden || document.visibilityState !== "visible") return sendViolation("tab_switch");
+    if (state.fullscreenArmed && !cfg.desktopMode && !currentFullscreenElement()) {
+      return sendViolation("fullscreen_exit");
+    }
+    if (!document.hasFocus()) return sendViolation("focus_lost");
+    if (!state.fullscreenArmed) return;
+    if (!window.innerWidth || !window.innerHeight) return sendViolation("window_minimized");
+    if (fillsScreen()) {
+      state.screenFilled = true;
+      state.resizeSince = null;
+    } else if (state.screenFilled) {
+      state.resizeSince ??= performance.now();
+      if (performance.now() - state.resizeSince >= 500) sendViolation("kiosk_exit");
+    }
   }
 
   function handleWindowFocus() {
@@ -763,6 +868,60 @@
     "a", "c", "v", "x", "z", "y", "f", "g", "space", "enter",
     "backspace", "delete", "arrowleft", "arrowright", "home", "end", "/", ".",
   ]);
+
+  // Keep editing shortcuts local to the current exam. Never inspect, clear or
+  // write the system clipboard, including the X11 primary selection.
+  let localClip = "";
+
+  function blockTransfer(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+
+  function transferInsideExam(event, action) {
+    blockTransfer(event);
+    if (event.isTrusted === false) return;
+    if (!state.fullscreenArmed || state.finished || state.violation) return;
+    const editor = editors.get(state.current);
+    const field = document.activeElement;
+    const inEditor = editor?.hasFocus();
+    const inTextField = field instanceof HTMLTextAreaElement
+      || (field instanceof HTMLInputElement && field.type === "text");
+
+    if (action !== "paste") {
+      if (inEditor) {
+        localClip = editor.getSelection();
+      } else if (inTextField) {
+        localClip = field.value.slice(field.selectionStart, field.selectionEnd);
+      } else {
+        localClip = window.getSelection()?.toString() || "";
+      }
+      if (!localClip || action === "copy") return;
+    }
+
+    if (!localClip) {
+      setSaveStatus(state.current, "вставка извне запрещена");
+      return;
+    }
+    const text = action === "cut" ? "" : localClip;
+    if (inEditor) {
+      if (editor.getValue().length - editor.getSelection().length + text.length <= cfg.maxCodeChars) {
+        editor.replaceSelection(text, "end", "exam-clipboard");
+      }
+    } else if (inTextField && !field.readOnly) {
+      field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
+      if (field.dataset.code) queueSave(field.dataset.code);
+    }
+  }
+
+  function clipboardShortcut(event) {
+    if (event.altKey) return null;
+    if (event.shiftKey && event.key === "Insert") return "paste";
+    if (!event.ctrlKey && !event.metaKey) return null;
+    if (event.key === "Insert") return "copy";
+    const actions = { KeyC: "copy", KeyX: "cut", KeyV: "paste" };
+    return actions[event.code] || null;
+  }
 
   function isBlockedShortcut(event) {
     const key = event.key;
@@ -784,11 +943,36 @@
     return false;
   }
 
+  function captureShortcut(event) {
+    return event.key === "PrintScreen" || event.code === "PrintScreen"
+      || (event.metaKey && event.shiftKey && event.code === "KeyS");
+  }
+
   function handleKeyDown(event) {
+    if (event.isTrusted === false) return blockTransfer(event);
+    if (captureShortcut(event)) {
+      concealExam();
+      return blockTransfer(event);
+    }
     markFocus();
+    const action = clipboardShortcut(event);
+    if (action) return transferInsideExam(event, action);
     if (!isBlockedShortcut(event)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
+  }
+
+  // Run after the editor and calculator have handled Escape. The browser
+  // can reserve this key, so visibility checks remain independent of it.
+  let escapeCheckPending = false;
+  function handleEscape(event) {
+    if (event.key !== "Escape" || !state.fullscreenArmed || state.finished
+        || state.navigating || state.violation) return;
+    event.preventDefault();
+    if (event.repeat || escapeCheckPending) return;
+    checkWindowFocus();
+    escapeCheckPending = true;
+    syncState().finally(() => { escapeCheckPending = false; });
   }
 
   async function enterFullscreen() {
@@ -799,7 +983,7 @@
     const request = fullscreenRequest();
     if (!request || document.fullscreenEnabled === false) {
       if (fullscreenError) {
-        fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chrome, Edge или Firefox.";
+        fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chromium.";
       }
       return;
     }
@@ -835,7 +1019,7 @@
       armFullscreen();
       return;
     }
-    if (!state.fullscreenArmed || state.finished || state.navigating || state.banSent) return;
+    if (!state.fullscreenArmed || state.finished || state.navigating || state.violation) return;
     sendViolation("fullscreen_exit");
   }
 
@@ -1129,10 +1313,50 @@
   document.addEventListener("fullscreenchange", handleFullscreenChange);
   document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
   document.addEventListener("keydown", handleKeyDown, true);
-  document.addEventListener("pointerdown", markFocus, true);
+  document.addEventListener("keydown", handleEscape);
+  document.addEventListener("keyup", (event) => {
+    if (event.isTrusted === false) return blockTransfer(event);
+    // Some platforms deliver PrintScreen only on release.
+    if (captureShortcut(event)) {
+      concealExam();
+      blockTransfer(event);
+    }
+  }, true);
+  for (const action of ["keypress", "input", "click"]) {
+    document.addEventListener(action, (event) => {
+      if (event.isTrusted === false) blockTransfer(event);
+    }, true);
+  }
+  for (const action of ["copy", "cut", "paste"]) {
+    document.addEventListener(action, (event) => transferInsideExam(event, action), true);
+  }
+  for (const action of ["dragstart", "dragover", "drop"]) {
+    document.addEventListener(action, blockTransfer, true);
+  }
+  document.addEventListener("beforeinput", (event) => {
+    if (event.isTrusted === false || /^insertFrom(Paste|Drop|Yank)/.test(event.inputType)) {
+      blockTransfer(event);
+    }
+  }, true);
+  document.addEventListener("mousedown", (event) => {
+    if (event.isTrusted === false || event.button === 1) blockTransfer(event);
+  }, true);
+  document.addEventListener("pointerdown", (event) => {
+    if (event.isTrusted === false) return blockTransfer(event);
+    markFocus();
+  }, true);
   document.addEventListener("contextmenu", (event) => event.preventDefault());
   window.addEventListener("blur", handleWindowBlur);
+  window.addEventListener("resize", checkWindowFocus);
   window.addEventListener("pagehide", handlePageHide);
+  document.addEventListener("freeze", handlePageHide);
+  document.addEventListener("resume", reportPendingViolation);
+  window.addEventListener("online", reportPendingViolation);
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    if (state.violation) reportPendingViolation();
+    else sendViolation("page_closed");
+  });
   window.addEventListener("focus", handleWindowFocus);
   if (fullscreenButton) fullscreenButton.addEventListener("click", enterFullscreen);
   setInterval(checkWindowFocus, 500);
@@ -1142,6 +1366,7 @@
   if (state.current) activateTask(state.current);
 
   if (cfg.desktopMode) {
+    watchCaptureKeys();
     if (fullscreenGate) fullscreenGate.hidden = true;
     armFullscreen();
   } else {
@@ -1151,7 +1376,7 @@
       armFullscreen();
     } else if (!fullscreenRequest() || document.fullscreenEnabled === false) {
       if (fullscreenError) {
-        fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chrome, Edge или Firefox.";
+        fullscreenError.textContent = "Этот браузер не поддерживает полноэкранный режим. Откройте экзамен в актуальном Chromium.";
       }
     }
   }
@@ -1165,6 +1390,17 @@
   }
   tick();
   setInterval(tick, 250);
-  syncState();
-  setInterval(syncState, 5000);
+  if (!state.fullscreenArmed) syncState();
+  // A background/minimized browser may keep timers running while frames
+  // stop. A heartbeat requires a fresh render as well as a visible window.
+  let pendingFrame = false;
+  setInterval(() => {
+    if (pendingFrame) return;
+    pendingFrame = true;
+    requestAnimationFrame(() => {
+      pendingFrame = false;
+      checkWindowFocus();
+      syncState();
+    });
+  }, cfg.desktopMode ? 1500 : 5000);
 })();

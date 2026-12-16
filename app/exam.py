@@ -84,6 +84,7 @@ def start_exam(
         deadline=at + minutes * 60,
         client_ip=client_ip,
         exam_id=exam.id,
+        guard_level=settings.guard_level if settings.desktop_mode else "web",
     )
 
 
